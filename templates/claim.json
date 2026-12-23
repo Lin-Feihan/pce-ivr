@@ -1,0 +1,93 @@
+{
+  "id": "claim-1",
+  "version": 0,
+  "text": "USD 120 vs USD 100 implies 25% premium.",
+  "extraction": "manual",
+  "facts": {
+    "a": {
+      "value": "120",
+      "direction": null,
+      "entity": "Issuer A",
+      "role": null,
+      "concept": "offer_price",
+      "scope": "consolidated",
+      "period": "instant",
+      "start": null,
+      "end": "2026-01-10",
+      "unit": "per_share",
+      "currency": "USD",
+      "scale": "one",
+      "approximate": false,
+      "disclosed_places": null
+    },
+    "b": {
+      "value": "100",
+      "direction": null,
+      "entity": "Issuer A",
+      "role": null,
+      "concept": "unaffected_price",
+      "scope": "consolidated",
+      "period": "instant",
+      "start": null,
+      "end": "2026-01-08",
+      "unit": "per_share",
+      "currency": "USD",
+      "scale": "one",
+      "approximate": false,
+      "disclosed_places": null
+    }
+  },
+  "bindings": {
+    "a": {
+      "evidence": "E1",
+      "field": "a",
+      "attribution_confirmed": true,
+      "used_version": "v1"
+    },
+    "b": {
+      "evidence": "E1",
+      "field": "b",
+      "attribution_confirmed": true,
+      "used_version": "v1"
+    }
+  },
+  "citations": [
+    {
+      "evidence": "E1",
+      "document": "D",
+      "quote": "Synthetic",
+      "offset": 0
+    }
+  ],
+  "calculation": {
+    "formula": "premium",
+    "observed": null,
+    "inputs": {
+      "offer_price": "a",
+      "unaffected_price": "b"
+    },
+    "result": {
+      "value": "25",
+      "direction": null,
+      "entity": null,
+      "role": null,
+      "concept": null,
+      "scope": null,
+      "period": null,
+      "start": null,
+      "end": null,
+      "unit": "percent",
+      "currency": null,
+      "scale": "one",
+      "approximate": false,
+      "disclosed_places": null
+    },
+    "definition_source": "Synthetic policy P1",
+    "baseline": "2026-01-08",
+    "adjustments": null,
+    "adjustments_complete": false
+  },
+  "downstream": [
+    "conclusion-2"
+  ]
+}

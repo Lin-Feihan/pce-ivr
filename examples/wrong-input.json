@@ -1,0 +1,163 @@
+{
+  "case_id": "wrong-input",
+  "synthetic": true,
+  "level": 1,
+  "claim": {
+    "id": "claim-1",
+    "version": 0,
+    "text": "USD 120 vs USD 100 implies 20% premium.",
+    "extraction": "manual",
+    "facts": {
+      "a": {
+        "value": "120",
+        "entity": "Issuer A",
+        "concept": "offer_price",
+        "scope": "consolidated",
+        "period": "instant",
+        "end": "2026-01-10",
+        "unit": "per_share",
+        "currency": "USD",
+        "scale": "one",
+        "approximate": false
+      },
+      "b": {
+        "value": "100",
+        "entity": "Issuer A",
+        "concept": "unaffected_price",
+        "scope": "consolidated",
+        "period": "instant",
+        "end": "2026-01-09",
+        "unit": "per_share",
+        "currency": "USD",
+        "scale": "one",
+        "approximate": false
+      }
+    },
+    "bindings": {
+      "a": {
+        "evidence": "E1",
+        "field": "a",
+        "attribution_confirmed": true,
+        "used_version": "v1"
+      },
+      "b": {
+        "evidence": "E1",
+        "field": "b",
+        "attribution_confirmed": true,
+        "used_version": "v1"
+      }
+    },
+    "citations": [
+      {
+        "evidence": "E1",
+        "document": "D",
+        "quote": "Synthetic",
+        "offset": 0
+      }
+    ],
+    "calculation": {
+      "formula": "premium",
+      "observed": "(offer_price-unaffected_price)/unaffected_price",
+      "inputs": {
+        "offer_price": "a",
+        "unaffected_price": "b"
+      },
+      "result": {
+        "value": "20",
+        "unit": "percent",
+        "scale": "one",
+        "approximate": false
+      },
+      "definition_source": "Synthetic policy P1",
+      "baseline": "2026-01-08",
+      "adjustments_complete": false
+    },
+    "downstream": [
+      "conclusion-2"
+    ]
+  },
+  "evidence": {
+    "E1": {
+      "text": "Synthetic offer USD 120, reference USD 100 on 2026-01-09",
+      "source": "fixture://D/v1",
+      "extraction": "manual",
+      "verified_by": "fixture curator",
+      "independent": true,
+      "document": "D",
+      "version": "v1",
+      "published": "2026-02-20T10:00:00-05:00",
+      "kind": "filing",
+      "facts": {
+        "a": {
+          "value": "120",
+          "entity": "Issuer A",
+          "concept": "offer_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "end": "2026-01-10",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false
+        },
+        "b": {
+          "value": "100",
+          "entity": "Issuer A",
+          "concept": "unaffected_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "end": "2026-01-09",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false
+        }
+      }
+    }
+  },
+  "profiles": [
+    {
+      "name": "numerical",
+      "required": [
+        "C7"
+      ],
+      "optional": []
+    },
+    {
+      "name": "full_calculation_phase1",
+      "required": [
+        "C2",
+        "C4",
+        "C6",
+        "C7"
+      ],
+      "optional": []
+    },
+    {
+      "name": "combined",
+      "required": [
+        "C4",
+        "C7",
+        "T1",
+        "T3"
+      ],
+      "optional": []
+    },
+    {
+      "name": "arithmetic",
+      "required": [
+        "C7.1"
+      ],
+      "optional": []
+    }
+  ],
+  "aliases": {},
+  "precision": {},
+  "versions": {
+    "D": "v1"
+  },
+  "require_links": false,
+  "check_http": false,
+  "allow_mixed_versions": false,
+  "max_repairs": 2
+}

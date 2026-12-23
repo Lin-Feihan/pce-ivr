@@ -1,0 +1,91 @@
+{
+  "case_id": "period-unknown",
+  "synthetic": true,
+  "level": 1,
+  "claim": {
+    "id": "claim-1",
+    "version": 0,
+    "text": "Q4 revenue USD 500 million.",
+    "extraction": "manual",
+    "facts": {
+      "a": {
+        "value": "500",
+        "entity": "Issuer A",
+        "concept": "revenue",
+        "scope": "consolidated",
+        "period": "Q",
+        "start": "2025-10-01",
+        "end": "2025-12-31",
+        "unit": "money",
+        "currency": "USD",
+        "scale": "million",
+        "approximate": false
+      }
+    },
+    "bindings": {
+      "a": {
+        "evidence": "E1",
+        "field": "a",
+        "attribution_confirmed": false,
+        "used_version": "v1"
+      }
+    },
+    "citations": [
+      {
+        "evidence": "E1",
+        "document": "D",
+        "quote": "Synthetic",
+        "offset": 0
+      }
+    ],
+    "downstream": [
+      "conclusion-2"
+    ]
+  },
+  "evidence": {
+    "E1": {
+      "text": "Synthetic revenue USD 500 million FY2025.",
+      "source": "fixture://D/v1",
+      "extraction": "manual",
+      "verified_by": "fixture curator",
+      "independent": true,
+      "document": "D",
+      "version": "v1",
+      "published": "2026-02-20T10:00:00-05:00",
+      "kind": "filing",
+      "facts": {
+        "a": {
+          "value": "500",
+          "entity": "Issuer A",
+          "concept": "revenue",
+          "scope": "consolidated",
+          "period": "FY",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "approximate": false
+        }
+      }
+    }
+  },
+  "profiles": [
+    {
+      "name": "structured",
+      "required": [
+        "F2"
+      ],
+      "optional": []
+    }
+  ],
+  "aliases": {},
+  "precision": {},
+  "versions": {
+    "D": "v1"
+  },
+  "require_links": false,
+  "check_http": false,
+  "allow_mixed_versions": false,
+  "max_repairs": 2
+}

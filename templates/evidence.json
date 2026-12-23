@@ -1,0 +1,48 @@
+{
+  "text": "Synthetic offer USD 120, reference USD 100 on 2026-01-08",
+  "source": "fixture://D/v1",
+  "extraction": "manual",
+  "verified_by": "fixture curator",
+  "independent": true,
+  "document": "D",
+  "version": "v1",
+  "supersedes": null,
+  "published": "2026-02-20T10:00:00-05:00",
+  "kind": "filing",
+  "url": null,
+  "http_status": null,
+  "facts": {
+    "a": {
+      "value": "120",
+      "direction": null,
+      "entity": "Issuer A",
+      "role": null,
+      "concept": "offer_price",
+      "scope": "consolidated",
+      "period": "instant",
+      "start": null,
+      "end": "2026-01-10",
+      "unit": "per_share",
+      "currency": "USD",
+      "scale": "one",
+      "approximate": false,
+      "disclosed_places": null
+    },
+    "b": {
+      "value": "100",
+      "direction": null,
+      "entity": "Issuer A",
+      "role": null,
+      "concept": "unaffected_price",
+      "scope": "consolidated",
+      "period": "instant",
+      "start": null,
+      "end": "2026-01-08",
+      "unit": "per_share",
+      "currency": "USD",
+      "scale": "one",
+      "approximate": false,
+      "disclosed_places": null
+    }
+  }
+}

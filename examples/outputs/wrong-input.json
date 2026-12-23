@@ -1,0 +1,1134 @@
+{
+  "run_id": "8176efed-3ca3-4211-93dd-083aaf75ddff",
+  "timestamp": "2026-12-23T15:02:43.154523Z",
+  "runtime": {
+    "python": "3.12.10",
+    "mellea": "0.9.0",
+    "engine": "1.0"
+  },
+  "request": {
+    "case_id": "wrong-input",
+    "synthetic": true,
+    "level": 1,
+    "claim": {
+      "id": "claim-1",
+      "version": 0,
+      "text": "USD 120 vs USD 100 implies 20% premium.",
+      "extraction": "manual",
+      "facts": {
+        "a": {
+          "value": "120",
+          "direction": null,
+          "entity": "Issuer A",
+          "role": null,
+          "concept": "offer_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "start": null,
+          "end": "2026-01-10",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false,
+          "disclosed_places": null
+        },
+        "b": {
+          "value": "100",
+          "direction": null,
+          "entity": "Issuer A",
+          "role": null,
+          "concept": "unaffected_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "start": null,
+          "end": "2026-01-09",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false,
+          "disclosed_places": null
+        }
+      },
+      "bindings": {
+        "a": {
+          "evidence": "E1",
+          "field": "a",
+          "attribution_confirmed": true,
+          "used_version": "v1"
+        },
+        "b": {
+          "evidence": "E1",
+          "field": "b",
+          "attribution_confirmed": true,
+          "used_version": "v1"
+        }
+      },
+      "citations": [
+        {
+          "evidence": "E1",
+          "document": "D",
+          "quote": "Synthetic",
+          "offset": 0
+        }
+      ],
+      "calculation": {
+        "formula": "premium",
+        "observed": "(offer_price-unaffected_price)/unaffected_price",
+        "inputs": {
+          "offer_price": "a",
+          "unaffected_price": "b"
+        },
+        "result": {
+          "value": "20",
+          "direction": null,
+          "entity": null,
+          "role": null,
+          "concept": null,
+          "scope": null,
+          "period": null,
+          "start": null,
+          "end": null,
+          "unit": "percent",
+          "currency": null,
+          "scale": "one",
+          "approximate": false,
+          "disclosed_places": null
+        },
+        "definition_source": "Synthetic policy P1",
+        "baseline": "2026-01-08",
+        "adjustments": null,
+        "adjustments_complete": false
+      },
+      "downstream": [
+        "conclusion-2"
+      ]
+    },
+    "evidence": {
+      "E1": {
+        "text": "Synthetic offer USD 120, reference USD 100 on 2026-01-09",
+        "source": "fixture://D/v1",
+        "extraction": "manual",
+        "verified_by": "fixture curator",
+        "independent": true,
+        "document": "D",
+        "version": "v1",
+        "supersedes": null,
+        "published": "2026-02-20T10:00:00-05:00",
+        "kind": "filing",
+        "url": null,
+        "http_status": null,
+        "facts": {
+          "a": {
+            "value": "120",
+            "direction": null,
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "offer_price",
+            "scope": "consolidated",
+            "period": "instant",
+            "start": null,
+            "end": "2026-01-10",
+            "unit": "per_share",
+            "currency": "USD",
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          },
+          "b": {
+            "value": "100",
+            "direction": null,
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "unaffected_price",
+            "scope": "consolidated",
+            "period": "instant",
+            "start": null,
+            "end": "2026-01-09",
+            "unit": "per_share",
+            "currency": "USD",
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          }
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "numerical",
+        "required": [
+          "C7"
+        ],
+        "optional": []
+      },
+      {
+        "name": "full_calculation_phase1",
+        "required": [
+          "C2",
+          "C4",
+          "C6",
+          "C7"
+        ],
+        "optional": []
+      },
+      {
+        "name": "combined",
+        "required": [
+          "C4",
+          "C7",
+          "T1",
+          "T3"
+        ],
+        "optional": []
+      },
+      {
+        "name": "arithmetic",
+        "required": [
+          "C7.1"
+        ],
+        "optional": []
+      }
+    ],
+    "aliases": {},
+    "precision": {},
+    "cutoff": null,
+    "allowed_sources": null,
+    "versions": {
+      "D": "v1"
+    },
+    "require_links": false,
+    "check_http": false,
+    "allow_mixed_versions": false,
+    "max_repairs": 2
+  },
+  "rules": [
+    {
+      "id": "F3",
+      "name": "Entity",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "F5",
+      "name": "Period",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "F6",
+      "name": "Unit",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "F2",
+      "name": "Value",
+      "active": true,
+      "dependencies": [
+        "F3",
+        "F5",
+        "F6"
+      ],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "T1.1",
+      "name": "Citation coverage",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "T1.2",
+      "name": "Recorded HTTP access",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "T1.3",
+      "name": "Document identity",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "T1.4",
+      "name": "Literal offset",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "T3.1",
+      "name": "Requested version",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "T3.2",
+      "name": "Revision consistency",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "T4.1",
+      "name": "Input version",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "C2",
+      "name": "Inputs",
+      "active": true,
+      "dependencies": [
+        "F2",
+        "T4.1"
+      ],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "C4",
+      "name": "Formulas",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "C6",
+      "name": "Accounting consistency",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "C7.1",
+      "name": "Reported arithmetic",
+      "active": true,
+      "dependencies": [
+        "C4"
+      ],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "C7",
+      "name": "Numerical results",
+      "active": true,
+      "dependencies": [
+        "C2",
+        "C6"
+      ],
+      "version": "1.0",
+      "method": "D"
+    }
+  ],
+  "attempts": [
+    {
+      "claim": {
+        "id": "claim-1",
+        "version": 0,
+        "text": "USD 120 vs USD 100 implies 20% premium.",
+        "extraction": "manual",
+        "facts": {
+          "a": {
+            "value": "120",
+            "direction": null,
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "offer_price",
+            "scope": "consolidated",
+            "period": "instant",
+            "start": null,
+            "end": "2026-01-10",
+            "unit": "per_share",
+            "currency": "USD",
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          },
+          "b": {
+            "value": "100",
+            "direction": null,
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "unaffected_price",
+            "scope": "consolidated",
+            "period": "instant",
+            "start": null,
+            "end": "2026-01-09",
+            "unit": "per_share",
+            "currency": "USD",
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          }
+        },
+        "bindings": {
+          "a": {
+            "evidence": "E1",
+            "field": "a",
+            "attribution_confirmed": true,
+            "used_version": "v1"
+          },
+          "b": {
+            "evidence": "E1",
+            "field": "b",
+            "attribution_confirmed": true,
+            "used_version": "v1"
+          }
+        },
+        "citations": [
+          {
+            "evidence": "E1",
+            "document": "D",
+            "quote": "Synthetic",
+            "offset": 0
+          }
+        ],
+        "calculation": {
+          "formula": "premium",
+          "observed": "(offer_price-unaffected_price)/unaffected_price",
+          "inputs": {
+            "offer_price": "a",
+            "unaffected_price": "b"
+          },
+          "result": {
+            "value": "20",
+            "direction": null,
+            "entity": null,
+            "role": null,
+            "concept": null,
+            "scope": null,
+            "period": null,
+            "start": null,
+            "end": null,
+            "unit": "percent",
+            "currency": null,
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          },
+          "definition_source": "Synthetic policy P1",
+          "baseline": "2026-01-08",
+          "adjustments": null,
+          "adjustments_complete": false
+        },
+        "downstream": [
+          "conclusion-2"
+        ]
+      },
+      "results": [
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F3",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F3",
+          "target": "b",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F5",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F5",
+          "target": "b",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F6",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F6",
+          "target": "b",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F2",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": "120",
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F2",
+          "target": "b",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": "100",
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T1.1",
+          "target": "claim-1",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T1.2",
+          "target": "0",
+          "verdict": null,
+          "status": "N/A",
+          "code": "NOT_APPLICABLE",
+          "feedback": "not applicable",
+          "root": [],
+          "expected": null,
+          "native_bool": null,
+          "decision_method": "NONE",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T1.3",
+          "target": "0",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T1.4",
+          "target": "0",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T3.1",
+          "target": "E1",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T3.2",
+          "target": "E1",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T4.1",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "T4.1",
+          "target": "b",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "C2",
+          "target": "offer_price",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "C2",
+          "target": "unaffected_price",
+          "verdict": "FAIL",
+          "status": "COMPLETED",
+          "code": "WRONG_BASELINE_DATE",
+          "feedback": "wrong baseline date",
+          "root": [
+            "C2:unaffected_price"
+          ],
+          "expected": null,
+          "native_bool": false,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "C4",
+          "target": "claim-1",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "C6",
+          "target": "claim-1",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "C7.1",
+          "target": "claim-1",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": "20",
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "C7",
+          "target": "claim-1",
+          "verdict": null,
+          "status": "BLOCKED",
+          "code": "DEPENDENCY",
+          "feedback": "dependency",
+          "root": [
+            "C2:unaffected_price"
+          ],
+          "expected": null,
+          "native_bool": null,
+          "decision_method": "NONE",
+          "extraction_method": [
+            "manual"
+          ]
+        }
+      ],
+      "decisions": {
+        "numerical": {
+          "issues": [
+            "C2:unaffected_price"
+          ],
+          "decision": "REJECTED",
+          "required": [
+            "F3",
+            "F5",
+            "F6",
+            "F2",
+            "T4.1",
+            "C2",
+            "C6",
+            "C7"
+          ],
+          "completed": [
+            "F3:a",
+            "F3:b",
+            "F5:a",
+            "F5:b",
+            "F6:a",
+            "F6:b",
+            "F2:a",
+            "F2:b",
+            "T4.1:a",
+            "T4.1:b",
+            "C2:offer_price",
+            "C2:unaffected_price",
+            "C6:claim-1"
+          ],
+          "uncovered": [
+            "C7:claim-1"
+          ],
+          "failed": [
+            "C2:unaffected_price"
+          ]
+        },
+        "full_calculation_phase1": {
+          "issues": [
+            "C2:unaffected_price"
+          ],
+          "decision": "REJECTED",
+          "required": [
+            "F3",
+            "F5",
+            "F6",
+            "F2",
+            "T4.1",
+            "C2",
+            "C4",
+            "C6",
+            "C7"
+          ],
+          "completed": [
+            "F3:a",
+            "F3:b",
+            "F5:a",
+            "F5:b",
+            "F6:a",
+            "F6:b",
+            "F2:a",
+            "F2:b",
+            "T4.1:a",
+            "T4.1:b",
+            "C2:offer_price",
+            "C2:unaffected_price",
+            "C4:claim-1",
+            "C6:claim-1"
+          ],
+          "uncovered": [
+            "C7:claim-1"
+          ],
+          "failed": [
+            "C2:unaffected_price"
+          ]
+        },
+        "combined": {
+          "issues": [
+            "C2:unaffected_price"
+          ],
+          "decision": "REJECTED",
+          "required": [
+            "F3",
+            "F5",
+            "F6",
+            "F2",
+            "T1.1",
+            "T1.2",
+            "T1.3",
+            "T1.4",
+            "T3.1",
+            "T3.2",
+            "T4.1",
+            "C2",
+            "C4",
+            "C6",
+            "C7"
+          ],
+          "completed": [
+            "F3:a",
+            "F3:b",
+            "F5:a",
+            "F5:b",
+            "F6:a",
+            "F6:b",
+            "F2:a",
+            "F2:b",
+            "T1.1:claim-1",
+            "T1.3:0",
+            "T1.4:0",
+            "T3.1:E1",
+            "T3.2:E1",
+            "T4.1:a",
+            "T4.1:b",
+            "C2:offer_price",
+            "C2:unaffected_price",
+            "C4:claim-1",
+            "C6:claim-1"
+          ],
+          "uncovered": [
+            "C7:claim-1"
+          ],
+          "failed": [
+            "C2:unaffected_price"
+          ]
+        },
+        "arithmetic": {
+          "issues": [],
+          "decision": "CERTIFIED",
+          "required": [
+            "C4",
+            "C7.1"
+          ],
+          "completed": [
+            "C4:claim-1",
+            "C7.1:claim-1"
+          ],
+          "uncovered": [],
+          "failed": []
+        }
+      }
+    }
+  ],
+  "repairs": [],
+  "repair_rounds": 0,
+  "technical_retries": 0,
+  "stop_reason": "NO_SAFE_REPAIR",
+  "final": {
+    "numerical": {
+      "issues": [
+        "C2:unaffected_price"
+      ],
+      "decision": "REJECTED",
+      "required": [
+        "F3",
+        "F5",
+        "F6",
+        "F2",
+        "T4.1",
+        "C2",
+        "C6",
+        "C7"
+      ],
+      "completed": [
+        "F3:a",
+        "F3:b",
+        "F5:a",
+        "F5:b",
+        "F6:a",
+        "F6:b",
+        "F2:a",
+        "F2:b",
+        "T4.1:a",
+        "T4.1:b",
+        "C2:offer_price",
+        "C2:unaffected_price",
+        "C6:claim-1"
+      ],
+      "uncovered": [
+        "C7:claim-1"
+      ],
+      "failed": [
+        "C2:unaffected_price"
+      ]
+    },
+    "full_calculation_phase1": {
+      "issues": [
+        "C2:unaffected_price"
+      ],
+      "decision": "REJECTED",
+      "required": [
+        "F3",
+        "F5",
+        "F6",
+        "F2",
+        "T4.1",
+        "C2",
+        "C4",
+        "C6",
+        "C7"
+      ],
+      "completed": [
+        "F3:a",
+        "F3:b",
+        "F5:a",
+        "F5:b",
+        "F6:a",
+        "F6:b",
+        "F2:a",
+        "F2:b",
+        "T4.1:a",
+        "T4.1:b",
+        "C2:offer_price",
+        "C2:unaffected_price",
+        "C4:claim-1",
+        "C6:claim-1"
+      ],
+      "uncovered": [
+        "C7:claim-1"
+      ],
+      "failed": [
+        "C2:unaffected_price"
+      ]
+    },
+    "combined": {
+      "issues": [
+        "C2:unaffected_price"
+      ],
+      "decision": "REJECTED",
+      "required": [
+        "F3",
+        "F5",
+        "F6",
+        "F2",
+        "T1.1",
+        "T1.2",
+        "T1.3",
+        "T1.4",
+        "T3.1",
+        "T3.2",
+        "T4.1",
+        "C2",
+        "C4",
+        "C6",
+        "C7"
+      ],
+      "completed": [
+        "F3:a",
+        "F3:b",
+        "F5:a",
+        "F5:b",
+        "F6:a",
+        "F6:b",
+        "F2:a",
+        "F2:b",
+        "T1.1:claim-1",
+        "T1.3:0",
+        "T1.4:0",
+        "T3.1:E1",
+        "T3.2:E1",
+        "T4.1:a",
+        "T4.1:b",
+        "C2:offer_price",
+        "C2:unaffected_price",
+        "C4:claim-1",
+        "C6:claim-1"
+      ],
+      "uncovered": [
+        "C7:claim-1"
+      ],
+      "failed": [
+        "C2:unaffected_price"
+      ]
+    },
+    "arithmetic": {
+      "issues": [],
+      "decision": "CERTIFIED",
+      "required": [
+        "C4",
+        "C7.1"
+      ],
+      "completed": [
+        "C4:claim-1",
+        "C7.1:claim-1"
+      ],
+      "uncovered": [],
+      "failed": []
+    }
+  },
+  "scope": "Structured fields only; no certification of narrative text."
+}

@@ -1,0 +1,45 @@
+# Python and development tools
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+.coverage*
+htmlcov/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local credentials and private data
+.env*
+*.pem
+*.key
+*api_key*
+credentials*.json
+secrets*
+private/
+data/
+ground_truth/
+!templates/ground_truth.json
+
+# Local runs and scratch files
+history/
+logs/
+*.log
+*.tmp
+*.bak
+*.zip
+test-results.txt
+work/
+tmp/
+examples/outputs/*
+!examples/outputs/sign.json
+!examples/outputs/wrong-input.json

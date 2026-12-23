@@ -1,0 +1,107 @@
+{
+  "case_id": "cutoff",
+  "synthetic": true,
+  "level": 1,
+  "claim": {
+    "id": "claim-1",
+    "version": 0,
+    "text": "Revenue USD 500 million.",
+    "extraction": "manual",
+    "facts": {
+      "a": {
+        "value": "500",
+        "entity": "Issuer A",
+        "concept": "revenue",
+        "scope": "consolidated",
+        "period": "FY",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "unit": "money",
+        "currency": "USD",
+        "scale": "million",
+        "approximate": false
+      }
+    },
+    "bindings": {
+      "a": {
+        "evidence": "E1",
+        "field": "a",
+        "attribution_confirmed": true,
+        "used_version": "v1"
+      }
+    },
+    "citations": [
+      {
+        "evidence": "E1",
+        "document": "D",
+        "quote": "Synthetic",
+        "offset": 0
+      }
+    ],
+    "downstream": [
+      "conclusion-2"
+    ]
+  },
+  "evidence": {
+    "E1": {
+      "text": "Synthetic revenue USD 500 million FY2025.",
+      "source": "fixture://D/v1",
+      "extraction": "manual",
+      "verified_by": "fixture curator",
+      "independent": true,
+      "document": "D",
+      "version": "v1",
+      "published": "2026-02-20T10:00:00-05:00",
+      "kind": "filing",
+      "facts": {
+        "a": {
+          "value": "500",
+          "entity": "Issuer A",
+          "concept": "revenue",
+          "scope": "consolidated",
+          "period": "FY",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "approximate": false
+        }
+      }
+    }
+  },
+  "profiles": [
+    {
+      "name": "trace",
+      "required": [
+        "T1",
+        "T3",
+        "T5"
+      ],
+      "optional": []
+    },
+    {
+      "name": "combined",
+      "required": [
+        "F2",
+        "T1",
+        "T3",
+        "T5"
+      ],
+      "optional": []
+    }
+  ],
+  "aliases": {},
+  "precision": {},
+  "cutoff": "2026-01-31T23:59:59Z",
+  "allowed_sources": [
+    "filing"
+  ],
+  "versions": {
+    "D": "v1"
+  },
+  "require_links": true,
+  "check_http": false,
+  "allow_mixed_versions": false,
+  "max_repairs": 2
+}

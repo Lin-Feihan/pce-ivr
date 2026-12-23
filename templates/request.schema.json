@@ -1,0 +1,755 @@
+{
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "attribution_confirmed": {
+          "default": false,
+          "title": "Attribution Confirmed",
+          "type": "boolean"
+        },
+        "used_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Used Version"
+        }
+      },
+      "required": [
+        "evidence",
+        "field"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "Calculation": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "result": {
+          "$ref": "#/$defs/FinancialFact"
+        },
+        "definition_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition Source"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline"
+        },
+        "adjustments": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "enum": [
+                  -1,
+                  1
+                ],
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adjustments"
+        },
+        "adjustments_complete": {
+          "default": false,
+          "title": "Adjustments Complete",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "formula",
+        "inputs",
+        "result"
+      ],
+      "title": "Calculation",
+      "type": "object"
+    },
+    "CertificationProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "required": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required",
+          "type": "array"
+        },
+        "optional": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Optional",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "required"
+      ],
+      "title": "CertificationProfile",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "extraction": {
+          "title": "Extraction",
+          "type": "string"
+        },
+        "facts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FinancialFact"
+          },
+          "default": {},
+          "title": "Facts",
+          "type": "object"
+        },
+        "bindings": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          },
+          "default": {},
+          "title": "Bindings",
+          "type": "object"
+        },
+        "citations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Reference"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "calculation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Calculation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "downstream": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Downstream",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "extraction"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "extraction": {
+          "title": "Extraction",
+          "type": "string"
+        },
+        "verified_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified By"
+        },
+        "independent": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Independent"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "supersedes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supersedes"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Http Status"
+        },
+        "facts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FinancialFact"
+          },
+          "default": {},
+          "title": "Facts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "text",
+        "source",
+        "extraction"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "FinancialFact": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "increase",
+                "decrease",
+                "flat"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "entity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "concept": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Concept"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scope"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "enum": [
+                "FY",
+                "CY",
+                "Q",
+                "YTD",
+                "TTM",
+                "instant"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "scale": {
+          "default": "one",
+          "enum": [
+            "one",
+            "thousand",
+            "million",
+            "billion"
+          ],
+          "title": "Scale",
+          "type": "string"
+        },
+        "approximate": {
+          "default": false,
+          "title": "Approximate",
+          "type": "boolean"
+        },
+        "disclosed_places": {
+          "anyOf": [
+            {
+              "maximum": 18,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disclosed Places"
+        }
+      },
+      "title": "FinancialFact",
+      "type": "object"
+    },
+    "Precision": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "exact",
+          "enum": [
+            "exact",
+            "half_up",
+            "half_even"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "places": {
+          "default": 0,
+          "maximum": 18,
+          "minimum": 0,
+          "title": "Places",
+          "type": "integer"
+        },
+        "allow_approx": {
+          "default": false,
+          "title": "Allow Approx",
+          "type": "boolean"
+        }
+      },
+      "title": "Precision",
+      "type": "object"
+    },
+    "Reference": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "title": "Evidence",
+          "type": "string"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "offset": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Offset"
+        }
+      },
+      "required": [
+        "evidence"
+      ],
+      "title": "Reference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "level": {
+      "default": 1,
+      "enum": [
+        1,
+        2
+      ],
+      "title": "Level",
+      "type": "integer"
+    },
+    "claim": {
+      "$ref": "#/$defs/Claim"
+    },
+    "evidence": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "object"
+    },
+    "profiles": {
+      "items": {
+        "$ref": "#/$defs/CertificationProfile"
+      },
+      "title": "Profiles",
+      "type": "array"
+    },
+    "aliases": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Aliases",
+      "type": "object"
+    },
+    "precision": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Precision"
+      },
+      "default": {},
+      "title": "Precision",
+      "type": "object"
+    },
+    "cutoff": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cutoff"
+    },
+    "allowed_sources": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Allowed Sources"
+    },
+    "versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Versions",
+      "type": "object"
+    },
+    "require_links": {
+      "default": false,
+      "title": "Require Links",
+      "type": "boolean"
+    },
+    "check_http": {
+      "default": false,
+      "title": "Check Http",
+      "type": "boolean"
+    },
+    "allow_mixed_versions": {
+      "default": false,
+      "title": "Allow Mixed Versions",
+      "type": "boolean"
+    },
+    "max_repairs": {
+      "default": 2,
+      "maximum": 2,
+      "minimum": 0,
+      "title": "Max Repairs",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "case_id",
+    "synthetic",
+    "claim",
+    "evidence",
+    "profiles"
+  ],
+  "title": "VerificationContext",
+  "type": "object"
+}

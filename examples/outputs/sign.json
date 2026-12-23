@@ -1,0 +1,518 @@
+{
+  "run_id": "cd6e7a7f-a2d7-4a5e-91c4-ceafa9df3b0f",
+  "timestamp": "2026-12-23T15:02:43.103338Z",
+  "runtime": {
+    "python": "3.12.10",
+    "mellea": "0.9.0",
+    "engine": "1.0"
+  },
+  "request": {
+    "case_id": "sign",
+    "synthetic": true,
+    "level": 1,
+    "claim": {
+      "id": "claim-1",
+      "version": 0,
+      "text": "Sales fell 0.5%.",
+      "extraction": "manual",
+      "facts": {
+        "a": {
+          "value": "−0.5",
+          "direction": "decrease",
+          "entity": "Issuer A",
+          "role": null,
+          "concept": "sales_change",
+          "scope": "consolidated",
+          "period": "FY",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "unit": "percent",
+          "currency": null,
+          "scale": "one",
+          "approximate": false,
+          "disclosed_places": null
+        }
+      },
+      "bindings": {
+        "a": {
+          "evidence": "E1",
+          "field": "a",
+          "attribution_confirmed": true,
+          "used_version": "v1"
+        }
+      },
+      "citations": [
+        {
+          "evidence": "E1",
+          "document": "D",
+          "quote": "Synthetic",
+          "offset": 0
+        }
+      ],
+      "calculation": null,
+      "downstream": [
+        "conclusion-2"
+      ]
+    },
+    "evidence": {
+      "E1": {
+        "text": "Synthetic sales change +0.5%.",
+        "source": "fixture://D/v1",
+        "extraction": "manual",
+        "verified_by": "fixture curator",
+        "independent": true,
+        "document": "D",
+        "version": "v1",
+        "supersedes": null,
+        "published": "2026-02-20T10:00:00-05:00",
+        "kind": "filing",
+        "url": null,
+        "http_status": null,
+        "facts": {
+          "a": {
+            "value": "+0.5",
+            "direction": "increase",
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "sales_change",
+            "scope": "consolidated",
+            "period": "FY",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "unit": "percent",
+            "currency": null,
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          }
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "structured",
+        "required": [
+          "F2"
+        ],
+        "optional": []
+      }
+    ],
+    "aliases": {},
+    "precision": {},
+    "cutoff": null,
+    "allowed_sources": null,
+    "versions": {
+      "D": "v1"
+    },
+    "require_links": false,
+    "check_http": false,
+    "allow_mixed_versions": false,
+    "max_repairs": 2
+  },
+  "rules": [
+    {
+      "id": "F3",
+      "name": "Entity",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "F5",
+      "name": "Period",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "F6",
+      "name": "Unit",
+      "active": true,
+      "dependencies": [],
+      "version": "1.0",
+      "method": "D"
+    },
+    {
+      "id": "F2",
+      "name": "Value",
+      "active": true,
+      "dependencies": [
+        "F3",
+        "F5",
+        "F6"
+      ],
+      "version": "1.0",
+      "method": "D"
+    }
+  ],
+  "attempts": [
+    {
+      "claim": {
+        "id": "claim-1",
+        "version": 0,
+        "text": "Sales fell 0.5%.",
+        "extraction": "manual",
+        "facts": {
+          "a": {
+            "value": "−0.5",
+            "direction": "decrease",
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "sales_change",
+            "scope": "consolidated",
+            "period": "FY",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "unit": "percent",
+            "currency": null,
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          }
+        },
+        "bindings": {
+          "a": {
+            "evidence": "E1",
+            "field": "a",
+            "attribution_confirmed": true,
+            "used_version": "v1"
+          }
+        },
+        "citations": [
+          {
+            "evidence": "E1",
+            "document": "D",
+            "quote": "Synthetic",
+            "offset": 0
+          }
+        ],
+        "calculation": null,
+        "downstream": [
+          "conclusion-2"
+        ]
+      },
+      "results": [
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F3",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F5",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F6",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F2",
+          "target": "a",
+          "verdict": "FAIL",
+          "status": "COMPLETED",
+          "code": "DIRECTION_MISMATCH",
+          "feedback": "Restore increase and 0.5",
+          "root": [
+            "F2:a"
+          ],
+          "expected": "0.5",
+          "native_bool": false,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        }
+      ],
+      "decisions": {
+        "structured": {
+          "issues": [
+            "F2:a"
+          ],
+          "decision": "REJECTED",
+          "required": [
+            "F3",
+            "F5",
+            "F6",
+            "F2"
+          ],
+          "completed": [
+            "F3:a",
+            "F5:a",
+            "F6:a",
+            "F2:a"
+          ],
+          "uncovered": [],
+          "failed": [
+            "F2:a"
+          ]
+        }
+      }
+    },
+    {
+      "claim": {
+        "id": "claim-1",
+        "version": 1,
+        "text": "Sales fell 0.5%.",
+        "extraction": "manual",
+        "facts": {
+          "a": {
+            "value": "0.5",
+            "direction": "increase",
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "sales_change",
+            "scope": "consolidated",
+            "period": "FY",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "unit": "percent",
+            "currency": null,
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          }
+        },
+        "bindings": {
+          "a": {
+            "evidence": "E1",
+            "field": "a",
+            "attribution_confirmed": true,
+            "used_version": "v1"
+          }
+        },
+        "citations": [
+          {
+            "evidence": "E1",
+            "document": "D",
+            "quote": "Synthetic",
+            "offset": 0
+          }
+        ],
+        "calculation": null,
+        "downstream": [
+          "conclusion-2"
+        ]
+      },
+      "results": [
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F3",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F5",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F6",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": null,
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        },
+        {
+          "evidence_ids": [
+            "E1"
+          ],
+          "rule": "F2",
+          "target": "a",
+          "verdict": "PASS",
+          "status": "COMPLETED",
+          "code": "OK",
+          "feedback": "ok",
+          "root": [],
+          "expected": "0.5",
+          "native_bool": true,
+          "decision_method": "D",
+          "extraction_method": [
+            "manual"
+          ]
+        }
+      ],
+      "decisions": {
+        "structured": {
+          "issues": [],
+          "decision": "CERTIFIED",
+          "required": [
+            "F3",
+            "F5",
+            "F6",
+            "F2"
+          ],
+          "completed": [
+            "F3:a",
+            "F5:a",
+            "F6:a",
+            "F2:a"
+          ],
+          "uncovered": [],
+          "failed": []
+        }
+      }
+    }
+  ],
+  "repairs": [
+    {
+      "actions": [
+        "F2:a DIRECTION_MISMATCH"
+      ],
+      "candidate": {
+        "id": "claim-1",
+        "version": 1,
+        "text": "Sales fell 0.5%.",
+        "extraction": "manual",
+        "facts": {
+          "a": {
+            "value": "0.5",
+            "direction": "increase",
+            "entity": "Issuer A",
+            "role": null,
+            "concept": "sales_change",
+            "scope": "consolidated",
+            "period": "FY",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "unit": "percent",
+            "currency": null,
+            "scale": "one",
+            "approximate": false,
+            "disclosed_places": null
+          }
+        },
+        "bindings": {
+          "a": {
+            "evidence": "E1",
+            "field": "a",
+            "attribution_confirmed": true,
+            "used_version": "v1"
+          }
+        },
+        "citations": [
+          {
+            "evidence": "E1",
+            "document": "D",
+            "quote": "Synthetic",
+            "offset": 0
+          }
+        ],
+        "calculation": null,
+        "downstream": [
+          "conclusion-2"
+        ]
+      },
+      "affected_claims": [
+        "conclusion-2"
+      ],
+      "text_status": "UNCHANGED_ORIGINAL_TEXT_REVIEW_REQUIRED",
+      "independent_evaluation": "PENDING"
+    }
+  ],
+  "repair_rounds": 1,
+  "technical_retries": 0,
+  "stop_reason": "CERTIFIED",
+  "final": {
+    "structured": {
+      "issues": [],
+      "decision": "CERTIFIED",
+      "required": [
+        "F3",
+        "F5",
+        "F6",
+        "F2"
+      ],
+      "completed": [
+        "F3:a",
+        "F5:a",
+        "F6:a",
+        "F2:a"
+      ],
+      "uncovered": [],
+      "failed": []
+    }
+  },
+  "scope": "Structured fields only; no certification of narrative text."
+}
