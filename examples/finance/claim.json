@@ -1,0 +1,77 @@
+{
+  "case_id": "finance-pilot",
+  "synthetic": true,
+  "claim": {
+    "id": "claim-1",
+    "text": "USD 120 vs USD 100 implies a 20% premium. Management forecasts growth of 5 percent.",
+    "extraction": "manual",
+    "facts": {
+      "a": {
+        "value": "120",
+        "entity": "Issuer A",
+        "concept": "offer_price",
+        "scope": "consolidated",
+        "period": "instant",
+        "end": "2026-01-10",
+        "unit": "per_share",
+        "currency": "USD"
+      },
+      "b": {
+        "value": "100",
+        "entity": "Issuer A",
+        "concept": "unaffected_price",
+        "scope": "consolidated",
+        "period": "instant",
+        "end": "2026-01-08",
+        "unit": "per_share",
+        "currency": "USD"
+      }
+    },
+    "citations": [
+      {
+        "evidence": "E1",
+        "document": "D",
+        "quote": "Management forecasts growth of 5 percent.",
+        "offset": 0
+      }
+    ],
+    "calculation": {
+      "formula": "premium",
+      "inputs": {
+        "offer_price": "a",
+        "unaffected_price": "b"
+      },
+      "result": {
+        "value": "20",
+        "unit": "percent"
+      },
+      "definition_source": "Synthetic policy P1",
+      "baseline": "2026-01-08"
+    }
+  },
+  "evidence": {
+    "E1": {
+      "text": "Management forecasts growth of 5 percent.",
+      "source": "fixture://D/v1",
+      "extraction": "manual",
+      "verified_by": "fixture curator",
+      "independent": true,
+      "document": "D",
+      "version": "v1",
+      "published": "2026-02-20T10:00:00-05:00",
+      "kind": "filing"
+    }
+  },
+  "profiles": [
+    {
+      "name": "pilot",
+      "required": [
+        "C1",
+        "C3"
+      ]
+    }
+  ],
+  "versions": {
+    "D": "v1"
+  }
+}

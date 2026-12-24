@@ -1,0 +1,31 @@
+[
+  {
+    "relation": "contradiction",
+    "rationale": "Review approval condition",
+    "citations": [
+      {
+        "evidence": "E1",
+        "quote": "A may buy B subject to approval.",
+        "offset": 0
+      }
+    ]
+  },
+  {
+    "passage": {
+      "evidence": "E1",
+      "quote": "A may buy B subject to approval.",
+      "offset": 0
+    }
+  },
+  {
+    "relation": "support",
+    "rationale": "Review approval condition",
+    "citations": [
+      {
+        "evidence": "E1",
+        "quote": "A may buy B subject to approval.",
+        "offset": 0
+      }
+    ]
+  }
+]

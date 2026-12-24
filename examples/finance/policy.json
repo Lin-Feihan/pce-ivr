@@ -1,0 +1,41 @@
+{
+  "method": {
+    "left": {
+      "currency": "USD",
+      "tax": "post"
+    },
+    "right": {
+      "currency": "USD",
+      "tax": "post"
+    }
+  },
+  "scenario": {
+    "required": {
+      "g": {
+        "allowed_sources": [
+          "E1"
+        ],
+        "reviewed_basis": [
+          {
+            "evidence": "E1",
+            "quote": "Management forecasts growth of 5 percent.",
+            "offset": 0
+          }
+        ]
+      }
+    },
+    "observed": {
+      "g": {
+        "disclosed": true,
+        "kind": "forecast",
+        "unit": "percent",
+        "value": 5,
+        "basis": {
+          "evidence": "E1",
+          "quote": "Management forecasts growth of 5 percent.",
+          "offset": 0
+        }
+      }
+    }
+  }
+}

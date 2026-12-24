@@ -1,0 +1,66 @@
+{
+  "code": {
+    "required": true,
+    "source": "(offer_price-unaffected_price)/unaffected_price"
+  },
+  "trace": {
+    "steps": {
+      "read": {
+        "tool": "reader"
+      },
+      "compute": {
+        "tool": "calc",
+        "after": [
+          "read"
+        ]
+      }
+    },
+    "events": [
+      {
+        "id": "1",
+        "claim": "claim-1",
+        "version": 0,
+        "step": "read",
+        "tool": "reader",
+        "start": "2026-01-11T00:00:00Z",
+        "end": "2026-01-12T00:00:00Z",
+        "success": true,
+        "output": "doc"
+      },
+      {
+        "id": "2",
+        "claim": "claim-1",
+        "version": 0,
+        "step": "compute",
+        "tool": "calc",
+        "start": "2026-01-13T00:00:00Z",
+        "end": "2026-01-14T00:00:00Z",
+        "success": true,
+        "output": "report",
+        "inputs": [
+          "doc"
+        ]
+      }
+    ],
+    "complete": true
+  },
+  "gate": {
+    "scope": "publish",
+    "authorized": [
+      "board"
+    ],
+    "created": "2026-01-14T00:00:00Z",
+    "as_of": "2026-01-17T00:00:00Z",
+    "records": [
+      {
+        "claim": "claim-1",
+        "version": 0,
+        "scope": "publish",
+        "actor": "board",
+        "time": "2026-01-15T00:00:00Z",
+        "decision": "approved"
+      }
+    ],
+    "complete": true
+  }
+}

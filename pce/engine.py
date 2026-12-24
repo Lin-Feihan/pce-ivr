@@ -100,6 +100,8 @@ def expand(ids, registry=REGISTRY):
 
 def targets(ctx, k, registry=REGISTRY):
     c = ctx.claim
+    if k == "F1" and registry[k].active:
+        return [c.id]
     if k.startswith("F") and registry[k].active:
         return sorted(set(c.facts) | set(c.bindings)) or ["?"]
     if k == "C2" and c.calculation:
@@ -167,7 +169,9 @@ def validate(ctx, plan, verifier=evaluate, registry=REGISTRY):
                     status="SYSTEM_ERROR",
                 )
             ids = sources(ctx)
-            if k.startswith("F") or k == "T4.1" or k == "C2":
+            if k == "F1" and registry[k].active:
+                ids = row.evidence_ids
+            elif k.startswith("F") or k == "T4.1" or k == "C2":
                 binding = ctx.claim.bindings.get(
                     ctx.claim.calculation.inputs.get(t)
                     if k == "C2" and ctx.claim.calculation

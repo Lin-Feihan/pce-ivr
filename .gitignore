@@ -42,6 +42,7 @@ work/
 tmp/
 examples/outputs/*
 !examples/outputs/sign.json
+!examples/outputs/semantic.json
 !examples/outputs/wrong-input.json
 
 history-*.json

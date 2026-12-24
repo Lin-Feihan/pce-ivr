@@ -39,7 +39,7 @@ A rejected profile can trigger a new structured version. Permitted edits are ver
 
 Each run stores its UUID, UTC time, software versions, original request, rule versions, targets, evidence IDs, extraction and decision methods, reasons, per-profile decisions, repair candidates, affected IDs, counters and stop reason. Compare histories by case ID after excluding run_id and timestamp. Legacy local histories may include the full Python build string. Retain the interpreter version when comparing those runs.
 
-The CLI has no label argument. Runtime models reject extra fields. Keep labels and independent reviews outside the input directory. Inspect free text manually for accidental answer leakage. Recorded histories include the full request, so never publish private runs. Only the two synthetic output files are tracked.
+The CLI has no label argument. Runtime models reject extra fields. Keep labels and independent reviews outside the input directory. Inspect free text manually for accidental answer leakage. Recorded histories include the full request, so never publish private runs. Tracked histories cover two baseline cases and one [scripted semantic review](review.md).
 
 ## Claim and evidence schema
 

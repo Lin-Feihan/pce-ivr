@@ -1,0 +1,22 @@
+{
+  "method": {
+    "objective": "Compare transaction prices",
+    "allowed": [
+      "premium"
+    ],
+    "compare": [
+      "currency",
+      "tax"
+    ]
+  },
+  "scenario": {
+    "required": {
+      "g": {
+        "kind": "forecast",
+        "unit": "percent",
+        "minimum": 0,
+        "maximum": 10
+      }
+    }
+  }
+}

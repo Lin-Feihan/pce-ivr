@@ -1,0 +1,55 @@
+{
+  "case_id": "records-pilot",
+  "synthetic": true,
+  "claim": {
+    "id": "claim-1",
+    "text": "USD 120 vs USD 100 implies a 20% premium.",
+    "extraction": "manual",
+    "facts": {
+      "a": {
+        "value": "120",
+        "entity": "Issuer A",
+        "concept": "offer_price",
+        "scope": "consolidated",
+        "period": "instant",
+        "end": "2026-01-10",
+        "unit": "per_share",
+        "currency": "USD"
+      },
+      "b": {
+        "value": "100",
+        "entity": "Issuer A",
+        "concept": "unaffected_price",
+        "scope": "consolidated",
+        "period": "instant",
+        "end": "2026-01-08",
+        "unit": "per_share",
+        "currency": "USD"
+      }
+    },
+    "calculation": {
+      "formula": "premium",
+      "inputs": {
+        "offer_price": "a",
+        "unaffected_price": "b"
+      },
+      "result": {
+        "value": "20",
+        "unit": "percent"
+      },
+      "definition_source": "Synthetic policy P1",
+      "baseline": "2026-01-08"
+    }
+  },
+  "evidence": {},
+  "profiles": [
+    {
+      "name": "pilot",
+      "required": [
+        "C5",
+        "T2",
+        "T6"
+      ]
+    }
+  ]
+}
