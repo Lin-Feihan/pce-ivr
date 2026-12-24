@@ -1,0 +1,17 @@
+{
+  "concepts": {
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "net_income": "NetIncomeLoss"
+  },
+  "axes": {
+    "product": "{http://fasb.org/srt/YEAR}ProductOrServiceAxis"
+  },
+  "sha256": {
+    "us-gaap-2024.xsd": "6a5daf96dc96edf69876ac9a34a3cb076f23eec3e2899e88ae92c1cecae0d70f",
+    "us-gaap-2025.xsd": "4639263ec38aaa5d531cb7d0afb33f9582c2d602fb4623d4921e47e365b6ac9f",
+    "us-gaap-doc-2024.xml": "96b321b294493af54253a45e3694e85d501857cb4029ba2529089ad9d7880872",
+    "us-gaap-doc-2025.xml": "27f1d4ba06b0dcb0c91225db2ac746d5adefc167518fa3948abbdfb944dab019",
+    "us-gaap-lab-2024.xml": "fe570fe3409f3aba8e8bc1c9a27b39865a15ffd964a7878191ee68842a45ecab",
+    "us-gaap-lab-2025.xml": "c10e9ec81f18676a2f047a5fd614baeec9a35b34a755d59d4b67bcd5349f69b0"
+  }
+}

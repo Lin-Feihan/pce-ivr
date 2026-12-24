@@ -43,3 +43,5 @@ tmp/
 examples/outputs/*
 !examples/outputs/sign.json
 !examples/outputs/wrong-input.json
+
+history-*.json

@@ -10,6 +10,8 @@ A financial research agent can calculate a premium correctly using the wrong ref
 
 Phase 1 provides a deterministic baseline for structured financial claims. It uses [IBM Mellea](https://github.com/generative-computing/mellea) 0.9.0 offline. Mellea runs custom requirements on an existing claim. Python applies the financial rules, selects permitted repairs and revalidates each candidate. No model server or API key is required.
 
+An optional [Inline XBRL pilot](examples/xbrl/README.md) checks accounting concepts (F4) and reporting scope (F7) against Apple FY2024, Apple FY2025 and Microsoft FY2025 disclosures. It uses Arelle in a separate environment. The default commands below run without Arelle or filing downloads.
+
 ## Verification framework
 
 - **Financial facts** cover values, entities, periods and units.
@@ -41,7 +43,7 @@ Each run writes a new JSON history. Compare the first attempt with the final dec
 
 ## Synthetic examples
 
-All public examples use synthetic data.
+The eight baseline examples use synthetic claims and evidence. The XBRL pilot pairs 21 synthetic claims with public filing data.
 
 | Input | What to inspect | Recorded run |
 | --- | --- | --- |
@@ -58,7 +60,7 @@ The context regression test intentionally triggers a SimpleContext warning and i
 
 ## Limitations
 
-The baseline relies on curated fields. Repairing a field leaves the report text unchanged. Re-certification does not establish independent repair success. We have not validated live LLM semantic checks or evaluated real financial cases. Engineering tests do not measure detection accuracy on real reports.
+The baseline relies on curated fields. Repairing a field leaves the report text unchanged. Re-certification does not establish independent repair success. We have not validated live LLM semantic checks or measured accuracy on real agent reports. Engineering tests do not measure detection accuracy on real reports.
 
 ## Roadmap
 

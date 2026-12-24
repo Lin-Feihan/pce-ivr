@@ -83,24 +83,24 @@ REGISTRY = {
 }
 
 
-def expand(ids):
+def expand(ids, registry=REGISTRY):
     selected = set()
     for k in ids:
         if k not in NAMES:
             raise ValueError("Unknown rule " + k)
-        if k in REGISTRY:
+        if k in registry:
             selected.add(k)
         else:
             selected.update(r for r in ACTIVE if r.startswith(k + "."))
-    for k in reversed(ORDER):
+    for k in reversed(registry):
         if k in selected:
-            selected.update(DEPS.get(k, []))
-    return [k for k in ORDER if k in selected]
+            selected.update(registry[k].dependencies)
+    return [k for k in registry if k in selected]
 
 
-def targets(ctx, k):
+def targets(ctx, k, registry=REGISTRY):
     c = ctx.claim
-    if k.startswith("F") and k in ACTIVE:
+    if k.startswith("F") and registry[k].active:
         return sorted(set(c.facts) | set(c.bindings)) or ["?"]
     if k == "C2" and c.calculation:
         return roles(c.calculation) or ["?"]
@@ -129,13 +129,13 @@ def evaluate(ctx, k, t, rows):
     return trace(ctx, k, t)
 
 
-def validate(ctx, plan, verifier=evaluate):
+def validate(ctx, plan, verifier=evaluate, registry=REGISTRY):
     # One independent target per callback; earlier results are visible only after validation.
     rows = []
     session = MelleaSession(DummyBackend(None), ctx=ChatContext())
     payload = ctx.claim.model_dump_json()
     for k in plan:
-        for t in targets(ctx, k):
+        for t in targets(ctx, k, registry):
             saved = []
 
             def callback(context, k=k, t=t, saved=saved):
@@ -290,7 +290,7 @@ def repair(ctx, rows):
     return RepairRecord(actions=actions, candidate=c, affected_claims=c.downstream)
 
 
-def certify(request, *, verifier=evaluate, planner=repair):
+def certify(request, *, verifier=evaluate, planner=repair, registry=REGISTRY):
     """Certify a copy. Optional extensions must never receive held-out labels."""
     if version("mellea") != "0.9.0":
         raise RuntimeError("Revalidate the adapter before changing Mellea versions.")
@@ -298,31 +298,39 @@ def certify(request, *, verifier=evaluate, planner=repair):
     def scope(ids):
         # Skip prerequisites of inapplicable calculations, never count them as passes.
         if request.claim.calculation is not None:
-            return expand(ids)
+            return expand(ids, registry)
         return list(
             dict.fromkeys(
                 r
                 for k in ids
-                for r in ([k] if k.startswith("C") and k in REGISTRY else expand([k]))
+                for r in (
+                    [k]
+                    if k.startswith("C") and k in registry
+                    else expand([k], registry)
+                )
             )
         )
 
     profiles = {p.name: scope(p.required) for p in request.profiles}
     plan = [
         k
-        for k in ORDER
+        for k in registry
         if k in scope([x for p in request.profiles for x in p.required + p.optional])
     ]
     h = VerificationHistory(
         run_id=str(uuid4()),
         timestamp=datetime.now(UTC),
-        runtime={"python": sys.version.split()[0], "mellea": version("mellea"), "engine": "1.0"},
+        runtime={
+            "python": sys.version.split()[0],
+            "mellea": version("mellea"),
+            "engine": "1.0",
+        },
         request=request.model_copy(deep=True),
-        rules=[REGISTRY[k] for k in plan],
+        rules=[registry[k] for k in plan],
     )
     ctx = request.model_copy(deep=True)
     for i in range(request.max_repairs + 1):
-        rows = validate(ctx, plan, verifier)
+        rows = validate(ctx, plan, verifier, registry)
         h.final = {n: decide(rows, ids) for n, ids in profiles.items()}
         h.attempts.append(Attempt(claim=ctx.claim, results=rows, decisions=h.final))
         if any(r.status == "SYSTEM_ERROR" for r in rows):

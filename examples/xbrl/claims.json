@@ -1,0 +1,821 @@
+[
+  {
+    "document": "aapl-20240928.htm",
+    "case_id": "aapl-20240928-1",
+    "claim": {
+      "id": "aapl-20240928-1",
+      "text": "0000320193 FY ended 2024-09-28, consolidated Net income was USD 93736 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net income",
+          "scope": "consolidated",
+          "value": "93736"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-24-000123"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20240928.htm",
+    "case_id": "aapl-20240928-2",
+    "claim": {
+      "id": "aapl-20240928-2",
+      "text": "0000320193 FY ended 2024-09-28, consolidated Net Sales was USD 93736 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "consolidated",
+          "value": "93736"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-24-000123"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20240928.htm",
+    "case_id": "aapl-20240928-3",
+    "claim": {
+      "id": "aapl-20240928-3",
+      "text": "0000320193 FY ended 2024-09-28, consolidated Adjusted net income was USD 93736 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Adjusted net income",
+          "scope": "consolidated",
+          "value": "93736"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-24-000123"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20240928.htm",
+    "case_id": "aapl-20240928-4",
+    "claim": {
+      "id": "aapl-20240928-4",
+      "text": "0000320193 FY ended 2024-09-28, iPhone Net Sales was USD 201183 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "iPhone",
+          "value": "201183"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/iPhone",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-24-000123"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20240928.htm",
+    "case_id": "aapl-20240928-5",
+    "claim": {
+      "id": "aapl-20240928-5",
+      "text": "0000320193 FY ended 2024-09-28, consolidated Net Sales was USD 201183 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "consolidated",
+          "value": "201183"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/iPhone",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-24-000123"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20240928.htm",
+    "case_id": "aapl-20240928-6",
+    "claim": {
+      "id": "aapl-20240928-6",
+      "text": "0000320193 FY ended 2024-09-28, Europe Net Sales was USD 201183 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "Europe",
+          "value": "201183"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/iPhone",
+          "attribution_confirmed": false,
+          "used_version": "0000320193-24-000123"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20240928.htm",
+    "case_id": "aapl-20240928-7",
+    "claim": {
+      "id": "aapl-20240928-7",
+      "text": "0000320193 FY ended 2024-09-28, consolidated Net Sales was USD 391035 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "consolidated",
+          "value": "391035"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-24-000123"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20250927.htm",
+    "case_id": "aapl-20250927-1",
+    "claim": {
+      "id": "aapl-20250927-1",
+      "text": "0000320193 FY ended 2025-09-27, consolidated Net income was USD 112010 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net income",
+          "scope": "consolidated",
+          "value": "112010"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-25-000079"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20250927.htm",
+    "case_id": "aapl-20250927-2",
+    "claim": {
+      "id": "aapl-20250927-2",
+      "text": "0000320193 FY ended 2025-09-27, consolidated Net Sales was USD 112010 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "consolidated",
+          "value": "112010"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-25-000079"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20250927.htm",
+    "case_id": "aapl-20250927-3",
+    "claim": {
+      "id": "aapl-20250927-3",
+      "text": "0000320193 FY ended 2025-09-27, consolidated Adjusted net income was USD 112010 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Adjusted net income",
+          "scope": "consolidated",
+          "value": "112010"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-25-000079"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20250927.htm",
+    "case_id": "aapl-20250927-4",
+    "claim": {
+      "id": "aapl-20250927-4",
+      "text": "0000320193 FY ended 2025-09-27, iPhone Net Sales was USD 209586 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "iPhone",
+          "value": "209586"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/iPhone",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-25-000079"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20250927.htm",
+    "case_id": "aapl-20250927-5",
+    "claim": {
+      "id": "aapl-20250927-5",
+      "text": "0000320193 FY ended 2025-09-27, consolidated Net Sales was USD 209586 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "consolidated",
+          "value": "209586"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/iPhone",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-25-000079"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20250927.htm",
+    "case_id": "aapl-20250927-6",
+    "claim": {
+      "id": "aapl-20250927-6",
+      "text": "0000320193 FY ended 2025-09-27, Europe Net Sales was USD 209586 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "Europe",
+          "value": "209586"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/iPhone",
+          "attribution_confirmed": false,
+          "used_version": "0000320193-25-000079"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "aapl-20250927.htm",
+    "case_id": "aapl-20250927-7",
+    "claim": {
+      "id": "aapl-20250927-7",
+      "text": "0000320193 FY ended 2025-09-27, consolidated Net Sales was USD 416161 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000320193",
+          "period": "FY",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net Sales",
+          "scope": "consolidated",
+          "value": "416161"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000320193-25-000079"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "msft-20250630.htm",
+    "case_id": "msft-20250630-1",
+    "claim": {
+      "id": "msft-20250630-1",
+      "text": "0000789019 FY ended 2025-06-30, consolidated Net income was USD 101832 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000789019",
+          "period": "FY",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Net income",
+          "scope": "consolidated",
+          "value": "101832"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000950170-25-100235"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "msft-20250630.htm",
+    "case_id": "msft-20250630-2",
+    "claim": {
+      "id": "msft-20250630-2",
+      "text": "0000789019 FY ended 2025-06-30, consolidated Revenue was USD 101832 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000789019",
+          "period": "FY",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Revenue",
+          "scope": "consolidated",
+          "value": "101832"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000950170-25-100235"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "msft-20250630.htm",
+    "case_id": "msft-20250630-3",
+    "claim": {
+      "id": "msft-20250630-3",
+      "text": "0000789019 FY ended 2025-06-30, consolidated Adjusted net income was USD 101832 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000789019",
+          "period": "FY",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Adjusted net income",
+          "scope": "consolidated",
+          "value": "101832"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "net_income/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000950170-25-100235"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "msft-20250630.htm",
+    "case_id": "msft-20250630-4",
+    "claim": {
+      "id": "msft-20250630-4",
+      "text": "0000789019 FY ended 2025-06-30, Gaming Revenue was USD 23455 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000789019",
+          "period": "FY",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Revenue",
+          "scope": "Gaming",
+          "value": "23455"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/Gaming",
+          "attribution_confirmed": true,
+          "used_version": "0000950170-25-100235"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "msft-20250630.htm",
+    "case_id": "msft-20250630-5",
+    "claim": {
+      "id": "msft-20250630-5",
+      "text": "0000789019 FY ended 2025-06-30, consolidated Revenue was USD 23455 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000789019",
+          "period": "FY",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Revenue",
+          "scope": "consolidated",
+          "value": "23455"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/Gaming",
+          "attribution_confirmed": true,
+          "used_version": "0000950170-25-100235"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "msft-20250630.htm",
+    "case_id": "msft-20250630-6",
+    "claim": {
+      "id": "msft-20250630-6",
+      "text": "0000789019 FY ended 2025-06-30, Europe Revenue was USD 23455 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000789019",
+          "period": "FY",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Revenue",
+          "scope": "Europe",
+          "value": "23455"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/Gaming",
+          "attribution_confirmed": false,
+          "used_version": "0000950170-25-100235"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  },
+  {
+    "document": "msft-20250630.htm",
+    "case_id": "msft-20250630-7",
+    "claim": {
+      "id": "msft-20250630-7",
+      "text": "0000789019 FY ended 2025-06-30, consolidated Revenue was USD 281724 million.",
+      "extraction": "manual",
+      "facts": {
+        "item": {
+          "entity": "0000789019",
+          "period": "FY",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "concept": "Revenue",
+          "scope": "consolidated",
+          "value": "281724"
+        }
+      },
+      "bindings": {
+        "item": {
+          "evidence": "filing",
+          "field": "revenue/consolidated",
+          "attribution_confirmed": true,
+          "used_version": "0000950170-25-100235"
+        }
+      }
+    },
+    "profiles": [
+      {
+        "name": "comparable",
+        "required": [
+          "F2"
+        ]
+      }
+    ]
+  }
+]

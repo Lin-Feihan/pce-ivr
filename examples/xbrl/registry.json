@@ -1,0 +1,75 @@
+{
+  "sha256": {
+    "aapl-20240928.htm": "24a830a0f1256e371d36a1f7f72e5e85a38037d1de2f6f966eb8457db42ff6d6",
+    "aapl-20250927.htm": "548ae59778cf08ee0f2ee088e7ece20d947076c3c01f74d2d65db4c2777e436a",
+    "msft-20250630.htm": "99d693f6c1544144ebeee92954f151a85bc62111837530a42855953bc01d0bbe"
+  },
+  "filings": {
+    "aapl-20240928.htm": {
+      "cik": "0000320193",
+      "accession": "0000320193-24-000123",
+      "start": "2023-10-01",
+      "end": "2024-09-28",
+      "taxonomy": "2024",
+      "aliases": {
+        "Net Sales": "revenue",
+        "Total net sales": "revenue",
+        "Net income": "net_income",
+        "Net Income": "net_income"
+      },
+      "scopes": {
+        "consolidated": {},
+        "iPhone": {
+          "product": "{http://www.apple.com/20240928}IPhoneMember"
+        }
+      },
+      "parents": {
+        "iPhone": "consolidated"
+      }
+    },
+    "aapl-20250927.htm": {
+      "cik": "0000320193",
+      "accession": "0000320193-25-000079",
+      "start": "2024-09-29",
+      "end": "2025-09-27",
+      "taxonomy": "2025",
+      "aliases": {
+        "Net Sales": "revenue",
+        "Total net sales": "revenue",
+        "Net income": "net_income",
+        "Net Income": "net_income"
+      },
+      "scopes": {
+        "consolidated": {},
+        "iPhone": {
+          "product": "{http://www.apple.com/20250927}IPhoneMember"
+        }
+      },
+      "parents": {
+        "iPhone": "consolidated"
+      }
+    },
+    "msft-20250630.htm": {
+      "cik": "0000789019",
+      "accession": "0000950170-25-100235",
+      "start": "2024-07-01",
+      "end": "2025-06-30",
+      "taxonomy": "2024",
+      "aliases": {
+        "Revenue": "revenue",
+        "Total revenue": "revenue",
+        "Net income": "net_income",
+        "Net Income": "net_income"
+      },
+      "scopes": {
+        "consolidated": {},
+        "Gaming": {
+          "product": "{http://www.microsoft.com/20250630}GamingMember"
+        }
+      },
+      "parents": {
+        "Gaming": "consolidated"
+      }
+    }
+  }
+}
