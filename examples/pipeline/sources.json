@@ -1,0 +1,41 @@
+{
+  "E1": {
+    "fixture": {
+      "text": "Offer price USD 100 per share on 2026-01-10. Unaffected price USD 90 per share on 2026-01-08. Synthetic filing D (v1) for Issuer A, consolidated.",
+      "source": "fixture://D/v1",
+      "extraction": "manual",
+      "verified_by": "fixture curator",
+      "independent": true,
+      "document": "D",
+      "version": "v1",
+      "published": "2026-02-20T10:00:00-05:00",
+      "kind": "filing",
+      "facts": {
+        "a": {
+          "value": "100",
+          "entity": "Issuer A",
+          "concept": "offer_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "end": "2026-01-10",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false
+        },
+        "b": {
+          "value": "90",
+          "entity": "Issuer A",
+          "concept": "unaffected_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "end": "2026-01-08",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false
+        }
+      }
+    }
+  }
+}

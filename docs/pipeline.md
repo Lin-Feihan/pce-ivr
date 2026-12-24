@@ -1,0 +1,40 @@
+# Offline report pilot
+
+From the repository root with baseline dependencies installed, choose a fresh output directory.
+
+```sh
+python -m pce.pipeline examples/pipeline --out history/pilot
+python -m unittest discover -s tests -p test_pipeline.py -v
+python -m unittest discover -s tests -v
+```
+
+Run the complete suite with the two data environment variables described in [the XBRL guide](../examples/xbrl/README.md). E5 requires the same filings. The original baseline, XBRL and review commands remain separate.
+
+## Workflow and outputs
+
+The [synthetic premium example](../examples/pipeline/) starts with USD 100, USD 80 and a reported 25% premium. The source supplies USD 90 for the unaffected price. The first pass rejects that input under F2 and blocks C2 and C7. After the price repair, C7 detects the stale premium. The second edit updates it to 11.11%.
+
+The CLI saves original.md, revised.md, verification.json and execution.json. The [archived run](../examples/outputs/pipeline/) omits the duplicate original. Compare the three rounds, input versions, edits and final snapshot. Timestamps, run IDs and file line endings can vary. AUTHORIZED here describes a simulated decision only. Independent repair evaluation remains pending.
+
+## Input boundary
+
+- report.md is UTF-8 Markdown or plain text. A block is one physical line, including table rows and footnotes. Quote offsets are zero-based Unicode character offsets. Keep an atomic text span on one line. Unprocessed lines, overlapping anchors, missing task IDs, skipped numeric lines, ambiguous numeric spans and cyclic or missing input links prevent simulated release. This does not prove extraction completeness.
+- mock.json contains the ordered generation responses, starting with Extraction. It has no financial verdicts in the premium example. Each semantic assessment, revision and reassessment consumes another scripted response. The adapter supplies the response and a generation log for Mellea 0.9.0. Each fresh session uses instruct with format and grounding_context followed by a schema Requirement and validate. Scripted formatting is checked after generation. No constrained decoder or live inference is tested.
+- sources.json maps a structured reference ID to a curated fixture, a path relative to the input folder, an HTTPS URL, or a pinned filing filename. Only trusted operator-provided catalogs are appropriate. HTTPS is disabled unless --https is specified. No redirects, search or access bypass. Use --xbrl DIR for the pinned filing set. Plain text, HTML body and Markdown can carry separately curated metadata. Structured financial fields and their independent provenance still require curation or pinned XBRL. URL availability alone never establishes a fact.
+- policy.json contains task requirements, independently supplied bindings, formula definitions, precision, method policies, scenarios, trace evidence and optional report approval requirements. Inspect Policy.model_json_schema() and Extraction.model_json_schema(). The model cannot supply permissions or reduce required checks. Use task.required to require F1 for a numerical statement beyond its structured fields. For other text, F1 runs by default except reported actions, which require T2. External logs supplied in a task are treated as uncorroborated. Empty or inapplicable mandatory checks cannot confer authorization.
+- All required rows run through the Mellea requirement adapter in engine.py. The report loop runs one verification pass at a time with inner repairs disabled. Python owns routing, evidence comparison, conflict handling and the repair budget. A rejected candidate or failed synchronization leaves the original report available. Revisions target unique numeric fields or an anchored F1 text span. Set task.rewrite to request a constrained rewrite instead of the default extractive correction. Semantic changes require another F1 call. Language fidelity remains unmeasured.
+- Every applied edit increments that claim and report version. Each round rebuilds calculation inputs from current upstream claims. The example uses half-up rounding to two decimal places for the premium. Its three passes cover a blocked calculation, a detected arithmetic discrepancy and a corrected premium. The stored single-pass histories have no internal repair budget. Read verification.json edits and stop for report-level repair history.
+
+## Controls and limits
+
+The CLI requires scripted responses. The operator maps claim IDs to tasks and reference IDs to source files. It does not discover links or select financial fields from arbitrary prose automatically.
+
+- extraction.py checks for digits outside located values, linked dates, entity identifiers and citation markers, including gaps inside processed lines. Explicit currency, scale and unit mismatches block release. These conservative checks can flag unrelated numbers. They cannot detect every wording change or missing nonnumeric assertion.
+- evidence.py records source retrieval status. routing.py treats every supplied citation as required. A missing source leaves T1.1 unresolved even when another citation is available.
+- pipeline.py coordinates full reruns. revision.py proposes edits and checks text anchors. execution.py binds simulated decisions to the reviewed snapshot.
+
+## Authorization
+
+All outputs are simulations. delivery_permitted is always false. There is no transport. Inspect execution.json for blockers and disclosures before interpreting revised.md. A withheld candidate is not ready for delivery.
+
+To replay a simulated review, pass --authority FILE using Authority.model_json_schema(). Bind each decision to the execution snapshot in claim, the report version in version, the exact disclosure key in item and scope accept_uncertainty. Include a nonempty reason, actor, timestamp and decision. Include the designated advisor list, creation time and review cutoff. If approval_required is true, also supply a complete publish gate bound to the same snapshot and time window. Identity, record integrity and clock trust are simulated. No approval is generated. Changing report text, evidence, policy, extraction, versions or rule outcomes invalidates the old binding. A disclosure acceptance cannot remove a failure or blocked dependency. Records and excerpts may contain confidential material. Keep run directories private.

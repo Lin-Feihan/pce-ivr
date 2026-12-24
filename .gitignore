@@ -46,3 +46,9 @@ examples/outputs/*
 !examples/outputs/wrong-input.json
 
 history-*.json
+
+!examples/outputs/pipeline/
+examples/outputs/pipeline/*
+!examples/outputs/pipeline/revised.md
+!examples/outputs/pipeline/verification.json
+!examples/outputs/pipeline/execution.json

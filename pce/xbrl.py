@@ -212,17 +212,11 @@ def load(root, config):
         yield extract(root, config, name, cache[y])
 
 
-def run(case, filing):
+def filing_evidence(filing):
     p = filing["policy"]
     name = filing["document"]
-    roles = {i["role"] for i in filing["taxonomy"].values()}
-    labels = {r: r for r in roles}
-    labels.update({tag: info["role"] for tag, info in filing["taxonomy"].items()})
-    for alias, role in p["aliases"].items():
-        if role not in roles or labels.setdefault(alias, role) != role:
-            raise ValueError("Invalid alias")
     src = f"https://www.sec.gov/Archives/edgar/data/{int(p['cik'])}/{p['accession'].replace('-', '')}/{name}"
-    evidence = Evidence(
+    return Evidence(
         source=src,
         document=name,
         version=p["accession"],
@@ -233,6 +227,17 @@ def run(case, filing):
         text=json.dumps(filing, sort_keys=True),
         facts={k: FinancialFact(**v["data"]) for k, v in filing["records"].items()},
     )
+
+
+def run(case, filing):
+    p = filing["policy"]
+    roles = {i["role"] for i in filing["taxonomy"].values()}
+    labels = {r: r for r in roles}
+    labels.update({tag: info["role"] for tag, info in filing["taxonomy"].items()})
+    for alias, role in p["aliases"].items():
+        if role not in roles or labels.setdefault(alias, role) != role:
+            raise ValueError("Invalid alias")
+    evidence = filing_evidence(filing)
     ctx = VerificationContext(
         case_id=case.case_id,
         claim=case.claim,

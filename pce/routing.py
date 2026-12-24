@@ -1,0 +1,245 @@
+"""Frozen report profiles and evidence-specific rule dispatch."""
+
+from datetime import date
+
+from pydantic import AwareDatetime, Field
+
+from .engine import certify, evaluate, expand
+from .facts import result, source_for
+from .finance import assumptions, logic
+from .models import (
+    Binding,
+    Calculation,
+    CertificationProfile,
+    Claim,
+    FinancialFact,
+    Model,
+    Precision,
+    VerificationContext,
+)
+from .records import code_check, records
+from .review import Review
+from .semantic import judge
+from .xbrl_checks import DEFAULTS, verify
+
+
+class Task(Model):
+    required: list[str] = Field(default_factory=list)
+    binding: Binding | None = None
+    rewrite: bool = False
+    review: Review = Field(default_factory=Review)
+    definition_source: str | None = None
+    baseline: date | None = None
+    precision: dict[str, Precision] = Field(default_factory=dict)
+
+
+class Policy(Model):
+    tasks: dict[str, Task] = Field(default_factory=dict)
+    required: list[str] = Field(default_factory=list)
+    cutoff: AwareDatetime | None = None
+    allowed_sources: list[str] | None = None
+    versions: dict[str, str] = Field(default_factory=dict)
+    check_http: bool = False
+    approval_required: bool = False
+    rounds: int = Field(default=2, ge=0, le=2)
+    version: int = Field(default=0, ge=0)
+
+
+RULES = {k: v.model_copy(deep=True) for k, v in DEFAULTS.items()}
+for k in ("F1", "C1", "C3", "C5", "T2", "T6"):
+    RULES[k].active = True
+    RULES[k].method = "S" if k == "F1" else "H" if k in ("C1", "C3") else "D"
+    RULES[k].version = "report-1"
+
+
+def calculated(x):
+    return bool(x.kind == "calculation" or x.formula or x.observed or x.inputs)
+
+
+def route(x, p):
+    t = p.tasks.get(x.id, Task())
+    r = set(p.required + t.required + t.review.semantic)
+    if x.kind == "fact" or (x.fact and not calculated(x)) or t.binding:
+        r.add("F2")
+    if x.kind not in ("fact", "calculation", "action") or x.conditions:
+        r.add("F1")
+    if (
+        x.kind in ("method", "judgment", "recommendation")
+        or t.review.method
+        or x.analysis
+    ):
+        r.add("C1")
+    if x.kind in ("forecast", "assumption") or t.review.scenario or x.assumptions:
+        r.add("C3")
+    if x.kind == "action" or t.review.trace or x.reported_action:
+        r.add("T2")
+    if t.review.gate:
+        r.add("T6")
+    if t.review.code:
+        r.add("C5")
+    if calculated(x):
+        r.update(["C1", "C7", "C4"])
+    if not calculated(x) or x.references or t.binding:
+        r.add("T1.1")
+    if any(ref.document for ref in x.references):
+        r.add("T1.3")
+    if any(ref.quote or ref.offset is not None for ref in x.references):
+        r.add("T1.4")
+    if any(not ref.evidence.strip() for ref in x.references):
+        raise ValueError("Empty reference")
+    if p.check_http:
+        r.add("T1.2")
+    if p.versions:
+        r.update(["T3.1", "T3.2"])
+    if p.cutoff:
+        r.add("T5.1")
+    if p.allowed_sources is not None:
+        r.add("T5.2")
+    return expand(sorted(r), RULES)
+
+
+def materialize(x, items, version, p, docs, plan):
+    task = p.tasks.get(x.id, Task())
+    c = Claim(
+        id=x.id,
+        version=version,
+        text=x.text,
+        extraction="scripted Mellea instruct",
+        citations=x.references,
+        downstream=[
+            i.id for i in items.values() if x.id in [*i.depends, *i.inputs.values()]
+        ],
+    )
+    if calculated(x):
+        c.calculation = Calculation(
+            formula=x.formula or "",
+            observed=x.observed,
+            inputs=x.inputs,
+            result=x.fact or FinancialFact(),
+            definition_source=task.definition_source,
+            baseline=task.baseline,
+        )
+        for dep in x.inputs.values():
+            a = items[dep]
+            c.facts[dep] = a.fact or FinancialFact()
+            b = p.tasks.get(dep, Task()).binding
+            if b:
+                c.bindings[dep] = b
+            for ref in a.references:
+                if ref not in c.citations:
+                    c.citations.append(ref)
+    elif x.fact or x.kind == "fact":
+        c.facts[x.id] = x.fact or FinancialFact()
+        if task.binding:
+            c.bindings[x.id] = task.binding
+    return VerificationContext(
+        case_id=x.id,
+        synthetic=True,
+        level=2,
+        claim=c,
+        evidence=docs,
+        profiles=[CertificationProfile(name="report", required=plan)],
+        max_repairs=0,
+        precision=task.precision,
+        require_links=True,
+        cutoff=p.cutoff,
+        allowed_sources=p.allowed_sources,
+        versions=p.versions,
+        check_http=p.check_http,
+    )
+
+
+def assess(ctx, task, backend, policies):
+    t = task.review
+    methods = []
+    conflicts = []
+    calls = []
+    semantic = {}
+    cid = ctx.claim.id
+    required = ctx.profiles[0].required
+    # Generate outside Mellea validation callbacks to avoid nested event loops.
+    for k in required:
+        if k == "F1" or k in t.semantic:
+            obj = {"C1": t.method, "C3": t.scenario}.get(k)
+            try:
+                semantic[k] = judge(
+                    ctx,
+                    k,
+                    cid,
+                    backend if getattr(backend, "available", True) else None,
+                    calls,
+                    obj.model_dump(mode="json") if obj else {},
+                )
+            except RuntimeError:
+                semantic[k] = result(k, cid, "MODEL_ERROR", status="SYSTEM_ERROR")
+
+    def det(c, k, key, rows):
+        if k == "C1":
+            if not c.claim.calculation and not (t.method and t.method.analysis):
+                return result(k, key, "ANALYSIS_POLICY_REQUIRED")
+            return logic(c, k, key, t.method)
+        if k == "C3":
+            return assumptions(c, k, key, t.scenario)
+        if k == "C5":
+            return code_check(c, k, key, t.code)
+        if k in ("T2", "T6"):
+            return records(c, k, key, t.trace if k == "T2" else t.gate, False)
+        if k in ("F4", "F7"):
+            b = c.claim.bindings.get(key)
+            e, src = source_for(c, key)
+            if not b or not src or not e.independent or not e.verified_by:
+                return result(k, key, "NO_VERIFIED_FACT")
+            if b.evidence in policies:
+                f = policies[b.evidence]
+                return verify(c, k, key, rows, **f)
+            fact = c.claim.facts[key]
+            field = "concept" if k == "F4" else "scope"
+            v = getattr(fact, field)
+            if not v or v != getattr(src, field):
+                return result(k, key, "DEFINITION_OR_SCOPE_UNCONFIRMED")
+            return result(k, key, feedback="Exact match to curated field")
+        if k in ("F2", "C2", "C6"):
+            derived = c.model_copy(deep=True)
+            for name, b in c.claim.bindings.items():
+                if b.evidence in policies and name in derived.claim.facts:
+                    f = derived.claim.facts[name]
+                    f.concept = policies[b.evidence]["labels"].get(f.concept, f.concept)
+            return verify(derived, k, key, rows, labels={}, parents={}, scopes={})
+        row = evaluate(c, k, key, rows)
+        if k == "T1.1" and row.verdict == "PASS":
+            absent = sorted(
+                {ref.evidence for ref in c.claim.citations} - set(c.evidence)
+            )
+            if absent:
+                return result(k, key, "CITED_SOURCE_UNAVAILABLE", ", ".join(absent))
+        return row
+
+    def check(c, k, key, rows):
+        if k == "F1":
+            s = semantic[k]
+            methods.append(s.model_dump())
+            return s
+        d = det(c, k, key, rows)
+        methods.append(d.model_dump())
+        if k not in semantic:
+            return d
+        s = semantic[k]
+        methods.append(s.model_dump())
+        if {s.verdict, d.verdict} == {"PASS", "FAIL"}:
+            conflicts.append(k)
+        if d.verdict == "FAIL" or d.status != "COMPLETED":
+            return d
+        if s.status == "SYSTEM_ERROR" or s.verdict == "FAIL":
+            return s
+        return s if d.verdict == "PASS" else d
+
+    h = certify(ctx, registry=RULES, verifier=check)
+    rows = h.attempts[0].results
+    if "F1" in semantic and semantic["F1"].verdict == "PASS":
+        conflicts.extend(
+            "F1/" + r.rule
+            for r in rows
+            if r.rule in ("F2", "F3", "F4", "F5", "F6", "F7", "C7")
+            and r.verdict == "FAIL"
+        )
+    return h, methods, conflicts, calls

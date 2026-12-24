@@ -19,6 +19,7 @@ class Basis(Model):
 
 
 class Method(Model):
+    analysis: str | None = None
     objective: str
     allowed: list[str]
     compare: list[Literal["tax", "prices", "ownership", "currency", "measure"]]
@@ -53,7 +54,7 @@ class Scenario(Model):
 
 def logic(ctx, rule, key, policy):
     c = ctx.claim.calculation
-    if not c:
+    if not c and not (policy and policy.analysis):
         return result(rule, key, "NO_CALCULATION", status="N/A")
     if (
         not policy
@@ -62,7 +63,7 @@ def logic(ctx, rule, key, policy):
         or not policy.compare
     ):
         return result(rule, key, "METHOD_POLICY_REQUIRED")
-    if c.formula not in policy.allowed:
+    if (c.formula if c else policy.analysis) not in policy.allowed:
         return result(rule, key, "INAPPLICABLE_METHOD", policy.objective, fail=True)
     missing = False
     for attr in policy.compare:

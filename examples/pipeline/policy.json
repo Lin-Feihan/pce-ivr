@@ -1,0 +1,47 @@
+{
+  "tasks": {
+    "a": {
+      "binding": {
+        "evidence": "E1",
+        "field": "a",
+        "attribution_confirmed": true,
+        "used_version": "v1"
+      }
+    },
+    "b": {
+      "binding": {
+        "evidence": "E1",
+        "field": "b",
+        "attribution_confirmed": true,
+        "used_version": "v1"
+      }
+    },
+    "premium": {
+      "definition_source": "Illustrative offer policy",
+      "baseline": "2026-01-08",
+      "precision": {
+        "premium": {
+          "mode": "half_up",
+          "places": 2
+        }
+      },
+      "review": {
+        "method": {
+          "objective": "Compare prices",
+          "allowed": [
+            "premium"
+          ],
+          "compare": [
+            "currency"
+          ],
+          "left": {
+            "currency": "USD"
+          },
+          "right": {
+            "currency": "USD"
+          }
+        }
+      }
+    }
+  }
+}

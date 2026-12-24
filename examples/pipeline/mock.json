@@ -1,0 +1,73 @@
+[
+  {
+    "items": [
+      {
+        "id": "a",
+        "kind": "fact",
+        "block": 0,
+        "offset": 0,
+        "text": "Synthetic case | Issuer A (consolidated) | 2026-01-10 | Offer price USD 100 per share. [E1] (document D)",
+        "fact": {
+          "value": "100",
+          "entity": "Issuer A",
+          "concept": "offer_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "end": "2026-01-10",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false
+        },
+        "references": [
+          {
+            "evidence": "E1",
+            "document": "D"
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "fact",
+        "block": 1,
+        "offset": 0,
+        "text": "Synthetic case | Issuer A (consolidated) | 2026-01-08 | Unaffected price USD 80 per share. [E1] (document D)",
+        "fact": {
+          "value": "80",
+          "entity": "Issuer A",
+          "concept": "unaffected_price",
+          "scope": "consolidated",
+          "period": "instant",
+          "end": "2026-01-08",
+          "unit": "per_share",
+          "currency": "USD",
+          "scale": "one",
+          "approximate": false
+        },
+        "references": [
+          {
+            "evidence": "E1",
+            "document": "D"
+          }
+        ]
+      },
+      {
+        "id": "premium",
+        "kind": "calculation",
+        "block": 2,
+        "offset": 0,
+        "text": "Premium (offer_price-unaffected_price)/unaffected_price = 25%.",
+        "fact": {
+          "unit": "percent",
+          "value": "25"
+        },
+        "formula": "premium",
+        "observed": "(offer_price-unaffected_price)/unaffected_price",
+        "inputs": {
+          "offer_price": "a",
+          "unaffected_price": "b"
+        }
+      }
+    ]
+  }
+]

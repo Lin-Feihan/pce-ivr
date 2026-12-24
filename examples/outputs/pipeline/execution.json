@@ -1,0 +1,13 @@
+{
+  "mode": "SIMULATION",
+  "delivery_permitted": false,
+  "decision": "AUTHORIZED",
+  "snapshot": "98c7adad8090716f89622b10c669bee4e5345159232ffd29b4cca9adccafba4e",
+  "binding": "ea7aa322a17fa46f0603c27eb5b75bbcb3055cd2f46cf89216dc009741c34838",
+  "report_version": 2,
+  "blockers": [],
+  "pending": [],
+  "accepted": [],
+  "disclosures": {},
+  "authority": null
+}
