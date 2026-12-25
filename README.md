@@ -1,16 +1,130 @@
 # PCE-IVR
 
-**Verifying and repairing financial reports from deep research agents**
+PCE-IVR uses [IBM Mellea](https://github.com/generative-computing/mellea)'s **Instruct–Validate–Repair (IVR)** workflow to implement **Proposal–Certification–Execution (PCE)** for financial deep research agents.
 
-A research agent reports a **25% acquisition premium**. The arithmetic checks out. The cited source gives a different share price. What else in the report needs to change?
+The agent submits a research report as a **proposal**. During **certification**, the system checks the report’s claims against their sources, corrects errors when the evidence allows, and rechecks the report. **Execution** uses the results to decide whether that version of the report can be released.
 
-PCE-IVR traces financial claims to their evidence, checks calculations against verified inputs, and records how each correction affects the rest of a report. It implements **Proposal–Certification–Execution (PCE)** using [IBM Mellea](https://github.com/generative-computing/mellea)'s **Instruct–Validate–Repair (IVR)** workflow.
+[Instruct](#instruct) · [Validate](#validate) · [Repair](#repair) · [Execution](#execution) · [Quick start](#quick-start)
 
-[Walk through the example](#how-a-25-premium-became-1111) · [Run it locally](#quick-start) · [Explore the checks](#what-gets-checked) · [Roadmap](#roadmap)
+## How IVR implements PCE
 
-> **Current status** — Offline research prototype. The demo runs Mellea with scripted model responses and curated sources. Python checks the prices, recalculates the premium, applies edits, and evaluates release conditions. All delivery decisions are simulations. No model server or API key is required.
+| PCE stage | IVR step | What happens |
+| --- | --- | --- |
+| Proposal intake | **Instruct** | Turn report text, tables, and footnotes into claims linked to their original wording and citations. |
+| Certification | **Validate** | Select the required financial checks for each claim and run them against the available evidence. |
+| Certification | **Repair → Validate** | Correct one claim, refresh dependent inputs, and recheck every claim. |
+| Execution | **Release decision** | Apply a separate authorization policy to the reviewed report, unresolved items, and approvals. |
 
-## How a 25% premium became 11.11%
+```mermaid
+flowchart TD
+    A[Research report and citations] --> I[Instruct · Extract claims]
+    I --> V[Validate · Run applicable checks]
+    E[Source documents and records] --> V
+    V --> D{Safe repair available within budget?}
+    D -->|Yes| R[Repair · Revise one claim]
+    R --> U[Refresh dependent inputs]
+    U --> V
+    D -->|No| S[Check report text against final claims]
+    S --> X[Execution · Decide whether to release]
+    F[Disclosures and approvals] --> X
+```
+
+> **Current implementation** — The offline prototype runs Mellea 0.9.0 with scripted model responses. Python runs the financial rules, recalculations, and release policy. The operator supplies source mappings and task requirements. All release decisions are simulated.
+
+## Instruct
+
+**What did the agent claim, and where did it say it?**
+
+The [extraction prompt](pce/extraction.py) asks Mellea’s `instruct()` to split the report into individually checkable claims. A Pydantic schema defines the output. Each claim keeps its original text and location, cited references, and any links to other claims.
+
+| Claim types | What extraction preserves |
+| --- | --- |
+| Financial facts and transactions | Entity, amount, sign, unit, period, reporting scope, and conditions |
+| Calculations, forecasts, and assumptions | Reported result, stated formula, input roles, and dependencies |
+| Methods, judgments, and recommendations | The reasoning as stated, qualifications, and supporting claims |
+| Research actions | What the agent says it did. Actual tool logs and approvals come from external records. |
+
+Extraction preserves errors for validation. If the report says sales **fell** by 0.5%, the extracted claim must retain that direction even when the source says sales **rose**. The pipeline checks source locations, numeric spans, and dependency links. How often a live model misses claims remains unmeasured.
+
+## Validate
+
+**Which checks apply, and what evidence can settle them?**
+
+The [rule router](pce/routing.py) builds a plan from the claim type, extracted fields, dependencies, and task policy. It fixes the required checks before the first pass. A missing input cannot remove a required check.
+
+The [evidence resolver](pce/evidence.py) maps references to supplied documents, configured URLs, or filing data. Mellea runs custom `Requirement` functions through `validate()`. The tables below map the **20 rule families** to their verification methods. Each claim runs the applicable subset.
+
+### Financial facts
+
+| ID | Check | Verification method |
+| --- | --- | --- |
+| F1 | Source support | Ask whether the cited text supports, contradicts, or leaves the claim open. Check quoted passages against their exact source offsets. |
+| F2 | Value | Normalize comparable amounts and compare signs, direction, and values at the stated precision. |
+| F3 | Entity | Match canonical identifiers, approved aliases, and entity roles. |
+| F4 | Accounting concept | Map Inline XBRL tags through a reviewed concept registry, or compare curated concept fields. |
+| F5 | Period | Match instant or duration periods and their dates. |
+| F6 | Unit | Check currency, measurement units, and scale before comparing amounts. |
+| F7 | Reporting scope | Match XBRL dimensions or curated scope fields to distinguish a consolidated figure from a product figure. |
+
+The [XBRL pilot](examples/xbrl/README.md) uses Arelle on Apple FY2024 and FY2025 and Microsoft FY2025 filings. It covers selected revenue and net income facts with 21 synthetic claims.
+
+### Calculations
+
+| ID | Check | Verification method |
+| --- | --- | --- |
+| C1 | Financial logic | Check permitted methods, comparable economic bases, and repeated components. Apply configured criteria to judgments and recommendations as well as calculations. |
+| C2 | Inputs | Trace each input to a verified fact and check its role, version, and reference date. |
+| C3 | Assumptions | Check disclosure, forecast versus fact, source excerpts, bounds, and scenario ordering. |
+| C4 | Formula | Compare the stated expression with registered financial formulas. |
+| C5 | Code | Inspect a restricted Python expression as an abstract syntax tree and test it against a reference formula without executing submitted code. |
+| C6 | Accounting consistency | Check that entities, currencies, dimensions, scopes, and dates are compatible across inputs. |
+| C7 | Result | Recalculate from verified inputs. A separate arithmetic check can test the numbers as originally reported. |
+
+### Agent trace
+
+| ID | Check | Verification method |
+| --- | --- | --- |
+| T1 | Evidence links | Check citation coverage, document identity, quote offsets, and recorded access where required. |
+| T2 | Research steps | Compare supplied events with required tools, step order, dependencies, and input/output links. |
+| T3 | Source versions | Check requested document versions, supersession order, and mixed versions. |
+| T4 | Input versions | Match each calculation input to the version of the source field used. |
+| T5 | Task constraints | Compare publication timestamps and source types with the research cutoff and permitted sources. |
+| T6 | Required approvals | Check authority, scope, decision time, expiry, revocation, and the approved version. |
+
+### Combining results
+
+F1 uses a semantic judgment. C1 and C3 can combine structured rules with a semantic review. The pipeline records disagreements. A semantic **Pass** cannot override a confirmed numerical error or replace missing evidence.
+
+A completed check returns **Pass**, **Fail**, or **Unresolved**. **Blocked** means a prerequisite prevented the check from running. For example, the premium check waits until the reference price has been verified. Consistent logs alone cannot establish that an agent performed the recorded actions.
+
+## Repair
+
+**What can be corrected safely, and what must be checked again?**
+
+[Repair](pce/revision.py) uses the failed rule, its feedback, and the supporting evidence to choose a correction.
+
+| Path | How it works |
+| --- | --- |
+| Deterministic correction | For eligible F2, F6, and C7 failures, use a verified value, correct a scale error, or recompute a result. |
+| Evidence-based text correction | For eligible F1 failures, use a cited excerpt or ask `instruct()` for a constrained rewrite. Check the evidence location, required terms, and numbers before accepting a rewrite candidate. |
+| Human review | Keep the issue open when evidence is insufficient, the edit is ambiguous, or a candidate introduces a new error. |
+
+The [report pipeline](pce/pipeline.py) applies **one edit at a time**. Each edit creates a new claim and report version. It refreshes dependent inputs and runs **all claims** through Validate again. The default limit is two automatic edits per claim.
+
+The original report stays intact. The system writes changes to a separate copy only where it can locate the relevant text reliably. Overlapping edits or failed synchronization block release.
+
+## Execution
+
+The [release policy](pce/execution.py) evaluates the final report version and its required check results. Changes to the report, evidence, policy, or results invalidate earlier approvals.
+
+- **AUTHORIZED** — All required checks pass and any mandatory approvals are valid.
+- **AUTHORIZED_WITH_DISCLOSURE** — A financial advisor has accepted each disclosed unresolved item for this version. Those items remain unresolved in the record.
+- **PENDING_REVIEW** — A required review or approval is outstanding.
+- **WITHHELD** — A failure, blocked or unexecuted required check, system error, or unsafe report edit prevents release.
+
+The prototype always records `delivery_permitted: false`. It never sends a report.
+
+## Example · How a 25% premium became 11.11%
 
 In the [synthetic report](examples/pipeline/report.md), a buyer offers $100 per share. The report uses an unaffected share price of $80. That gives a premium of 25%. The [cited evidence](examples/pipeline/sources.json) puts the share price at **$90** on the reference date.
 
@@ -50,55 +164,6 @@ Expected output is `SIMULATION AUTHORIZED []`. Choose a fresh output directory f
 | [policy.json](examples/pipeline/policy.json) | Task requirements, claim bindings, formula definitions, and rounding rules |
 
 The CLI currently requires all four files. An operator maps claims to tasks and references to sources. The pipeline can read supplied files and optionally fetch configured HTTPS URLs. It cannot yet discover every citation and locate the relevant financial evidence in an arbitrary report. See the [pipeline guide](docs/pipeline.md) for input formats, controls, and limitations.
-
-## How PCE uses Mellea IVR
-
-A report from an external deep research agent is the **proposal**. PCE separates the evidence for each claim from the decision to release a particular report version.
-
-```mermaid
-flowchart TD
-    A[Original report] --> B[Instruct · Extract claims and dependencies]
-    B --> C[Assign required checks]
-    D[Source documents and records] --> E[Resolve evidence]
-    C --> F[Validate · Check all claims]
-    E --> F
-    F --> G{Safe correction available?}
-    G -->|Yes| H[Repair · Update one claim]
-    H --> I[Refresh dependent inputs]
-    I --> F
-    G -->|No or budget reached| J[Check revised text against claims]
-    J --> K[Execution · Evaluate release conditions]
-    L[Disclosures and approvals] --> K
-    K --> M[Simulated decision and audit record]
-```
-
-| Stage | Implementation |
-| --- | --- |
-| Proposal | [Extraction](pce/extraction.py) uses Mellea 0.9.0 `instruct()` with a Pydantic schema. It preserves source spans, references, and links between claims. |
-| Certification | [Evidence resolution](pce/evidence.py) and [rule selection](pce/routing.py) prepare the checks. Custom Mellea `Requirement` functions run through `validate()`. Python retains the distinction between a failed check, insufficient evidence, and a blocked dependency. |
-| Repair and re-certification | [Revision](pce/revision.py) applies supported numeric corrections or requests an evidence-backed text candidate through `instruct()`. The [report pipeline](pce/pipeline.py) refreshes inputs and reruns verification, with up to two automatic edits per claim by default. |
-| Execution | [Authorization](pce/execution.py) evaluates the reviewed report version, evidence, results, disclosures, and required approvals. Changes to the reviewed snapshot invalidate prior approvals. |
-
-## What gets checked
-
-The verifier selects applicable checks from **20 rule families** before the first pass. A calculation, a transaction condition, and a claim about an agent's actions require different evidence.
-
-| Target | Rules | Example question |
-| --- | --- | --- |
-| Financial facts | F1–F7 · Source support, value, entity, accounting concept, period, unit, reporting scope | Does the filing give this revenue for the entire group or for one product? |
-| Calculations | C1–C7 · Financial logic, inputs, assumptions, formulas, code, accounting consistency, numerical results | Does the premium use the correct reference price and date? |
-| Agent trace | T1–T6 · Evidence links, research steps, source versions, input versions, task constraints, required approvals | Does the approval cover the version under review? |
-
-A semantic judgment cannot override a confirmed numerical error or supply missing evidence. A **blocked** check identifies a dependency that must be resolved before the check can run.
-
-### When can a report be released?
-
-- **AUTHORIZED** — All required checks pass and any mandatory approvals are valid.
-- **AUTHORIZED_WITH_DISCLOSURE** — A financial advisor has accepted each disclosed unresolved item for this version. Those items remain unresolved in the record.
-- **PENDING_REVIEW** — A required review or approval is outstanding.
-- **WITHHELD** — A failure, blocked or unexecuted required check, system error, or unsafe report edit prevents release.
-
-The prototype always records `delivery_permitted: false`. It never sends a report.
 
 ## Reproduce and extend
 
