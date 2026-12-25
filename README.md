@@ -1,117 +1,98 @@
 # PCE-IVR
 
-PCE-IVR uses [IBM Mellea](https://github.com/generative-computing/mellea)'s **Instruct–Validate–Repair (IVR)** workflow to implement **Proposal–Certification–Execution (PCE)** for financial deep research agents.
+PCE-IVR uses [IBM Mellea](https://github.com/generative-computing/mellea)’s **Instruct–Validate–Repair (IVR)** workflow to implement **Proposal–Certification–Execution (PCE)** for financial reports produced by deep research agents.
 
-The agent submits a research report as a **proposal**. During **certification**, the system checks the report’s claims against their sources, corrects errors when the evidence allows, and rechecks the report. **Execution** uses the results to decide whether that version of the report can be released.
+A research agent can cite the right filing, use the wrong revenue figure, and still calculate a margin correctly. PCE-IVR checks the source, the input, and the calculation separately. When an input changes, the system checks the report again before deciding whether the revised version can be released.
 
-[Instruct](#instruct) · [Validate](#validate) · [Repair](#repair) · [Execution](#execution) · [Quick start](#quick-start)
+> **Current status** — The offline prototype runs Mellea and the Python verifiers. **A live LLM has yet to be integrated.** Scripted responses stand in for claim extraction, semantic judgments, and text revisions. All release decisions are simulated.
+
+[Instruct](#instruct) · [Validate](#validate) · [Repair](#repair) · [Execution](#execution) · [Quick start](#quick-start) · [Future work](#future-work)
 
 ## How IVR implements PCE
 
-| PCE stage | IVR step | What happens |
+| PCE stage | IVR operation | Output |
 | --- | --- | --- |
-| Proposal intake | **Instruct** | Turn report text, tables, and footnotes into claims linked to their original wording and citations. |
-| Certification | **Validate** | Select the required financial checks for each claim and run them against the available evidence. |
-| Certification | **Repair → Validate** | Correct one claim, refresh dependent inputs, and recheck every claim. |
-| Execution | **Release decision** | Apply a separate authorization policy to the reviewed report, unresolved items, and approvals. |
-
-```mermaid
-flowchart TD
-    A[Research report and citations] --> I[Instruct · Extract claims]
-    I --> V[Validate · Run applicable checks]
-    E[Source documents and records] --> V
-    V --> D{Safe repair available within budget?}
-    D -->|Yes| R[Repair · Revise one claim]
-    R --> U[Refresh dependent inputs]
-    U --> V
-    D -->|No| S[Check report text against final claims]
-    S --> X[Execution · Decide whether to release]
-    F[Disclosures and approvals] --> X
-```
-
-> **Current implementation** — The offline prototype runs Mellea 0.9.0 with scripted model responses. Python runs the financial rules, recalculations, and release policy. The operator supplies source mappings and task requirements. All release decisions are simulated.
+| Proposal | **Instruct** extracts claims from an existing report. | Claims linked to report passages, citations, and calculation inputs |
+| Certification | **Validate** runs the required checks for each claim. | Evidence, findings, and feedback for each check |
+| Certification | **Repair** revises one claim, then **Validate** runs again across the report. | A revised report and a record of the edits and checks |
+| Execution | A separate Python policy evaluates the final results and any required approvals. | A version-specific release decision |
 
 ## Instruct
 
-**What did the agent claim, and where did it say it?**
+The [extraction prompt](pce/extraction.py) asks Mellea’s `instruct()` to identify individual claims in text, tables, and footnotes. A Pydantic schema records the exact wording, location, citations, and dependencies.
 
-The [extraction prompt](pce/extraction.py) asks Mellea’s `instruct()` to split the report into individually checkable claims. A Pydantic schema defines the output. Each claim keeps its original text and location, cited references, and any links to other claims.
+The nine claim types are financial facts, transactions, calculations, forecasts, assumptions, methods, judgments, recommendations, and reported research actions. For a calculation, the output also links each input to the claim that supplies it.
 
-| Claim types | What extraction preserves |
-| --- | --- |
-| Financial facts and transactions | Entity, amount, sign, unit, period, reporting scope, and conditions |
-| Calculations, forecasts, and assumptions | Reported result, stated formula, input roles, and dependencies |
-| Methods, judgments, and recommendations | The reasoning as stated, qualifications, and supporting claims |
-| Research actions | What the agent says it did. Actual tool logs and approvals come from external records. |
-
-Extraction preserves errors for validation. If the report says sales **fell** by 0.5%, the extracted claim must retain that direction even when the source says sales **rose**. The pipeline checks source locations, numeric spans, and dependency links. How often a live model misses claims remains unmeasured.
+Extraction must preserve mistakes. If a report says sales fell by 0.5%, the extracted claim must retain the decline. Whether the source actually reports growth belongs to Validate.
 
 ## Validate
 
-**Which checks apply, and what evidence can settle them?**
+The [rule router](pce/routing.py) selects checks from the claim type, fields, dependencies, and task policy. It fixes the required checks before validation. The [evidence resolver](pce/evidence.py) uses the supplied source catalog to locate documents and financial data. Mellea’s `validate()` runs custom `Requirement` functions against that evidence.
 
-The [rule router](pce/routing.py) builds a plan from the claim type, extracted fields, dependencies, and task policy. It fixes the required checks before the first pass. A missing input cannot remove a required check.
+The **20 checks** below fall into three groups. Each claim receives the applicable subset. The method codes describe how the system reaches a judgment.
 
-The [evidence resolver](pce/evidence.py) maps references to supplied documents, configured URLs, or filing data. Mellea runs custom `Requirement` functions through `validate()`. The tables below map the **20 rule families** to their verification methods. Each claim runs the applicable subset.
+| Code | Method | How it works |
+| --- | --- | --- |
+| **D** | Deterministic | Python compares fields, applies rules, or recomputes values. XBRL can supply structured evidence. |
+| **S** | Semantic | An LLM assesses meaning against cited text. Python checks the quoted evidence. Semantic tests use scripted judgments. |
+| **H** | Hybrid | Python applies financial rules. When the task requests semantic review, the system also evaluates the model’s judgment. Otherwise only the deterministic checks run. |
 
 ### Financial facts
 
-| ID | Check | Verification method |
+| Check | What the verifier checks | Method and technology |
 | --- | --- | --- |
-| F1 | Source support | Ask whether the cited text supports, contradicts, or leaves the claim open. Check quoted passages against their exact source offsets. |
-| F2 | Value | Normalize comparable amounts and compare signs, direction, and values at the stated precision. |
-| F3 | Entity | Match canonical identifiers, approved aliases, and entity roles. |
-| F4 | Accounting concept | Map Inline XBRL tags through a reviewed concept registry, or compare curated concept fields. |
-| F5 | Period | Match instant or duration periods and their dates. |
-| F6 | Unit | Check currency, measurement units, and scale before comparing amounts. |
-| F7 | Reporting scope | Match XBRL dimensions or curated scope fields to distinguish a consolidated figure from a product figure. |
+| F1 · Source support | Does the cited passage support the claim, including qualifications and transaction conditions? | **S** · LLM interface + Python quote matching |
+| F2 · Value | Do the amount, sign, and direction agree with the evidence at the stated precision? | **D** · Python numeric comparison |
+| F3 · Entity | Does the figure belong to the named company in the stated role? | **D** · Entity IDs and alias lookup |
+| F4 · Accounting concept | Does the reported label mean the same thing as the disclosed metric? | **D** · Arelle, XBRL tags, concept registry |
+| F5 · Period | Does the figure refer to the correct date or reporting interval? | **D** · Python date checks |
+| F6 · Unit | Are the currency, measurement unit, and scale correct? | **D** · Unit and scale normalization |
+| F7 · Reporting scope | Does the figure cover the group, the named product, or another specified scope? | **D** · XBRL dimensions and scope mapping |
 
-The [XBRL pilot](examples/xbrl/README.md) uses Arelle on Apple FY2024 and FY2025 and Microsoft FY2025 filings. It covers selected revenue and net income facts with 21 synthetic claims.
+**Current coverage.** F4 and F7 can also compare manually reviewed fields. The [Inline XBRL pilot](examples/xbrl/README.md) covers selected revenue and net income disclosures, including group and product examples, across three Apple and Microsoft filings. Additional metrics and reporting scopes need reviewed mappings.
 
 ### Calculations
 
-| ID | Check | Verification method |
+| Check | What the verifier checks | Method and technology |
 | --- | --- | --- |
-| C1 | Financial logic | Check permitted methods, comparable economic bases, and repeated components. Apply configured criteria to judgments and recommendations as well as calculations. |
-| C2 | Inputs | Trace each input to a verified fact and check its role, version, and reference date. |
-| C3 | Assumptions | Check disclosure, forecast versus fact, source excerpts, bounds, and scenario ordering. |
-| C4 | Formula | Compare the stated expression with registered financial formulas. |
-| C5 | Code | Inspect a restricted Python expression as an abstract syntax tree and test it against a reference formula without executing submitted code. |
-| C6 | Accounting consistency | Check that entities, currencies, dimensions, scopes, and dates are compatible across inputs. |
-| C7 | Result | Recalculate from verified inputs. A separate arithmetic check can test the numbers as originally reported. |
+| C1 · Financial logic | Is the method appropriate for the objective? Are the quantities comparable and components counted once? | **H** · Python rules + optional LLM review |
+| C2 · Inputs | Does each input use the verified value, role, and reference date? | **D** · Claim dependencies and field matching |
+| C3 · Assumptions | Are forecasts distinguished from facts, supported by disclosed sources, and consistent across scenarios? | **H** · Python constraints + optional LLM review |
+| C4 · Formulas | Does the stated formula match the selected financial definition? | **D** · Formula registry |
+| C5 · Code | Does the supplied expression implement the reference formula? | **D** · Python syntax tree analysis and test inputs |
+| C6 · Accounting consistency | Are entities, currencies, dimensions, scopes, and dates compatible across inputs? | **D** · Python consistency rules |
+| C7 · Numerical results | Does independent recalculation from verified inputs reproduce the reported result? | **D** · Python recalculation and rounding |
+
+**Current coverage.** [C1](pce/finance.py) checks selected method choices, pre-tax versus post-tax amounts, nominal versus real values, firm versus equity measures, and duplicate components. It can apply these checks to a recommendation when the relevant criteria are supplied. It cannot independently establish whether an acquisition is advisable. C3 uses supplied bounds and evidence. C5 covers restricted arithmetic expressions for premiums, growth, net margin, and EV/EBITDA.
 
 ### Agent trace
 
-| ID | Check | Verification method |
+| Check | What the verifier checks | Method and technology |
 | --- | --- | --- |
-| T1 | Evidence links | Check citation coverage, document identity, quote offsets, and recorded access where required. |
-| T2 | Research steps | Compare supplied events with required tools, step order, dependencies, and input/output links. |
-| T3 | Source versions | Check requested document versions, supersession order, and mixed versions. |
-| T4 | Input versions | Match each calculation input to the version of the source field used. |
-| T5 | Task constraints | Compare publication timestamps and source types with the research cutoff and permitted sources. |
-| T6 | Required approvals | Check authority, scope, decision time, expiry, revocation, and the approved version. |
+| T1 · Evidence links | Can each citation be traced to the specified document and quoted passage? | **D** · Reference IDs, access records, text offsets |
+| T2 · Research steps | Do the recorded steps use the required tools and pass the right outputs to later steps? | **D** · Event logs and dependency checks |
+| T3 · Source versions | Was the requested document version used consistently? | **D** · Version metadata and revision order |
+| T4 · Input versions | Can each calculation input be traced to the correct version of a source field? | **D** · Versioned input bindings |
+| T5 · Task constraints | Were the sources permitted and publicly available by the research cutoff? | **D** · Timestamp and source-type filters |
+| T6 · Required approvals | Was the approval valid for this reviewer, scope, and version at the decision time? | **D** · Permission, expiry, and revocation checks |
 
-### Combining results
+**Current coverage.** The system checks supplied logs and approval records. Internal consistency alone cannot prove that a research step occurred or authenticate the reviewer.
 
-F1 uses a semantic judgment. C1 and C3 can combine structured rules with a semantic review. The pipeline records disagreements. A semantic **Pass** cannot override a confirmed numerical error or replace missing evidence.
+### Interpreting results
 
-A completed check returns **Pass**, **Fail**, or **Unresolved**. **Blocked** means a prerequisite prevented the check from running. For example, the premium check waits until the reference price has been verified. Consistent logs alone cannot establish that an agent performed the recorded actions.
+A completed check returns **Pass**, **Fail**, or **Unresolved**. A **Blocked** check must wait for a prerequisite. The system records disagreements between methods. A semantic Pass cannot override a confirmed numerical error or replace missing evidence.
 
 ## Repair
 
-**What can be corrected safely, and what must be checked again?**
+The [repair module](pce/revision.py) uses the failed check and its evidence to decide whether it can propose a correction.
 
-[Repair](pce/revision.py) uses the failed rule, its feedback, and the supporting evidence to choose a correction.
+| Repair path | When it applies | What happens |
+| --- | --- | --- |
+| Deterministic | A value, scale, or calculated result has a unique supported correction. | Python corrects the field or recomputes the result. |
+| Semantic | The evidence contradicts a text claim. | Mellea requests a supported excerpt or a constrained rewrite. Python checks the source location and required terms. |
+| Human review | Evidence is insufficient, the edit is ambiguous, or a repair introduces an error. | The system records the issue and stops automatic release. |
 
-| Path | How it works |
-| --- | --- |
-| Deterministic correction | For eligible F2, F6, and C7 failures, use a verified value, correct a scale error, or recompute a result. |
-| Evidence-based text correction | For eligible F1 failures, use a cited excerpt or ask `instruct()` for a constrained rewrite. Check the evidence location, required terms, and numbers before accepting a rewrite candidate. |
-| Human review | Keep the issue open when evidence is insufficient, the edit is ambiguous, or a candidate introduces a new error. |
-
-The [report pipeline](pce/pipeline.py) applies **one edit at a time**. Each edit creates a new claim and report version. It refreshes dependent inputs and runs **all claims** through Validate again. The default limit is two automatic edits per claim.
-
-The original report stays intact. The system writes changes to a separate copy only where it can locate the relevant text reliably. Overlapping edits or failed synchronization block release.
+The [pipeline](pce/pipeline.py) updates **one claim at a time**, refreshes dependent inputs, and rechecks **every claim**. Each accepted edit increments the claim and report versions. The default limit is two automatic edits per claim. The original report stays intact. If an edit cannot be placed reliably in the revised copy, release is blocked.
 
 ## Execution
 
@@ -182,13 +163,9 @@ Run the test suite in the same environment.
 
 Filing-dependent tests require the optional [XBRL setup](examples/xbrl/README.md). Keep private run directories out of version control. They can contain source excerpts, report text, and reviewer identifiers.
 
-## Roadmap
+## Future work
 
-The next milestone is to take a financial report and its citations from a research agent and produce a reviewable decision with less manual preparation.
-
-1. **Connect a live model.** Measure which claims it misses and whether it preserves numbers, conditions, and uncertainty across text and tables.
-2. **Automate evidence matching.** Link citations to filing facts and transaction clauses while preserving source versions and exact locations.
-3. **Follow corrections through the analysis.** Test whether changes to inputs affect valuation assumptions, risk assessments, and recommendations. Independently review repairs for new errors.
-4. **Evaluate on real research reports.** Compare deterministic and hybrid checks on acquisition and shell-company screening cases. Study how the importance of unresolved issues should affect release decisions.
-
-The current tests establish behavior on controlled examples. Accuracy on real agent reports and the reliability of live model repairs remain open questions.
+1. **Integrate a live LLM through Mellea.** Replace scripted responses for extraction, semantic verification, and repair. Evaluate each step against independently reviewed claims and evidence.
+2. **Expand financial logic and assumption checks.** Add criteria for valuation methods, synergy estimates, integration costs, and the link between financial evidence and acquisition recommendations.
+3. **Automate evidence matching.** Follow report citations to exact filing facts and transaction clauses. Extend the XBRL registry to more metrics and reporting scopes.
+4. **Test on real research reports.** Compare deterministic and hybrid verification on acquisition and shell-company screening reports. Measure missed errors and errors introduced by repair, and study how materiality should affect release decisions.
