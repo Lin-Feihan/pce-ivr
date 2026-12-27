@@ -19,6 +19,7 @@ from .models import (
     RuleSpec,
     VerificationHistory,
 )
+from .registry import REGISTRY as FINANCIAL
 from .trace import sources, trace
 
 NAMES = {}
@@ -71,6 +72,8 @@ DEPS = {
 ORDER = ACTIVE + [
     x for x in NAMES if x not in ACTIVE and x not in ("T1", "T3", "T4", "T5")
 ]
+ORDER.remove("C3")
+ORDER.insert(ORDER.index("C7"), "C3")
 REGISTRY = {
     k: RuleSpec(
         id=k,
@@ -182,6 +185,7 @@ def validate(ctx, plan, verifier=evaluate, registry=REGISTRY):
                 ids = [t]
             elif k in ("T1.2", "T1.3", "T1.4") and t != "?":
                 ids = [ctx.claim.citations[int(t)].evidence]
+            ids = row.evidence_ids or ids
             row.evidence_ids = ids
             row.extraction_method = sorted(
                 {ctx.claim.extraction}
@@ -268,7 +272,21 @@ def repair(ctx, rows):
                 continue
             f.scale = s.scale
         elif r.rule == "C7" and r.expected is not None:
-            if any(x.rule == "C4" and x.verdict == "FAIL" for x in rows):
+            spec = FINANCIAL.get(c.calculation.formula)
+            if (
+                not spec
+                or not spec.repair
+                or any(
+                    x.rule in ("C1", "C3", "C4", "C5") and x.verdict == "FAIL"
+                    for x in rows
+                )
+            ):
+                continue
+            if number(r.expected) is None:
+                continue
+            if not spec.allow_unobserved_repair and not any(
+                x.rule == "C4" and x.verdict == "PASS" for x in rows
+            ):
                 continue
             f = c.calculation.result
             f.value = r.expected
@@ -302,6 +320,13 @@ def certify(request, *, verifier=evaluate, planner=repair, registry=REGISTRY):
     def scope(ids):
         # Skip prerequisites of inapplicable calculations, never count them as passes.
         if request.claim.calculation is not None:
+            if "C7" in ids and any(
+                i in request.claim.bindings
+                and request.claim.facts[i].kind != "historical"
+                for i in request.claim.calculation.inputs.values()
+                if i in request.claim.facts
+            ):
+                ids = [*ids, "C3"]
             return expand(ids, registry)
         return list(
             dict.fromkeys(
@@ -365,7 +390,9 @@ def certify(request, *, verifier=evaluate, planner=repair, registry=REGISTRY):
             [
                 r
                 for r in rows
-                if r.rule in required or r.rule.startswith("T") or r.rule == "C4"
+                if r.rule in required
+                or r.rule.startswith("T")
+                or r.rule in ("C1", "C3", "C4", "C5")
             ],
         )
         if not record:

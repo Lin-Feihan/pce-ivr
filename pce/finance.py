@@ -1,11 +1,13 @@
 """Structured checks under researcher-supplied analysis and scenario policies."""
 
 from decimal import Decimal
+from fractions import Fraction
 from typing import Literal
 
 from pydantic import Field
 
-from .facts import result
+from .calc import calculation
+from .facts import number, result
 from .models import Model
 from .semantic import Span, documents
 
@@ -76,12 +78,45 @@ def logic(ctx, rule, key, policy):
         missing |= not policy.components
         if len(set(policy.components)) != len(policy.components):
             return result(rule, key, "DOUBLE_COUNT", fail=True)
+    if c and not missing:
+        return calculation(ctx, rule, key, [])
     return result(rule, key, "BASIS_REQUIRED" if missing else "OK")
 
 
-def assumptions(ctx, rule, key, scenario, *, semantic=False):
+def assumptions(ctx, rule, key, scenario, *, semantic=False, derived_ids=()):
     if scenario is None:
         return result(rule, key, "SCENARIO_REQUIRED")
+    c = ctx.claim.calculation
+    for role, fid in c.inputs.items() if c else ():
+        if fid in derived_ids or fid not in ctx.claim.facts:
+            continue
+        fact = ctx.claim.facts[fid]
+        if fact.kind == "historical":
+            if role in scenario.required:
+                return result(
+                    rule, key, "HISTORICAL_INPUT_AS_ASSUMPTION", role, fail=True
+                )
+            continue
+        a = scenario.observed.get(role)
+        b = ctx.claim.bindings.get(fid)
+        if (
+            role not in scenario.required
+            or not b
+            or not a
+            or not a.basis
+            or not a.kind
+            or not a.unit
+            or a.value is None
+            or number(fact.value) is None
+        ):
+            return result(rule, key, "INPUT_SCENARIO_REQUIRED", role)
+        if (
+            a.kind != fact.kind
+            or a.unit != fact.unit
+            or a.basis.evidence != b.evidence
+            or Fraction(a.value) != number(fact.value)
+        ):
+            return result(rule, key, "SCENARIO_INPUT_MISMATCH", role, fail=True)
     if not scenario.required and not scenario.observed and not scenario.ordered:
         return result(rule, key, "NO_ASSUMPTIONS", status="N/A")
     missing = set(scenario.observed) - set(scenario.required)

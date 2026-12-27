@@ -59,11 +59,15 @@ The **20 checks** below fall into three groups. Each claim receives the applicab
 | C2 · Inputs | Does each input use the verified value, role, and reference date? | **D** · Claim dependencies and field matching |
 | C3 · Assumptions | Are forecasts distinguished from facts, supported by disclosed sources, and consistent across scenarios? | **H** · Python constraints + optional LLM review |
 | C4 · Formulas | Does the stated formula match the selected financial definition? | **D** · Formula registry |
-| C5 · Code | Does the supplied expression implement the reference formula? | **D** · Python syntax tree analysis and test inputs |
+| C5 · Code | Does the supplied expression implement the reference formula? | **D** · Restricted arithmetic tree and normalized inputs |
 | C6 · Accounting consistency | Are entities, currencies, dimensions, scopes, and dates compatible across inputs? | **D** · Python consistency rules |
 | C7 · Numerical results | Does independent recalculation from verified inputs reproduce the reported result? | **D** · Python recalculation and rounding |
 
-**Current coverage.** [C1](pce/finance.py) checks selected method choices, pre-tax versus post-tax amounts, nominal versus real values, firm versus equity measures, and duplicate components. It can apply these checks to a recommendation when the relevant criteria are supplied. It cannot independently establish whether an acquisition is advisable. C3 uses supplied bounds and evidence. C5 covers restricted arithmetic expressions for premiums, growth, net margin, and EV/EBITDA.
+The [financial calculation registry](docs/financial-calculation-registry.md) implements **98 named calculations**. It covers profitability, growth, balance sheets, cash flow, valuation, transaction terms, financing, pro formas, and investment returns. Each ID selects one documented method. The original six IDs still work. See [pce/registry](pce/registry) for the executable definitions.
+
+The verifier uses curated concepts, bindings, source versions, periods, and method policies. A calculation can consume another certified, exact result in the same report round. After an edit the pipeline rebuilds these dependencies. Forecast and assumption inputs require C3 review. C5 compares restricted arithmetic trees and cannot verify arbitrary code, numerical solvers, or every long schedule.
+
+Coverage counts implemented methods. Extraction still uses scripted or supplied fields. Reviewers establish the appropriate definition, completeness of adjustments, credibility of forecasts, and relevance of evidence. The registry cannot determine whether a transaction is advisable. Delivery remains simulated.
 
 ### Agent trace
 
