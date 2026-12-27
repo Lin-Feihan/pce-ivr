@@ -8,7 +8,16 @@ from .evidence import fetch_https, read_filings, resolve
 from .execution import Authority, digest, execute
 from .extraction import PROMPT, Extraction, Offline, inspect
 from .revision import propose, synchronize
-from .routing import Dependency, Policy, Task, assess, materialize, route
+from .routing import (
+    Dependency,
+    Policy,
+    Task,
+    assess,
+    bind_fact,
+    dynamic_policy,
+    materialize,
+    route,
+)
 
 
 def run(
@@ -29,6 +38,9 @@ def run(
     edits = []
     rows = []
     version = policy.version
+    real = policy.mode == "real-report"
+    gaps = []
+    checkpoint = None
     audit = {
         "original": report,
         "policy": policy.model_dump(mode="json"),
@@ -38,7 +50,13 @@ def run(
         "calls": backend.calls,
     }
 
+    if real:
+        audit["coverage_gaps"] = gaps
+
     def finish(text):
+        if real and gaps:
+            issues.append("COVERAGE_GAP")
+        audit["final_version"] = version
         binding = digest(
             [
                 report,
@@ -65,16 +83,37 @@ def run(
         audit["issues"] = issues
         return final, audit, gate
 
+    def rollback():
+        nonlocal version, rows
+        if checkpoint is None:
+            return finish(report)
+        text, version, rows, locations, count, verified = checkpoint
+        audit["locations"] = locations
+        audit["discarded_edits"] = edits[count:]
+        del edits[count:]
+        audit["discarded_rounds"] = rounds[verified:]
+        del rounds[verified:]
+        return finish(text)
+
     try:
         batch = backend.instruct(
-            PROMPT,
+            PROMPT
+            + (
+                " Ignore section and list numbering, citation markers and document IDs. "
+                "For stated calculations, observed may normalize the expression to input role names."
+                if real
+                else ""
+            ),
             {"blocks": dict(enumerate(lines)), "references": sorted(catalog)},
             Extraction,
         )
         audit["extraction"] = batch.model_dump(mode="json")
-        issues, order = inspect(lines, batch, policy.tasks)
+        expected = set(policy.tasks)
+        if real:
+            policy = dynamic_policy(policy, batch.items)
+        issues, order = inspect(lines, batch, policy.tasks, gaps=gaps if real else None)
         items = {x.id: x.model_copy(deep=True) for x in batch.items}
-        if set(policy.tasks) - set(items):
+        if expected - set(items):
             issues.append("EXPECTED_CLAIM_MISSING")
         if issues:
             return finish(report)
@@ -82,7 +121,11 @@ def run(
         tasks = {}
         for cid in order:
             x = items[cid]
-            t = tasks[cid] = policy.tasks.get(cid, Task()).model_copy(deep=True)
+            t = tasks[cid] = (
+                policy.tasks[cid]
+                if real
+                else policy.tasks.get(cid, Task()).model_copy(deep=True)
+            )
             if x.analysis and t.review.method:
                 if t.review.method.analysis and t.review.method.analysis != x.analysis:
                     issues.append("METHOD_CONFLICT:" + cid)
@@ -106,9 +149,20 @@ def run(
             ):
                 issues.append("INPUT_KIND_CONFLICT:" + cid)
             plan[cid] = route(x, policy, items)
+            if real and x.observed and x.observed not in x.text:
+                audit.setdefault("normalized_formulas", {})[cid] = x.observed
             if x.missing:
+                if real:
+                    gaps.append(
+                        {"claim": cid, "reason": "missing_fields", "fields": x.missing}
+                    )
                 audit.setdefault("missing", {})[cid] = x.missing
         docs, manifest = resolve(ids, catalog, root, fetch, filings)
+        if real:
+            for cid in order:
+                reason = bind_fact(items[cid], policy, docs)
+                if reason:
+                    audit.setdefault("binding_issues", {})[cid] = reason
         audit["manifest"] = manifest
         audit["evidence"] = {k: v.model_dump(mode="json") for k, v in docs.items()}
         policies = {}
@@ -169,6 +223,27 @@ def run(
                     rows.append(
                         dict(claim=cid, version=versions[cid], **r.model_dump())
                     )
+            if real:
+                for cid, check in checks.items():
+                    results = check["history"]["attempts"][0]["results"]
+                    check["executed"] = sorted(
+                        {r["rule"] for r in results if r["status"] == "COMPLETED"}
+                    )
+                    check["unverified"] = [
+                        {
+                            k: r[k]
+                            for k in (
+                                "rule",
+                                "target",
+                                "status",
+                                "verdict",
+                                "code",
+                                "feedback",
+                            )
+                        }
+                        for r in results
+                        if r["status"] != "COMPLETED" or r["verdict"] == "UNRESOLVED"
+                    ]
             rounds.append({"version": version, "checks": checks})
             now = {
                 (r["claim"], r["rule"], r["target"])
@@ -198,6 +273,11 @@ def run(
                 issues.append("SYSTEM_ERROR")
             if issues:
                 break
+            # A later claim may still need repair. Only checkpoint if every
+            # edited claim and its upstream proofs survived this full pass.
+            if not edits or all(proofs[e["claim"]].certified for e in edits):
+                text, locations = synchronize(lines, batch.items, items, real=real)
+                checkpoint = (text, version, rows, locations, len(edits), len(rounds))
             changed = False
             for cid in order:
                 h, calls = histories[cid]
@@ -206,7 +286,7 @@ def run(
                     or versions[cid] >= policy.rounds
                 ):
                     continue
-                patch = propose(items[cid], h, tasks[cid], backend, calls)
+                patch = propose(items[cid], h, tasks[cid], backend, calls, real=real)
                 if not patch:
                     continue
                 new, record, trigger = patch
@@ -244,19 +324,15 @@ def run(
             if any(r["verdict"] != "PASS" for r in rows)
             else "VALIDATED"
         )
-        if any(
-            h.final["report"].decision != "CERTIFIED"
-            for h, _ in histories.values()
-            if h.request.claim.version
-        ):
+        if any(not proofs[e["claim"]].certified for e in edits):
             issues.append("UNCONFIRMED_REVISION")
         if issues:
-            return finish(report)
-        revised, audit["locations"] = synchronize(lines, batch.items, items)
+            return rollback()
+        revised, audit["locations"] = synchronize(lines, batch.items, items, real=real)
         return finish(revised)
     except Exception as exc:  # noqa: BLE001 - deny delivery on any failed stage
         issues.append("PIPELINE_ERROR:" + type(exc).__name__ + ":" + str(exc))
-        return finish(report)
+        return rollback()
 
 
 def main():
@@ -266,6 +342,7 @@ def main():
     ap.add_argument("--authority", type=Path)
     ap.add_argument("--https", action="store_true")
     ap.add_argument("--xbrl", type=Path)
+    ap.add_argument("--mode", choices=["strict", "real-report"])
     args = ap.parse_args()
     root = args.folder
 
@@ -273,9 +350,12 @@ def main():
         return json.loads((root / name).read_bytes())
 
     report = (root / "report.md").read_bytes().decode()
+    policy = Policy.model_validate(read("policy.json"))
+    if args.mode:
+        policy.mode = args.mode
     final, audit, gate = run(
         report,
-        Policy.model_validate(read("policy.json")),
+        policy,
         read("sources.json"),
         Offline(read("mock.json")),
         root=root,

@@ -16,7 +16,21 @@ The [synthetic premium example](../examples/pipeline/) starts with USD 100, USD 
 
 The CLI saves original.md, revised.md, verification.json and execution.json. The [archived run](../examples/outputs/pipeline/) omits the duplicate original. Compare the three rounds, input versions, edits and final snapshot. Timestamps, run IDs and file line endings can vary. AUTHORIZED here describes a simulated decision only. Independent repair evaluation remains pending.
 
-## Input boundary
+## Real-report mode
+
+Strict mode remains the default. Use `python -m pce.pipeline examples/pipeline --mode real-report --out history/real` or set `"mode": "real-report"` in policy.json. The CLI option takes precedence. Both modes use the same offline Mellea workflow, financial registry and release checks.
+
+Real-report mode routes each extracted item using its kind, financial fields, references and dependencies. Operator-supplied `templates` contain Task objects. The first matching selector wins in this order: explicit task ID, `formula:premium`, `concept:offer_price`, then `kind:fact` (substitute the applicable names). Global required rules still apply. To work without predetermined IDs, omit `tasks` and move reusable policies into templates. IDs in the extraction still link dependent claims. Explicit task IDs remain mandatory if supplied.
+
+The router can bind a unique cited field by entity (including policy aliases), concept, role, period and scope. It never infers attribution confirmation or the version used from a matching value. Provide reviewed bindings for automatic fact repairs and input lineage. Registered formulas supply their definitions. Method objectives, baseline dates, assumption limits and approval authority still require appropriate policy evidence. Curated fields work without XBRL.
+
+The audit records the plan, executed rules, unverified targets and reasons, and normalized formulas. C4 checks normalized expressions against the registry. The transcription itself still needs review when the report uses prose. Recognized headings, list markers, citations and filing identifiers do not count as amounts. Unmapped numbers, missing fields and suspected skipped assertions appear in `coverage_gaps` and block release while other checks continue. These patterns cannot guarantee complete extraction. Invalid anchors and broken dependency graphs still stop processing.
+
+## Repair checkpoints
+
+F1 repairs require a nonempty, verbatim span at its cited offset in the latest judgment. The span may be part of a longer document. Direction edits require an unambiguous verb and matching structured direction. Each edit triggers a fresh report pass. If a later edit regresses or remains unconfirmed, the pipeline restores the most recent synchronized version with verified edits and keeps release blocked. Check `final_version`, `discarded_edits` and `discarded_rounds` alongside the retained history.
+
+## Strict input boundary
 
 - report.md is UTF-8 Markdown or plain text. A block is one physical line, including table rows and footnotes. Quote offsets are zero-based Unicode character offsets. Keep an atomic text span on one line. Unprocessed lines, overlapping anchors, missing task IDs, skipped numeric lines, ambiguous numeric spans and cyclic or missing input links prevent simulated release. This does not prove extraction completeness.
 - mock.json contains the ordered generation responses, starting with Extraction. It has no financial verdicts in the premium example. Each semantic assessment, revision and reassessment consumes another scripted response. The adapter supplies the response and a generation log for Mellea 0.9.0. Each fresh session uses instruct with format and grounding_context followed by a schema Requirement and validate. Scripted formatting is checked after generation. No constrained decoder or live inference is tested.
@@ -27,7 +41,7 @@ The CLI saves original.md, revised.md, verification.json and execution.json. The
 
 ## Controls and limits
 
-The CLI requires scripted responses. The operator maps claim IDs to tasks and reference IDs to source files. It does not discover links or select financial fields from arbitrary prose automatically.
+The CLI requires scripted responses. The operator maps reference IDs to source files and can supply claim-specific tasks. It does not discover links or select financial fields from arbitrary prose automatically.
 
 - extraction.py checks for digits outside located values, linked dates, entity identifiers and citation markers, including gaps inside processed lines. Explicit currency, scale and unit mismatches block release. These conservative checks can flag unrelated numbers. They cannot detect every wording change or missing nonnumeric assertion.
 - evidence.py records source retrieval status. routing.py treats every supplied citation as required. A missing source leaves T1.1 unresolved even when another citation is available.

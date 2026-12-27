@@ -199,10 +199,12 @@ def fact(ctx, key, rule, previous):
             else out("UNCONFIRMED_ATTRIBUTION")
         )
 
+    def canon(entity):
+        return ctx.aliases.get(entity, entity)
+
     if rule == "F3":
         if not f.entity or not s.entity:
             return out("ENTITY_UNKNOWN")
-        canon = lambda x: ctx.aliases.get(x, x)
         if canon(f.entity) != canon(s.entity):
             return mismatch("ENTITY_MISMATCH")
         if f.role != s.role:
@@ -233,7 +235,7 @@ def fact(ctx, key, rule, previous):
             and f.concept == s.concept
             and f.scope == s.scope
             and period(f) == period(s)
-            and f.entity == s.entity
+            and canon(f.entity) == canon(s.entity)
         ):
             return mismatch("SCALE_MISMATCH")
         return out()

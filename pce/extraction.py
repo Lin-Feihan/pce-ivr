@@ -128,6 +128,58 @@ def locate(text, value, observed=None):
     return matches[0].span() if len(matches) == 1 else None
 
 
+_UP = {"increase", "rose", "grew", "increased"}
+_DOWN = {"decrease", "fell", "declined", "dropped", "decreased"}
+_DIRECTION = re.compile(
+    r"\b(?:" + "|".join(sorted(_UP | _DOWN)) + r")\b", re.IGNORECASE
+)
+
+
+def direction_word(x):
+    """A single, affirmative verb before the value, or False for unsafe edits."""
+    words = list(_DIRECTION.finditer(x.text))
+    if not words:
+        return (
+            False
+            if re.search(r"\b(?:increas|decreas|declin|dropp)", x.text, re.IGNORECASE)
+            else None
+        )
+    word = words[0]
+    sense = "increase" if word[0].lower() in _UP else "decrease"
+    if (
+        len(words) != 1
+        or x.fact.direction != sense
+        or re.search(
+            r"\b(?:not|never|no|neither|without|didn't)\b", x.text, re.IGNORECASE
+        )
+        or re.search(
+            r"\b(?:to|from)\b",
+            x.text[word.end() :].split(x.fact.value.lstrip("-−"))[0],
+            re.IGNORECASE,
+        )
+    ):
+        return False
+    return word
+
+
+def value_span(x, *, mask_formula=True, real=False):
+    value = x.fact.value
+    text = mask_metadata(x.text) if real else x.text
+    span = locate(text, value, x.observed if mask_formula else None)
+    if (
+        not span
+        and value
+        and value.startswith(("-", "−"))
+        and x.fact.direction == "decrease"
+    ):
+        word = direction_word(x)
+        if word:
+            span = locate(text, value[1:], x.observed if mask_formula else None)
+            if span and word.end() > span[0]:
+                return None
+    return span
+
+
 def _formula_span(x, tasks):
     """Only a canonical, separately checked formula can explain embedded digits."""
     if not x.observed or x.text.count(x.observed) != 1 or not x.formula or not x.fact:
@@ -149,9 +201,39 @@ def _formula_span(x, tasks):
     return re.search(r"(?<!\w)" + re.escape(x.observed) + r"(?!\w)", x.text)
 
 
-def numeric_issues(lines, items, tasks=None):
+# Mask only delimited metadata, before removing any located financial values.
+# Offsets always refer to the original line.
+_METADATA = re.compile(
+    r"^\s*(?:(?:#{1,6}\s*|(?:section|item|part)\s+)\d+(?:\.\d+)*\.?"
+    r"|\d+(?:\.\d+)*[.)]|\(\d+\))(?=\s+\S)"
+    r"(?!\s+(?:million|billion|thousand|trillion|percent|shares?|bps|basis|USD|EUR|GBP|times|years?|days?|points?)\b)"
+    r"|\[(?:\^?\d+|[A-Z]+\d+)(?:\s*[,–-]\s*\d+)*\]"
+    r"|\b\d{10}-\d{2}-\d{6}\b"
+    r"|\b(?:form\s+)?(?:10-[KQ]|8-K|S-4|20-F|6-K|DEFM14A)(?:/A)?\b"
+    r"|\b(?:CIK|accession|document|doc|exhibit|section|item)(?:\s+ID)?[\s:#-]+"
+    r"(?:[A-Z]+[-_]?)?\d+(?:[._-]\d+)*\b(?![%\d])",
+    re.IGNORECASE,
+)
+
+
+def mask_metadata(line):
+    return _METADATA.sub(lambda m: " " * len(m[0]), line)
+
+
+def heading(line):
+    """Allow short numbered section labels, never amounts or assertions."""
+    return re.fullmatch(
+        r"\s*(?:#{1,6}\s*)?(?:section\s+)?\d+(?:\.\d+)*[.)]?\s+"
+        r"(?:executive summary|overview|background|transaction terms|valuation|"
+        r"financial (?:analysis|overview)|risks?|appendix|references|sources)\s*:?\s*",
+        line,
+        re.IGNORECASE,
+    )
+
+
+def numeric_issues(lines, items, tasks=None, *, gaps=None):
     """Account for individual numeric spans, including gaps in otherwise covered lines."""
-    rest = [list(line) for line in lines]
+    rest = [list(mask_metadata(line) if gaps is not None else line) for line in lines]
     issues = []
     for x in items:
         if x.block >= len(lines) or not lines[x.block].startswith(x.text, x.offset):
@@ -205,7 +287,11 @@ def numeric_issues(lines, items, tasks=None):
             if currencies and f.unit not in {"per_share", "money"}:
                 issues.append("unit:" + x.id)
         for value in values:
-            span = locate(x.text, value, x.observed if formula else None)
+            span = (
+                value_span(x, mask_formula=bool(formula), real=gaps is not None)
+                if f and value == f.value
+                else locate(x.text, value, x.observed if formula else None)
+            )
             if span:
                 a, b = span
                 rest[x.block][x.offset + a : x.offset + b] = " " * (b - a)
@@ -221,12 +307,26 @@ def numeric_issues(lines, items, tasks=None):
                         m.end() - m.start()
                     )
     for i, line in enumerate(rest):
-        if re.search(r"\d", "".join(line)):
-            issues.append(f"unmapped_number:{i}")
+        if gaps is not None and heading(lines[i]):
+            continue
+        remaining = "".join(line)
+        if gaps is None:
+            if re.search(r"\d", remaining):
+                issues.append(f"unmapped_number:{i}")
+        else:
+            for m in re.finditer(r"\d+(?:[.,]\d+)*", remaining):
+                gaps.append(
+                    {
+                        "reason": "unmapped_number",
+                        "block": i,
+                        "offset": m.start(),
+                        "text": m[0],
+                    }
+                )
     return issues
 
 
-def inspect(lines, batch, tasks=None):
+def inspect(lines, batch, tasks=None, *, gaps=None):
     issues = []
     covered = set()
     graph = {}
@@ -242,10 +342,19 @@ def inspect(lines, batch, tasks=None):
             or lines[x.block][x.offset : end] != x.text
         ):
             issues.append("location:" + x.id)
-        if x.fact and x.fact.value and not locate(x.text, x.fact.value, x.observed):
+        if x.fact and x.fact.value and not value_span(x, real=gaps is not None):
             issues.append("number:" + x.id)
+        if gaps is not None and x.observed and x.observed not in x.text:
+            # A normalized transcription may come from prose. Never let it
+            # conceal a different explicit expression over the same roles.
+            compact = "".join(x.text.split()).translate(str.maketrans("−×÷", "-*/"))
+            if "".join(x.observed.split()) not in compact and any(
+                re.search(r"\b" + re.escape(role) + r"\s*\)?\s*[-+*/×÷−]", x.text)
+                for role in x.inputs
+            ):
+                gaps.append({"reason": "formula_conflict", "claim": x.id})
         if any(q not in x.text for q in x.conditions) or (
-            x.observed and x.observed not in x.text
+            gaps is None and x.observed and x.observed not in x.text
         ):
             issues.append("unlocated_field:" + x.id)
         if (
@@ -274,11 +383,30 @@ def inspect(lines, batch, tasks=None):
             issues.append("invalid_skip:" + k)
         else:
             covered.add(int(k))
-            if re.search(r"\d", lines[int(k)]):
+            line = lines[int(k)]
+            if gaps is None and re.search(r"\d", line):
                 issues.append("skipped_numeric:" + k)
+            elif gaps is not None and re.search(
+                r"\b(?:acquired|merged|approved|closed|completed|expects?|forecasts?|"
+                r"recommend(?:s|ed)?|increased|decreased|rose|fell|declined|grew|dropped)\b",
+                line,
+                re.IGNORECASE,
+            ):
+                gaps.append(
+                    {
+                        "reason": "skipped_assertion",
+                        "block": int(k),
+                        "text": line.rstrip(),
+                    }
+                )
     for n, line in enumerate(lines):
         if line.strip() and n not in covered:
-            issues.append(f"unprocessed:{n}")
+            if gaps is None:
+                issues.append(f"unprocessed:{n}")
+            elif not heading(line) and mask_metadata(line).strip(" \t\r\n#*:.-"):
+                gaps.append(
+                    {"reason": "unprocessed", "block": n, "text": line.rstrip()}
+                )
     if not graph:
         issues.append("empty")
     if any(d - set(graph) for d in graph.values()):
@@ -288,4 +416,4 @@ def inspect(lines, batch, tasks=None):
     except CycleError:
         issues.append("cycle")
         order = []
-    return issues + numeric_issues(lines, batch.items, tasks), order
+    return issues + numeric_issues(lines, batch.items, tasks, gaps=gaps), order

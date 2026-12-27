@@ -143,7 +143,6 @@ def revise(ctx, row, backend, log, anchors):
     if (
         not span
         or not span.matches(documents(ctx))
-        or span.quote != documents(ctx)[span.evidence].strip()
         or span.quote == c.text
         or not all(a in span.quote for a in anchors)
     ):

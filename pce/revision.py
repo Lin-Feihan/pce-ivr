@@ -3,7 +3,7 @@
 import re
 
 from .engine import repair
-from .extraction import locate
+from .extraction import direction_word, value_span
 from .models import Model, RepairRecord
 from .semantic import Span, revise
 
@@ -23,7 +23,7 @@ def rewrite(ctx, task, backend, calls, row):
         or not all(a.strip() and a in claim.text for a in anchors)
     ):
         return None
-    judgment = next(x for x in calls if x["task"] == "F1")
+    judgment = next(x for x in reversed(calls) if x["task"] == "F1")
     docs = judgment["payload"]["documents"]
     answer = backend.instruct(
         "Rewrite the claim using only the supplied evidence. Preserve all material conditions, named anchors, qualifications and numbers. Cite one complete source excerpt with its exact offset.",
@@ -39,9 +39,7 @@ def rewrite(ctx, task, backend, calls, row):
         "citations"
     ] or not answer.basis.matches(docs):
         return None
-    if answer.basis.quote != docs[answer.basis.evidence].strip() or not all(
-        a in answer.text for a in anchors
-    ):
+    if not all(a in answer.text for a in anchors):
         return None
     if re.findall(r"[+-]?\d[\d.,]*%?", answer.text) != re.findall(
         r"[+-]?\d[\d.,]*%?", answer.basis.quote
@@ -57,8 +55,8 @@ def rewrite(ctx, task, backend, calls, row):
     )
 
 
-def propose(x, h, task, backend, calls):
-    rows = h.attempts[0].results
+def propose(x, h, task, backend, calls, *, real=False):
+    rows = h.attempts[-1].results
     bad = [r for r in rows if r.verdict == "FAIL"]
     if not bad or any(
         r.status in ("SYSTEM_ERROR", "NOT_EVALUATED") or r.verdict == "UNRESOLVED"
@@ -106,22 +104,32 @@ def propose(x, h, task, backend, calls):
                 return None
             y.text = x.text.replace(x.fact.scale, new.scale)
         else:
-            pos = locate(x.text, x.fact.value, x.observed)
+            pos = value_span(x, real=real)
             if not pos or not new.value:
                 return None
             a, b = pos
-            y.text = x.text[:a] + new.value + x.text[b:]
-            if new.direction != x.fact.direction:
-                if not x.fact.direction or y.text.count(x.fact.direction) != 1:
-                    return None
-                y.text = y.text.replace(x.fact.direction, new.direction)
-            if (
-                re.search(
-                    r"\b(increas|decreas|rose|fell|grew|declin)", y.text, re.IGNORECASE
-                )
-                and not new.direction
-            ):
+            word = direction_word(x)
+            if word is False or (word and word.end() > a):
                 return None
+            value = new.value
+            if word and word[0].lower() not in ("increase", "decrease"):
+                value = value.lstrip("-−")
+            y.text = x.text[:a] + value + x.text[b:]
+            if new.direction != x.fact.direction:
+                if not word or new.direction not in ("increase", "decrease"):
+                    return None
+                old = word[0]
+                if old.lower() in ("increase", "decrease"):
+                    replacement = new.direction
+                else:
+                    replacement = "rose" if new.direction == "increase" else "fell"
+                if old.isupper():
+                    replacement = replacement.upper()
+                elif old[0].isupper():
+                    replacement = replacement.capitalize()
+                y.text = y.text[: word.start()] + replacement + y.text[word.end() :]
+        if any(a not in y.text for a in [*x.conditions, *task.review.anchors]):
+            return None
         y.fact = new
     else:
         return None
@@ -135,7 +143,7 @@ def propose(x, h, task, backend, calls):
     return y, rec, r
 
 
-def synchronize(lines, original, items):
+def synchronize(lines, original, items, *, real=False):
     output = lines.copy()
     locations = {}
     for n, line in enumerate(lines):
@@ -156,7 +164,7 @@ def synchronize(lines, original, items):
     for name, (n, i) in locations.items():
         x = items[name]
         if not output[n].startswith(x.text, i) or (
-            x.fact and x.fact.value and not locate(x.text, x.fact.value, x.observed)
+            x.fact and x.fact.value and not value_span(x, real=real)
         ):
             raise ValueError("Report mismatch")
     return "".join(output), locations

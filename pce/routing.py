@@ -1,6 +1,7 @@
 """Frozen report profiles and evidence-specific rule dispatch."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
@@ -20,6 +21,7 @@ from .models import (
     VerificationContext,
 )
 from .records import code_check, records
+from .registry import REGISTRY
 from .review import Review
 from .semantic import judge
 from .trace import sources
@@ -35,6 +37,9 @@ class Task(CalculationPolicy):
 
 
 class Policy(Model):
+    mode: Literal["strict", "real-report"] = "strict"
+    templates: dict[str, Task] = Field(default_factory=dict)
+    aliases: dict[str, str] = Field(default_factory=dict)
     tasks: dict[str, Task] = Field(default_factory=dict)
     required: list[str] = Field(default_factory=list)
     cutoff: AwareDatetime | None = None
@@ -57,6 +62,49 @@ def calculated(x):
     return bool(x.kind == "calculation" or x.formula or x.observed or x.inputs)
 
 
+def dynamic_policy(policy, items):
+    """Resolve operator-owned policies without treating extraction IDs as authority."""
+    tasks = {}
+    for x in items:
+        keys = [f"kind:{x.kind}"]
+        if x.fact and x.fact.concept:
+            keys.insert(0, f"concept:{x.fact.concept}")
+        if x.formula:
+            keys.insert(0, f"formula:{x.formula}")
+        template = next(
+            (policy.templates[k] for k in keys if k in policy.templates), Task()
+        )
+        task = policy.tasks.get(x.id, template).model_copy(deep=True)
+        if x.formula in REGISTRY and task.definition_source is None:
+            task.definition_source = "PCE financial registry: " + x.formula
+        tasks[x.id] = task
+    return policy.model_copy(update={"tasks": tasks})
+
+
+def bind_fact(x, policy, docs):
+    """Never pick a source by numerical agreement or assert a version on its behalf."""
+    t = policy.tasks[x.id]
+    f = x.fact
+    if t.binding or calculated(x) or not f:
+        return None
+    if not (f.entity and f.concept and f.scope and period(f)):
+        return "INCOMPLETE_FACT_BASIS"
+    aliases = policy.aliases
+    matches = []
+    for eid in sorted({r.evidence for r in x.references} & docs.keys()):
+        for key, s in docs[eid].facts.items():
+            if (
+                aliases.get(f.entity, f.entity) == aliases.get(s.entity, s.entity)
+                and (f.concept, f.scope, f.role) == (s.concept, s.scope, s.role)
+                and period(f) == period(s)
+            ):
+                matches.append(Binding(evidence=eid, field=key))
+    if len(matches) != 1:
+        return "AMBIGUOUS_FACT_BINDING" if matches else "NO_MATCHING_FACT"
+    t.binding = matches[0]
+    return None
+
+
 def route(x, p, items=None):
     t = p.tasks.get(x.id, Task())
     r = set(p.required + t.required + t.review.semantic)
@@ -72,6 +120,17 @@ def route(x, p, items=None):
         r.add("C1")
     if x.kind in ("forecast", "assumption") or t.review.scenario or x.assumptions:
         r.add("C3")
+    if p.mode == "real-report":
+        if (x.fact and x.fact.kind != "historical") or (
+            items
+            and any(
+                items[i].kind in ("forecast", "assumption") or items[i].assumptions
+                for i in [*x.inputs.values(), *x.depends]
+            )
+        ):
+            r.add("C3")
+        if calculated(x) and not x.inputs:
+            r.add("T1.1")
     if x.kind == "action" or t.review.trace or x.reported_action:
         r.add("T2")
     if t.review.gate:
@@ -208,6 +267,7 @@ def materialize(x, items, version, p, docs, plan, upstream=None):
         profiles=[CertificationProfile(name="report", required=plan)],
         max_repairs=0,
         precision=task.precision,
+        aliases=p.aliases,
         require_links=True,
         cutoff=p.cutoff,
         allowed_sources=p.allowed_sources,
