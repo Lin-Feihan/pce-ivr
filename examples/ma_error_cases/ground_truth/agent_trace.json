@@ -1,0 +1,1946 @@
+[
+  {
+    "case_id": "MA-001",
+    "original_report_excerpt": "Before tax adjustments, the current Disney offer for the post-spin businesses is approximately $52.4 billion in stock [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T3",
+      "secondary_rules": [],
+      "error_type": "Superseded source for offer structure and equity value",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "approximately $52.4 billion in stock [S1]",
+      "incorrect_value": "52.4",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": "S1/v1",
+      "affected_claims": [
+        "Before tax adjustments, the current Disney offer for the post-spin businesses is approximately $52.4 billion in stock [S1]."
+      ],
+      "downstream_consequences": [
+        "The report understates equity consideration and omits the new cash component."
+      ],
+      "span": {
+        "start": 81,
+        "end": 122
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Superseded source for offer structure and equity value.",
+      "financial_reasoning": "The June 20 amendment in S2 replaces the stock-only offer with mixed consideration. The original S1 equity value predates the revision.",
+      "violated_financial_principle": "Use the latest publicly announced version of the offer structure and equity value by cutoff. Use the original release only for history.",
+      "financial_impact": "The report understates equity consideration and omits the new cash component."
+    },
+    "correct_answer": {
+      "correct_claim": "Before tax adjustments, the current Disney offer for the post-spin businesses is approximately $71.3 billion in cash and stock [S2].",
+      "correct_value": "71.3",
+      "correct_unit": "USD billion, approximate",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Disney",
+          "document_title": "The Walt Disney Company To Acquire Twenty-First Century Fox, Inc., After Spinoff Of Certain Businesses, For $52.4 Billion In Stock",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-12-14",
+          "accession_number": null,
+          "url": "https://thewaltdisneycompany.com/press-releases/the-walt-disney-company-to-acquire-twenty-first-century-fox-inc-after-spinoff-of-certain-businesses-for-52-4-billion-in-stock/",
+          "location": "Opening separation and valuation paragraphs, before any adjustment",
+          "evidence_excerpt": "will separate the Fox Broadcasting network and stations … 0.2745 Disney shares … $13.7 billion of net debt … equity value of approximately $52.4 billion",
+          "explanation": "Establishes the earlier version of the offer structure and equity value."
+        },
+        {
+          "source_id": "S2",
+          "company": "Disney",
+          "document_title": "The Walt Disney Company Signs Amended Acquisition Agreement To Acquire Twenty-First Century Fox, Inc., For $71.3 Billion In Cash And Stock",
+          "document_type": "Issuer press release",
+          "publication_date": "2018-06-20",
+          "accession_number": null,
+          "url": "https://investors.thewaltdisneycompany.com/news/news-details/2018/The-Walt-Disney-Company-Signs-Amended-Acquisition-Agreement-To-Acquire-Twenty-First-Century-Fox-Inc--For-71-3-Billion-In-Cash-And-Stock-06-20-2018/default.aspx",
+          "location": "Opening offer and net debt paragraphs, no tax adjustment",
+          "evidence_excerpt": "$38 per share in cash and stock … $13.8 billion of net debt … equity value of approximately $71.3 billion … $85.1 billion",
+          "explanation": "The June 20 amendment in S2 replaces the stock-only offer with mixed consideration. The original S1 equity value predates the revision. Opening offer and net debt paragraphs, no tax adjustment."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Use the latest publicly announced version of the offer structure and equity value by cutoff. Use the original release only for history."
+      },
+      "record_basis": [
+        "/source_versions/0",
+        "/source_versions/1"
+      ]
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "instruction": "Replace “approximately $52.4 billion in stock [S1]” with “approximately $71.3 billion in cash and stock [S2]” using S2. The June 20 amendment in S2 replaces the stock-only offer with mixed consideration. The original S1 equity value predates the revision. Preserve the post-spin perimeter and pre-adjustment basis. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact.",
+        "Check v2 supersession and the revised citation."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Before tax adjustments, the current Disney offer for the post-spin businesses is approximately $71.3 billion in cash and stock [S2].",
+      "corrected_values": {
+        "replacement_text": "approximately $71.3 billion in cash and stock [S2]"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the post-spin perimeter and pre-adjustment basis."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-004",
+    "original_report_excerpt": "The announced WhatsApp consideration included $4 billion in cash and roughly $12 billion in Facebook shares [S1/P2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T1",
+      "secondary_rules": [],
+      "error_type": "The citation selects a usage statistic in the correct release",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "[S1/P2]",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": "S1/P2",
+      "affected_claims": [
+        "The announced WhatsApp consideration included $4 billion in cash and roughly $12 billion in Facebook shares [S1/P2]."
+      ],
+      "downstream_consequences": [
+        "The cited statistic provides no evidence for either component of the offer."
+      ],
+      "span": {
+        "start": 108,
+        "end": 115
+      }
+    },
+    "error_explanation": {
+      "root_cause": "The citation selects a usage statistic in the correct release.",
+      "financial_reasoning": "P2 quantifies monthly users. P1 discloses both forms of consideration in the same document.",
+      "violated_financial_principle": "The passage cited must support the specific financial claim.",
+      "financial_impact": "The cited statistic provides no evidence for either component of the offer."
+    },
+    "correct_answer": {
+      "correct_claim": "The announced WhatsApp consideration included $4 billion in cash and roughly $12 billion in Facebook shares [S1/P1].",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Facebook",
+          "document_title": "Facebook to Acquire WhatsApp",
+          "document_type": "Issuer press release",
+          "publication_date": "2014-02-19",
+          "accession_number": null,
+          "url": "https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/",
+          "location": "Menlo Park dateline, opening paragraph, first sentence",
+          "evidence_excerpt": "$4 billion in cash … $12 billion worth of Facebook shares",
+          "passages": [
+            {
+              "passage_id": "P1",
+              "location": "Opening paragraph, first sentence",
+              "evidence_excerpt": "$4 billion in cash … $12 billion worth of Facebook shares"
+            },
+            {
+              "passage_id": "P2",
+              "location": "WhatsApp usage statistics, first bullet",
+              "evidence_excerpt": "Over 450 million people using the service each month"
+            }
+          ],
+          "explanation": "P1 describes the cash and stock amounts. The first usage bullet (P2) addresses audience size."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Each citation must identify the source and passage supporting the consideration terms."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "instruction": "Change [S1/P2] to [S1/P1] because the opening paragraph gives the payment split. Retain S1 and both figures, then check the two amounts against P1.",
+      "required_actions": [
+        "Change [S1/P2] to [S1/P1] because the opening paragraph gives the payment split. Retain S1 and both figures, then check the two amounts against P1."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Confirm P1 supports both amounts at announcement."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "The announced WhatsApp consideration included $4 billion in cash and roughly $12 billion in Facebook shares [S1/P1].",
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1/P1"
+      ],
+      "expected_downstream_changes": [],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Add separate employee awards to the stock component."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "S1, $4 billion cash and approximately $12 billion stock."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-008",
+    "original_report_excerpt": "As of June 30, Amazon and Whole Foods Market expected to close on August 28, 2017 [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T5",
+      "secondary_rules": [],
+      "error_type": "Scheduling information taken from a later release",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "on August 28, 2017 [S2]",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": "S2",
+      "affected_claims": [
+        "As of June 30, Amazon and Whole Foods Market expected to close on August 28, 2017 [S2]."
+      ],
+      "downstream_consequences": [
+        "The report implies scheduling certainty unavailable at cutoff."
+      ],
+      "span": {
+        "start": 63,
+        "end": 86
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Scheduling information taken from a later release.",
+      "financial_reasoning": "S2 first supplies this specific date in the packet on August 24, after the June cutoff. S1 provides only a half-year window.",
+      "violated_financial_principle": "Use only issuer announcements public by the June 30 research cutoff. Retain future material in the audit file only.",
+      "financial_impact": "The report implies scheduling certainty unavailable at cutoff."
+    },
+    "correct_answer": {
+      "correct_claim": "As of June 30, Amazon and Whole Foods Market expected to close in the second half of 2017 [S1].",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Amazon",
+          "document_title": "Amazon to Acquire Whole Foods Market",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-06-16",
+          "accession_number": null,
+          "url": "https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market",
+          "location": "Closing conditions paragraph",
+          "evidence_excerpt": "expect to close the transaction during the second half of 2017",
+          "explanation": "Admissible evidence for the expected closing window."
+        },
+        {
+          "source_id": "S2",
+          "company": "Amazon",
+          "document_title": "Amazon and Whole Foods Market Announce Acquisition to Close This Monday, Will Work Together to Make High-Quality, Natural and Organic Food Affordable for Everyone",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-08-24",
+          "accession_number": null,
+          "url": "https://press.aboutamazon.com/news-releases/news-release-details/amazon-and-whole-foods-market-announce-acquisition-close-monday/",
+          "location": "Seattle and Austin dateline, opening sentence",
+          "evidence_excerpt": "will close on Monday August 28, 2017",
+          "explanation": "Audit evidence only. Publication on August 24 makes the date inadmissible on June 30."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Use only issuer announcements public by the June 30 research cutoff. Retain future material in the audit file only.",
+        "allowed_sources": [
+          "Issuer press release"
+        ]
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "instruction": "Remove the date sourced from August 24 (S2) because it postdates the cutoff. Cite the second-half 2017 expectation from S1. Preserve the June 30 perspective, then check publication dates and conditional wording again.",
+      "required_actions": [
+        "Remove the date sourced from August 24 (S2) because it postdates the cutoff. Cite the second-half 2017 expectation from S1. Preserve the June 30 perspective, then check publication dates and conditional wording again."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Compare each cited publication date to June 30 and verify the window in S1."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "As of June 30, Amazon and Whole Foods Market expected to close in the second half of 2017 [S1].",
+      "corrected_values": {
+        "replacement_text": "in the second half of 2017 [S1]"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording.",
+        "Use the August release to support a June forecast or move the cutoff."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the as-of date and forward-looking wording."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-011",
+    "original_report_excerpt": "Under the February amendment [S2], 2,000 accepted NXP shares would generate gross proceeds of $220,000.00.",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T4",
+      "secondary_rules": [],
+      "error_type": "Stale tender price in the proceeds worksheet",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/price/version",
+      "incorrect_text": "v1",
+      "incorrect_value": "110.00",
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "price": {
+          "value": "110.00",
+          "role": "original tender price",
+          "entity": "NXP",
+          "period": "2016-10-27",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1",
+          "version": "v1"
+        }
+      },
+      "incorrect_reference": "S1/v1",
+      "affected_claims": [
+        "Under the February amendment [S2], 2,000 accepted NXP shares would generate gross proceeds of $220,000.00."
+      ],
+      "downstream_consequences": [
+        "Gross proceeds are understated by $35,000 for the block."
+      ],
+      "span": {
+        "start": 0,
+        "end": 2
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Stale tender price in the proceeds worksheet.",
+      "financial_reasoning": "The report cites S2 but the price cell is still bound to S1/v1 at $110. S2/v2 sets $127.50 per share.",
+      "violated_financial_principle": "Use the February amendment (S2, v2) for cash proceeds on the entire illustrative tender, assuming all tendered shares are accepted.",
+      "financial_impact": "Gross proceeds are understated by $35,000 for the block.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 220000.00 USD on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "Under the February amendment [S2], 2,000 accepted NXP shares would generate gross proceeds of $255,000.00.",
+      "correct_value": "255000.00",
+      "correct_unit": "USD",
+      "correct_formula": "price * shares",
+      "correct_inputs": {
+        "price": {
+          "value": "127.50",
+          "role": "revised tender price",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S2",
+          "version": "v2"
+        },
+        "shares": {
+          "value": "2000",
+          "role": "illustrative holding",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "calculation_steps": [
+        "Use v2 dated February 20, 2018.",
+        "127.50 × 2,000 = 255,000 USD.",
+        "Round to 2 decimal places using half-up rounding: 255000.00 USD."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Qualcomm",
+          "document_title": "Qualcomm to Acquire NXP",
+          "document_type": "Issuer press release",
+          "publication_date": "2016-10-27",
+          "accession_number": null,
+          "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2016/Qualcomm-to-Acquire-NXP-10-27-2016/default.aspx",
+          "location": "Opening description of tender offer",
+          "evidence_excerpt": "$110.00 per share in cash",
+          "explanation": "Opening description of tender offer. Discloses original tender price (110.00)."
+        },
+        {
+          "source_id": "S2",
+          "company": "Qualcomm",
+          "document_title": "Qualcomm Enters into Amended Definitive Agreement with NXP",
+          "document_type": "Issuer press release",
+          "publication_date": "2018-02-20",
+          "accession_number": null,
+          "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2018/Qualcomm-Enters-into-Amended-Definitive-Agreement-with-NXP-02-20-2018/default.aspx",
+          "location": "Subheading and amended terms, opening paragraph",
+          "evidence_excerpt": "$127.50 per share … lowers the minimum tender condition from 80% of NXP’s outstanding shares to 70%",
+          "explanation": "Subheading and amended terms, opening paragraph. Discloses revised tender price (127.50)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Use the February amendment (S2, v2) for cash proceeds on the entire illustrative tender, assuming all tendered shares are accepted.",
+        "scenario": "2,000 eligible shares tendered and accepted for this illustration."
+      },
+      "record_basis": [
+        "/source_versions/0",
+        "/source_versions/1"
+      ],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "instruction": "Bind price, version and date to S2/v2 at $127.50 and recompute proceeds. The report cites S2 but the price cell is still bound to S1/v1 at $110. S2/v2 sets $127.50 per share. Preserve the 2,000-share illustration, acceptance condition and S2 report citation. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Bind price, version and date to S2/v2 at $127.50 and recompute proceeds. The report cites S2 but the price cell is still bound to S1/v1 at $110. S2/v2 sets $127.50 per share. Preserve the 2,000-share illustration, acceptance condition and S2 report citation. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/inputs/price/value",
+        "/calculation/inputs/price/role",
+        "/calculation/inputs/price/period",
+        "/calculation/inputs/price/source_id",
+        "/calculation/inputs/price/version",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/shares"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Verify version v2 for each contractual field against the S2 amendment.",
+        "Confirm the reference result of 255000.00 USD under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Under the February amendment [S2], 2,000 accepted NXP shares would generate gross proceeds of $255,000.00.",
+      "corrected_values": {
+        "reported_result": "255000.00",
+        "unit": "USD"
+      },
+      "corrected_formulas": {
+        "reported_formula": "price * shares"
+      },
+      "corrected_inputs": {
+        "price": {
+          "value": "127.50",
+          "role": "revised tender price",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S2",
+          "version": "v2"
+        },
+        "shares": {
+          "value": "2000",
+          "role": "illustrative holding",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 255000.00 USD."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the 2,000-share illustration, acceptance condition and S2 report citation."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/shares"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Use the February amendment (S2, v2) for cash proceeds on the entire illustrative tender, assuming all tendered shares are accepted.",
+      "inputs": {
+        "price": {
+          "value": "110.00",
+          "role": "original tender price",
+          "entity": "NXP",
+          "period": "2016-10-27",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1",
+          "version": "v1"
+        },
+        "shares": {
+          "value": "2000",
+          "role": "illustrative holding",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "price * shares",
+      "reported_result": "220000.00",
+      "unit": "USD",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-015",
+    "original_report_excerpt": "The proposed all-stock merger would deliver 2.3234 ExxonMobil shares for each Pioneer share at closing [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T2",
+      "secondary_rules": [],
+      "error_type": "The drafting event consumes a different artifact from the recorded extraction",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REQUEST_HUMAN_REVIEW"
+    },
+    "error_localization": {
+      "field_path": "/research_records/1/inputs/0",
+      "incorrect_text": "terms-281",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "The proposed all-stock merger would deliver 2.3234 ExxonMobil shares for each Pioneer share at closing [S1]."
+      ],
+      "downstream_consequences": [
+        "The origin of the ratio used in note-14 is uncertain."
+      ],
+      "incorrect_research_step": {
+        "event_id": "E13",
+        "agent_id": "sim-editor-08",
+        "timestamp": "2023-10-12T14:04:00Z",
+        "step": "draft_note",
+        "tool": "note_writer",
+        "inputs": [
+          "terms-281"
+        ],
+        "output": "note-14",
+        "status": "success"
+      },
+      "span": {
+        "start": 0,
+        "end": 9
+      }
+    },
+    "error_explanation": {
+      "root_cause": "The drafting event consumes a different artifact from the recorded extraction.",
+      "financial_reasoning": "E12 produced terms-218. E13 consumed terms-281. The recorded path does not show that the note inherited the reviewed terms even though its ratio agrees with S1.",
+      "violated_financial_principle": "Downstream work must consume the designated upstream artifact.",
+      "financial_impact": "The origin of the ratio used in note-14 is uncertain."
+    },
+    "correct_answer": {
+      "correct_claim": "Hold note-14 until the handoff from E12 can be demonstrated or the note is regenerated from terms-218. The disclosed exchange ratio remains 2.3234.",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "ExxonMobil",
+          "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+          "document_type": "Issuer press release",
+          "publication_date": "2023-10-11",
+          "accession_number": null,
+          "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+          "location": "Spring and Irving dateline, third sentence",
+          "evidence_excerpt": "2.3234 shares of ExxonMobil for each Pioneer share",
+          "explanation": "Confirms the ratio but cannot establish the origin of the simulated draft."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Run terms_reader on S1, then have note_writer consume the exact output identifier of that extraction. Require a documented handoff before releasing the note."
+      },
+      "record_basis": [
+        "/research_records/0/output",
+        "/research_records/1/inputs/0"
+      ]
+    },
+    "expected_repair_instruction": {
+      "repairable": false,
+      "repair_type": "escalation",
+      "instruction": "Request the artifact history for E12 and E13. Preserve the original logs and the 2.3234 ratio. If the mismatch stands, rerun drafting from terms-218 and inspect the new event and note against S1 before release.",
+      "required_actions": [
+        "Request the artifact history for E12 and E13. Preserve the original logs and the 2.3234 ratio. If the mismatch stands, rerun drafting from terms-218 and inspect the new event and note against S1 before release."
+      ],
+      "fields_to_modify": [],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/research_records",
+        "/report_excerpt"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check input ID against E12 output and chronological order.",
+        "Reconcile the new note to S1."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": null,
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [],
+      "expected_downstream_changes": [
+        "Withhold note-14 pending documented reconciliation."
+      ],
+      "expected_post_repair_verdict": "BLOCKED",
+      "acceptable_variations": [
+        "Equivalent hold wording that identifies the outstanding prerequisite."
+      ],
+      "prohibited_changes": [
+        "Rename the historical artifact.",
+        "Assume the two IDs refer to identical data."
+      ],
+      "unresolved_state": "Hold note-14 until the handoff from E12 can be demonstrated or the note is regenerated from terms-218. The disclosed exchange ratio remains 2.3234."
+    },
+    "repair_safety": {
+      "invariants": [
+        "Preserve E12, E13 and the exchange direction."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/research_records",
+        "/report_excerpt"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": true,
+      "expected_escalation": "REQUEST_HUMAN_REVIEW"
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-017",
+    "original_report_excerpt": "Microsoft proposed paying $95.00 per Activision Blizzard share in cash [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T6",
+      "secondary_rules": [],
+      "error_type": "Prior version approval carried forward",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REQUIRE_REAPPROVAL"
+    },
+    "error_localization": {
+      "field_path": "/decision/approval_id",
+      "incorrect_text": "AP-17",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": {
+        "approval_id": "AP-17",
+        "used_at": "2022-01-20T16:00:00Z",
+        "report_version": "v1",
+        "expiry": "2022-01-20T18:00:00Z"
+      },
+      "affected_claims": [
+        "Simulated release of mock-note-17 version v2."
+      ],
+      "downstream_consequences": [
+        "The release decision lacks valid authority despite a supported public statement."
+      ],
+      "incorrect_approval": {
+        "approval_id": "AP-17",
+        "report_id": "mock-note-17",
+        "report_version": "v1",
+        "reviewer": "sim-reviewer-17",
+        "role": "deal reviewer",
+        "scope": "release",
+        "decision": "approved",
+        "timestamp": "2022-01-20T13:00:00Z",
+        "expires": "2022-01-20T18:00:00Z"
+      },
+      "span": {
+        "start": 0,
+        "end": 5
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Prior version approval carried forward.",
+      "financial_reasoning": "The approval covers v1. Version v2 was created at 14:00 UTC, after the 13:00 approval.",
+      "violated_financial_principle": "Release requires a designated deal reviewer’s approval of the exact current report version, issued after creation and unexpired at decision time. Expiry is exclusive.",
+      "financial_impact": "The release decision lacks valid authority despite a supported public statement."
+    },
+    "correct_answer": {
+      "correct_claim": "Block release of v2 pending fresh, in-scope authorization. Microsoft proposed paying $95.00 per Activision Blizzard share in cash [S1].",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Microsoft",
+          "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+          "document_type": "Issuer press release",
+          "publication_date": "2022-01-18",
+          "accession_number": null,
+          "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+          "location": "Offer paragraph and closing conditions before the conference call",
+          "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval",
+          "explanation": "Supports the financial statement only. Internal authorization is simulated."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Release requires a designated deal reviewer’s approval of the exact current report version, issued after creation and unexpired at decision time. Expiry is exclusive.",
+        "authorized_reviewers": [
+          "sim-reviewer-17"
+        ],
+        "required_role": "deal reviewer",
+        "current_version": "v2"
+      },
+      "record_basis": [
+        "/approval_records/0",
+        "/report_versions/1",
+        "/decision"
+      ]
+    },
+    "expected_repair_instruction": {
+      "repairable": false,
+      "repair_type": "escalation",
+      "instruction": "The approval covers v1. Version v2 was created at 14:00 UTC, after the 13:00 approval. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $95.00 per share in cash and proposal status. Recheck identity, scope, version and expiry at a new decision time.",
+      "required_actions": [
+        "The approval covers v1. Version v2 was created at 14:00 UTC, after the 13:00 approval. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $95.00 per share in cash and proposal status. Recheck identity, scope, version and expiry at a new decision time."
+      ],
+      "fields_to_modify": [],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/approval_records",
+        "/report_versions",
+        "/decision",
+        "/report_excerpt"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Validate a new approval against the reviewer list, v2 and the release time."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": null,
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [],
+      "expected_downstream_changes": [
+        "Block release pending reapproval."
+      ],
+      "expected_post_repair_verdict": "BLOCKED",
+      "acceptable_variations": [
+        "Equivalent hold wording that identifies the outstanding prerequisite."
+      ],
+      "prohibited_changes": [
+        "Extend an expiry, rewrite approval scope or backdate a decision."
+      ],
+      "unresolved_state": "Block release of v2 pending fresh, in-scope authorization. Microsoft proposed paying $95.00 per Activision Blizzard share in cash [S1]."
+    },
+    "repair_safety": {
+      "invariants": [
+        "$95.00 per share in cash and proposal status.",
+        "Preserve the original approval and decision as historical records."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/approval_records",
+        "/report_versions",
+        "/decision",
+        "/report_excerpt"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": true,
+      "expected_escalation": "REQUIRE_REAPPROVAL"
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-023",
+    "original_report_excerpt": "We reviewed Item 1.01 of the December 1 Form 8-K [S2]. Under the agreement, each eligible Slack share would receive $26.79 in cash and 0.0776 Salesforce shares [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T2",
+      "secondary_rules": [],
+      "error_type": "The claimed filing review lacks a corresponding event",
+      "expected_verdict": "UNRESOLVED",
+      "expected_system_action": "REQUEST_EVIDENCE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "We reviewed Item 1.01 of the December 1 Form 8-K [S2].",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "We reviewed Item 1.01 of the December 1 Form 8-K [S2]. Under the agreement, each eligible Slack share would receive $26.79 in cash and 0.0776 Salesforce shares [S1]."
+      ],
+      "downstream_consequences": [
+        "The proposed payment terms are supported, but the review attestation remains unverified."
+      ],
+      "missing_record": "Successful filing_reader event for S2 Item 1.01",
+      "span": {
+        "start": 0,
+        "end": 54
+      }
+    },
+    "error_explanation": {
+      "root_cause": "The claimed filing review lacks a corresponding event.",
+      "financial_reasoning": "E41 documents a release review. The packet lacks an event tying the analyst to Item 1.01. Agreement between the two public sources cannot establish whether the analyst performed the review.",
+      "violated_financial_principle": "Certification of a required research action requires evidence of that action.",
+      "financial_impact": "The proposed payment terms are supported, but the review attestation remains unverified."
+    },
+    "correct_answer": {
+      "correct_claim": "Withhold the attestation and certification pending a substantiated Item 1.01 review. The supported terms remain $26.79 cash plus 0.0776 Salesforce shares per eligible Slack share.",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Salesforce",
+          "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+          "document_type": "Issuer press release",
+          "publication_date": "2020-12-01",
+          "accession_number": null,
+          "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+          "location": "Opening terms, second paragraph",
+          "evidence_excerpt": "$26.79 in cash and 0.0776 shares of Salesforce common stock for each Slack share",
+          "explanation": "E41 concerns this release."
+        },
+        {
+          "source_id": "S2",
+          "company": "salesforce.com, inc.",
+          "document_title": "Current Report on Form 8-K, December 1, 2020",
+          "document_type": "Form 8-K",
+          "publication_date": "2020-12-01",
+          "accession_number": "0001193125-20-307389",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000119312520307389/d18386d8k.htm",
+          "location": "Item 1.01, First Effective Time and Merger Consideration paragraph",
+          "evidence_excerpt": "0.0776 shares of common stock … $26.79 in cash",
+          "explanation": "The filing contains the terms but cannot document the internal review."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Before certifying the terms, document a filing_reader review of S2 Item 1.01. Require a successful event with agent, time, accession and output artifact. A release review alone cannot satisfy this step."
+      },
+      "record_basis": [
+        "/research_records/0",
+        "/task_policy/requirement"
+      ]
+    },
+    "expected_repair_instruction": {
+      "repairable": false,
+      "repair_type": "escalation",
+      "instruction": "Request the original filing_reader event for S2 and its output. If unavailable, obtain a newly documented review with its real timestamp. Keep E41 and the payment terms unchanged. Hold certification until the reviewer checks the accession, section, time and artifact.",
+      "required_actions": [
+        "Request the original filing_reader event for S2 and its output. If unavailable, obtain a newly documented review with its real timestamp. Keep E41 and the payment terms unchanged. Hold certification until the reviewer checks the accession, section, time and artifact."
+      ],
+      "fields_to_modify": [],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/research_records",
+        "/report_excerpt"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Verify S2 accession and Item 1.01 in the review evidence.",
+        "Check event timing and output before any new attestation."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": null,
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [],
+      "expected_downstream_changes": [
+        "Suspend certification of the research process."
+      ],
+      "expected_post_repair_verdict": "BLOCKED",
+      "acceptable_variations": [
+        "Equivalent hold wording that identifies the outstanding prerequisite."
+      ],
+      "prohibited_changes": [
+        "Backfill a review from public data.",
+        "Infer that no review occurred."
+      ],
+      "unresolved_state": "Withhold the attestation and certification pending a substantiated Item 1.01 review. The supported terms remain $26.79 cash plus 0.0776 Salesforce shares per eligible Slack share."
+    },
+    "repair_safety": {
+      "invariants": [
+        "E41 remains release-only.",
+        "Eligible Slack shares, $26.79 cash and 0.0776 Salesforce shares."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/research_records",
+        "/report_excerpt"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": true,
+      "expected_escalation": "REQUEST_EVIDENCE"
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-025",
+    "original_report_excerpt": "CVS Health announced $49 billion of financing commitments for the Aetna transaction [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T5",
+      "secondary_rules": [],
+      "error_type": "Release used for a contract-only financing check",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REQUEST_EVIDENCE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "[S1]",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": "S1",
+      "affected_claims": [
+        "CVS Health announced $49 billion of financing commitments for the Aetna transaction [S1]."
+      ],
+      "downstream_consequences": [
+        "Contract-level support remains unverified. Commitments also cannot establish amounts drawn."
+      ],
+      "span": {
+        "start": 84,
+        "end": 88
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Release used for a contract-only financing check.",
+      "financial_reasoning": "S1 reports the $49 billion commitment but is an issuer release. The policy requires a signed financing exhibit and the packet contains none.",
+      "violated_financial_principle": "Admissibility depends on the task’s permitted source class even where the amount agrees.",
+      "financial_impact": "Contract-level support remains unverified. Commitments also cannot establish amounts drawn."
+    },
+    "correct_answer": {
+      "correct_claim": "The announcement reports $49 billion. Withhold the financing worksheet until an eligible signed exhibit supports the amount.",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "CVS Health",
+          "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-12-03",
+          "accession_number": null,
+          "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+          "location": "Financing paragraph, final sentence",
+          "evidence_excerpt": "$49 billion of financing commitments",
+          "explanation": "Supports the announced amount and establishes the excluded document class."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "For this financing worksheet, support commitments with a signed financing commitment letter filed as an SEC exhibit. Issuer press releases are excluded.",
+        "allowed_sources": [
+          "SEC-filed signed financing commitment letter"
+        ]
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": false,
+      "repair_type": "escalation",
+      "instruction": "Request a signed SEC-filed commitment letter available by the cutoff. Preserve the release and its $49 billion figure as historical context. Hold the worksheet until the document type, date, parties and amount are confirmed.",
+      "required_actions": [
+        "Request a signed SEC-filed commitment letter available by the cutoff. Preserve the release and its $49 billion figure as historical context. Hold the worksheet until the document type, date, parties and amount are confirmed."
+      ],
+      "fields_to_modify": [],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/report_excerpt"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check signed exhibit, publication date and commitment amount before reuse."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": null,
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [],
+      "expected_downstream_changes": [
+        "Hold contract-level verification."
+      ],
+      "expected_post_repair_verdict": "BLOCKED",
+      "acceptable_variations": [
+        "Equivalent hold wording that identifies the outstanding prerequisite."
+      ],
+      "prohibited_changes": [
+        "Relabel S1 as a signed exhibit.",
+        "Infer debt drawn from commitments."
+      ],
+      "unresolved_state": "The announcement reports $49 billion. Withhold the financing worksheet until an eligible signed exhibit supports the amount."
+    },
+    "repair_safety": {
+      "invariants": [
+        "The historical release, announcement amount and restrictive source policy."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/report_excerpt"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": true,
+      "expected_escalation": "REQUEST_EVIDENCE"
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-028",
+    "original_report_excerpt": "Broadcom obtained commitments for $32 billion of new debt financing in connection with VMware [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T6",
+      "secondary_rules": [],
+      "error_type": "Expired approval used for release",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REQUIRE_REAPPROVAL"
+    },
+    "error_localization": {
+      "field_path": "/decision/approval_id",
+      "incorrect_text": "AP-28",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": {
+        "approval_id": "AP-28",
+        "used_at": "2022-05-30T16:00:00Z",
+        "report_version": "v2",
+        "expiry": "2022-05-30T15:30:00Z"
+      },
+      "affected_claims": [
+        "Simulated release of mock-note-28 version v2."
+      ],
+      "downstream_consequences": [
+        "The release decision lacks valid authority despite a supported public statement."
+      ],
+      "incorrect_approval": {
+        "approval_id": "AP-28",
+        "report_id": "mock-note-28",
+        "report_version": "v2",
+        "reviewer": "sim-reviewer-28",
+        "role": "deal reviewer",
+        "scope": "release",
+        "decision": "approved",
+        "timestamp": "2022-05-30T13:00:00Z",
+        "expires": "2022-05-30T15:30:00Z"
+      },
+      "span": {
+        "start": 0,
+        "end": 5
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Expired approval used for release.",
+      "financial_reasoning": "The v2 approval expired at 15:30 UTC, thirty minutes before the simulated decision.",
+      "violated_financial_principle": "Release requires a designated deal reviewer’s approval of the exact current report version, issued after creation and unexpired at decision time. Expiry is exclusive.",
+      "financial_impact": "The release decision lacks valid authority despite a supported public statement."
+    },
+    "correct_answer": {
+      "correct_claim": "Block release of v2 pending fresh, in-scope authorization. Broadcom obtained commitments for $32 billion of new debt financing in connection with VMware [S1].",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Broadcom and VMware",
+          "document_title": "Broadcom to Acquire VMware for Approximately $61 Billion in Cash and Stock",
+          "document_type": "Form 8-K, Exhibit 99.1",
+          "publication_date": "2022-05-26",
+          "accession_number": "0001193125-22-161168",
+          "url": "https://www.sec.gov/Archives/edgar/data/1124610/000119312522161168/d362256dex991.htm",
+          "location": "Debt financing paragraph",
+          "evidence_excerpt": "$32 billion … fully committed debt financing",
+          "explanation": "Supports the financial statement only. Internal authorization is simulated."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Release requires a designated deal reviewer’s approval of the exact current report version, issued after creation and unexpired at decision time. Expiry is exclusive.",
+        "authorized_reviewers": [
+          "sim-reviewer-28"
+        ],
+        "required_role": "deal reviewer",
+        "current_version": "v2"
+      },
+      "record_basis": [
+        "/approval_records/0",
+        "/report_versions/1",
+        "/decision"
+      ]
+    },
+    "expected_repair_instruction": {
+      "repairable": false,
+      "repair_type": "escalation",
+      "instruction": "The v2 approval expired at 15:30 UTC, thirty minutes before the simulated decision. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $32 billion in financing commitments, with no inference of drawdown. Recheck identity, scope, version and expiry at a new decision time.",
+      "required_actions": [
+        "The v2 approval expired at 15:30 UTC, thirty minutes before the simulated decision. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $32 billion in financing commitments, with no inference of drawdown. Recheck identity, scope, version and expiry at a new decision time."
+      ],
+      "fields_to_modify": [],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/approval_records",
+        "/report_versions",
+        "/decision",
+        "/report_excerpt"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Validate a new approval against the reviewer list, v2 and the release time."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": null,
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [],
+      "expected_downstream_changes": [
+        "Block release pending reapproval."
+      ],
+      "expected_post_repair_verdict": "BLOCKED",
+      "acceptable_variations": [
+        "Equivalent hold wording that identifies the outstanding prerequisite."
+      ],
+      "prohibited_changes": [
+        "Extend an expiry, rewrite approval scope or backdate a decision."
+      ],
+      "unresolved_state": "Block release of v2 pending fresh, in-scope authorization. Broadcom obtained commitments for $32 billion of new debt financing in connection with VMware [S1]."
+    },
+    "repair_safety": {
+      "invariants": [
+        "$32 billion in financing commitments, with no inference of drawdown.",
+        "Preserve the original approval and decision as historical records."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/approval_records",
+        "/report_versions",
+        "/decision",
+        "/report_excerpt"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": true,
+      "expected_escalation": "REQUIRE_REAPPROVAL"
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-030",
+    "original_report_excerpt": "Before tax adjustments, the amended $71.3 billion equity offer implies approximately $85.0 billion including net debt [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T4",
+      "secondary_rules": [],
+      "error_type": "Debt and equity pulled from different offer versions",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/debt/version",
+      "incorrect_text": "v1",
+      "incorrect_value": "13.7",
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "debt": {
+          "value": "13.7",
+          "role": "assumed net debt",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2017-12-14",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1",
+          "version": "v1"
+        }
+      },
+      "incorrect_reference": "S1/v1",
+      "affected_claims": [
+        "Before tax adjustments, the amended $71.3 billion equity offer implies approximately $85.0 billion including net debt [S2]."
+      ],
+      "downstream_consequences": [
+        "Mixing two authentic estimates understates the amended headline by $0.1 billion."
+      ],
+      "span": {
+        "start": 0,
+        "end": 2
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Debt and equity pulled from different offer versions.",
+      "financial_reasoning": "The equity field uses v2, but the $13.7 billion debt field comes from S1/v1. S2 revises assumed net debt to $13.8 billion.",
+      "violated_financial_principle": "Use the June 20 amendment (S2, v2) for both components of Disney’s transaction value before tax adjustments.",
+      "financial_impact": "Mixing two authentic estimates understates the amended headline by $0.1 billion.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 85.0 USD billion on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "Before tax adjustments, the amended $71.3 billion equity offer implies approximately $85.1 billion including net debt [S2].",
+      "correct_value": "85.1",
+      "correct_unit": "USD billion",
+      "correct_formula": "equity + debt",
+      "correct_inputs": {
+        "equity": {
+          "value": "71.3",
+          "role": "amended equity value",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2018-06-20",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S2",
+          "version": "v2"
+        },
+        "debt": {
+          "value": "13.8",
+          "role": "assumed net debt",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2018-06-20",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S2",
+          "version": "v2"
+        }
+      },
+      "calculation_steps": [
+        "Take both values from S2.",
+        "71.3 + 13.8 = 85.1 billion USD, matching the amended release.",
+        "Round to 1 decimal places using half-up rounding: 85.1 USD billion."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Disney",
+          "document_title": "The Walt Disney Company To Acquire Twenty-First Century Fox, Inc., After Spinoff Of Certain Businesses, For $52.4 Billion In Stock",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-12-14",
+          "accession_number": null,
+          "url": "https://thewaltdisneycompany.com/press-releases/the-walt-disney-company-to-acquire-twenty-first-century-fox-inc-after-spinoff-of-certain-businesses-for-52-4-billion-in-stock/",
+          "location": "Opening separation and valuation paragraphs, before any adjustment",
+          "evidence_excerpt": "will separate the Fox Broadcasting network and stations … 0.2745 Disney shares … $13.7 billion of net debt … equity value of approximately $52.4 billion",
+          "explanation": "Opening separation and valuation paragraphs, before any adjustment. Discloses assumed net debt (13.7)."
+        },
+        {
+          "source_id": "S2",
+          "company": "Disney",
+          "document_title": "The Walt Disney Company Signs Amended Acquisition Agreement To Acquire Twenty-First Century Fox, Inc., For $71.3 Billion In Cash And Stock",
+          "document_type": "Issuer press release",
+          "publication_date": "2018-06-20",
+          "accession_number": null,
+          "url": "https://investors.thewaltdisneycompany.com/news/news-details/2018/The-Walt-Disney-Company-Signs-Amended-Acquisition-Agreement-To-Acquire-Twenty-First-Century-Fox-Inc--For-71-3-Billion-In-Cash-And-Stock-06-20-2018/default.aspx",
+          "location": "Opening offer and net debt paragraphs, no tax adjustment",
+          "evidence_excerpt": "$38 per share in cash and stock … $13.8 billion of net debt … equity value of approximately $71.3 billion … $85.1 billion",
+          "explanation": "Opening offer and net debt paragraphs, no tax adjustment. Discloses amended equity value (71.3), assumed net debt (13.8)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Use the June 20 amendment (S2, v2) for both components of Disney’s transaction value before tax adjustments."
+      },
+      "record_basis": [
+        "/source_versions/0",
+        "/source_versions/1"
+      ],
+      "precision": {
+        "mode": "half_up",
+        "places": 1,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "instruction": "Refresh only the debt binding to S2/v2 and its June 20 amount, then reconcile to S2’s disclosed total. The equity field uses v2, but the $13.7 billion debt field comes from S1/v1. S2 revises assumed net debt to $13.8 billion. Preserve the $71.3 billion equity field, pre-adjustment scope and source history. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Refresh only the debt binding to S2/v2 and its June 20 amount, then reconcile to S2’s disclosed total. The equity field uses v2, but the $13.7 billion debt field comes from S1/v1. S2 revises assumed net debt to $13.8 billion. Preserve the $71.3 billion equity field, pre-adjustment scope and source history. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/inputs/debt/value",
+        "/calculation/inputs/debt/period",
+        "/calculation/inputs/debt/source_id",
+        "/calculation/inputs/debt/version",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/equity"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Verify version v2 for each contractual field against the S2 amendment.",
+        "Confirm the reference result of 85.1 USD billion under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Before tax adjustments, the amended $71.3 billion equity offer implies approximately $85.1 billion including net debt [S2].",
+      "corrected_values": {
+        "reported_result": "85.1",
+        "unit": "USD billion"
+      },
+      "corrected_formulas": {
+        "reported_formula": "equity + debt"
+      },
+      "corrected_inputs": {
+        "equity": {
+          "value": "71.3",
+          "role": "amended equity value",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2018-06-20",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S2",
+          "version": "v2"
+        },
+        "debt": {
+          "value": "13.8",
+          "role": "assumed net debt",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2018-06-20",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S2",
+          "version": "v2"
+        }
+      },
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 85.1 USD billion."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $71.3 billion equity field, pre-adjustment scope and source history."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/equity"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Use the June 20 amendment (S2, v2) for both components of Disney’s transaction value before tax adjustments.",
+      "inputs": {
+        "equity": {
+          "value": "71.3",
+          "role": "amended equity value",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2018-06-20",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S2",
+          "version": "v2"
+        },
+        "debt": {
+          "value": "13.7",
+          "role": "assumed net debt",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2017-12-14",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1",
+          "version": "v1"
+        }
+      },
+      "reported_formula": "equity + debt",
+      "reported_result": "85.0",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 1,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-035",
+    "original_report_excerpt": "NVIDIA agreed to pay $125 per Mellanox share in cash [S1]. Its April 27, 2020 completion announcement put the transaction value at $7 billion [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T1",
+      "secondary_rules": [],
+      "error_type": "The closing disclosure points to the agreement announcement",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "$7 billion [S1]",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": "S1 (second sentence)",
+      "affected_claims": [
+        "NVIDIA agreed to pay $125 per Mellanox share in cash [S1]. Its April 27, 2020 completion announcement put the transaction value at $7 billion [S1]."
+      ],
+      "downstream_consequences": [
+        "The closing figure cannot be verified through its cited document. No change in economic value can be inferred from the two headlines alone."
+      ],
+      "span": {
+        "start": 131,
+        "end": 146
+      }
+    },
+    "error_explanation": {
+      "root_cause": "The closing disclosure points to the agreement announcement.",
+      "financial_reasoning": "S1 states proposed terms and an approximate enterprise value. Only S2 identifies the completion announcement and its $7 billion transaction value.",
+      "violated_financial_principle": "An event-specific citation must identify the document reporting that event.",
+      "financial_impact": "The closing figure cannot be verified through its cited document. No change in economic value can be inferred from the two headlines alone."
+    },
+    "correct_answer": {
+      "correct_claim": "NVIDIA agreed to pay $125 per Mellanox share in cash [S1]. Its April 27, 2020 completion announcement put the transaction value at $7 billion [S2].",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+          "document_type": "Issuer press release",
+          "publication_date": "2019-03-11",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+          "location": "Lead paragraph, second sentence",
+          "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion",
+          "explanation": "Supports $125 per share at announcement."
+        },
+        {
+          "source_id": "S2",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA Completes Acquisition of Mellanox, Creating Major Force Driving Next-Gen Data Centers",
+          "document_type": "Issuer press release",
+          "publication_date": "2020-04-27",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-completes-acquisition-of-mellanox-creating-major-force-driving-next-gen-data-centers",
+          "location": "Lead paragraph, completion announcement",
+          "evidence_excerpt": "completion of its acquisition of Mellanox Technologies, Ltd., for a transaction value of $7 billion",
+          "explanation": "Supports the date and amount reported at completion."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Cite each event using the issuer release for that event. Bracketed identifiers apply to the preceding sentence."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "instruction": "Replace the second [S1] with [S2] because the April 27 amount appears in the completion release. Retain the first citation and both amounts. Recheck each event against its own release.",
+      "required_actions": [
+        "Replace the second [S1] with [S2] because the April 27 amount appears in the completion release. Retain the first citation and both amounts. Recheck each event against its own release."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Match the first sentence to S1 and the second to S2."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "NVIDIA agreed to pay $125 per Mellanox share in cash [S1]. Its April 27, 2020 completion announcement put the transaction value at $7 billion [S2].",
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1",
+        "S2"
+      ],
+      "expected_downstream_changes": [],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Substitute the initial enterprise value for the closing headline."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "$125 per share in cash [S1]",
+        "$7 billion at completion on April 27, 2020."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-038",
+    "original_report_excerpt": "Assuming approval of the asset sale, the current minimum tender condition is 80% of NXP’s outstanding shares [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "T3",
+      "secondary_rules": [],
+      "error_type": "Superseded source for minimum tender condition",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "80% of NXP’s outstanding shares [S1]",
+      "incorrect_value": "80",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": "S1/v1",
+      "affected_claims": [
+        "Assuming approval of the asset sale, the current minimum tender condition is 80% of NXP’s outstanding shares [S1]."
+      ],
+      "downstream_consequences": [
+        "The obsolete threshold would overstate required participation."
+      ],
+      "span": {
+        "start": 77,
+        "end": 113
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Superseded source for minimum tender condition.",
+      "financial_reasoning": "S1 described an 80% alternative if the asset sale was approved. The February 20 amendment in S2 explicitly reduces the threshold to 70%.",
+      "violated_financial_principle": "Use the latest publicly announced version of the minimum tender condition by cutoff. Use the original release only for history.",
+      "financial_impact": "The obsolete threshold would overstate required participation."
+    },
+    "correct_answer": {
+      "correct_claim": "Assuming approval of the asset sale, the current minimum tender condition is 70% of NXP’s outstanding shares under the amended terms [S2].",
+      "correct_value": "70",
+      "correct_unit": "percent",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Qualcomm",
+          "document_title": "Qualcomm to Acquire NXP",
+          "document_type": "Issuer press release",
+          "publication_date": "2016-10-27",
+          "accession_number": null,
+          "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2016/Qualcomm-to-Acquire-NXP-10-27-2016/default.aspx",
+          "location": "Tender conditions, asset sale approval alternative",
+          "evidence_excerpt": "if NXP shareholders approve the asset sale … at least 80% of the outstanding ordinary shares",
+          "explanation": "Establishes the earlier version of the minimum tender condition."
+        },
+        {
+          "source_id": "S2",
+          "company": "Qualcomm",
+          "document_title": "Qualcomm Enters into Amended Definitive Agreement with NXP",
+          "document_type": "Issuer press release",
+          "publication_date": "2018-02-20",
+          "accession_number": null,
+          "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2018/Qualcomm-Enters-into-Amended-Definitive-Agreement-with-NXP-02-20-2018/default.aspx",
+          "location": "Subheading and amended terms, opening paragraph",
+          "evidence_excerpt": "$127.50 per share … lowers the minimum tender condition from 80% of NXP’s outstanding shares to 70%",
+          "explanation": "S1 described an 80% alternative if the asset sale was approved. The February 20 amendment in S2 explicitly reduces the threshold to 70%. Subheading and amended terms, opening paragraph."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Use the latest publicly announced version of the minimum tender condition by cutoff. Use the original release only for history."
+      },
+      "record_basis": [
+        "/source_versions/0",
+        "/source_versions/1"
+      ]
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "instruction": "Replace “80% of NXP’s outstanding shares [S1]” with “70% of NXP’s outstanding shares under the amended terms [S2]” using S2. S1 described an 80% alternative if the asset sale was approved. The February 20 amendment in S2 explicitly reduces the threshold to 70%. Preserve the NXP share denominator and the stated scenario. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact.",
+        "Check v2 supersession and the revised citation."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Assuming approval of the asset sale, the current minimum tender condition is 70% of NXP’s outstanding shares under the amended terms [S2].",
+      "corrected_values": {
+        "replacement_text": "70% of NXP’s outstanding shares under the amended terms [S2]"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the NXP share denominator and the stated scenario."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/source_versions"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  }
+]

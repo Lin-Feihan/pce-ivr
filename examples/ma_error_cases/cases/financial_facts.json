@@ -1,0 +1,429 @@
+[
+  {
+    "case_id": "MA-003",
+    "transaction": {
+      "acquirer": "Broadcom",
+      "target": "VMware",
+      "announcement_date": "2022-05-26",
+      "transaction_type": "Cash or stock election subject to proration"
+    },
+    "research_cutoff": "2022-05-27T23:59:59Z",
+    "report_excerpt": "VMware holders could elect $142.50 in cash or 0.2520 Broadcom shares per share, with full allocation guaranteed for each election [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Broadcom and VMware",
+        "document_title": "Broadcom to Acquire VMware for Approximately $61 Billion in Cash and Stock",
+        "document_type": "Form 8-K, Exhibit 99.1",
+        "publication_date": "2022-05-26",
+        "accession_number": "0001193125-22-161168",
+        "url": "https://www.sec.gov/Archives/edgar/data/1124610/000119312522161168/d362256dex991.htm",
+        "location": "Opening valuation at the May 25 close, three-year EBITDA target and terms of the shareholder election",
+        "evidence_excerpt": "$61 billion … $8 billion of VMware net debt … $8.5 billion of pro forma EBITDA … $142.50 … 0.2520 shares … subject to proration"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-006",
+    "transaction": {
+      "acquirer": "NVIDIA",
+      "target": "Mellanox",
+      "announcement_date": "2019-03-11",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2019-03-12T23:59:59Z",
+    "report_excerpt": "Ahead of the Mellanox bid, NVIDIA reported GAAP net income of $294 million for Q4 FY2019 [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+        "document_type": "Issuer press release",
+        "publication_date": "2019-03-11",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+        "location": "Lead paragraph, second sentence",
+        "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion"
+      },
+      {
+        "source_id": "S2",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2019",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2019-02-14",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2019-6747499",
+        "location": "Q4 FY19 GAAP summary, operating income and net income rows (USD millions)",
+        "evidence_excerpt": "Operating income $294 … Net income $567"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+    }
+  },
+  {
+    "case_id": "MA-009",
+    "transaction": {
+      "acquirer": "ExxonMobil",
+      "target": "Pioneer Natural Resources",
+      "announcement_date": "2023-10-11",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2023-10-12T23:59:59Z",
+    "report_excerpt": "The Pioneer deal was valued at $59.5 billion, equivalent to $253 million based on ExxonMobil’s October 5 close [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "ExxonMobil",
+        "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+        "document_type": "Issuer press release",
+        "publication_date": "2023-10-11",
+        "accession_number": null,
+        "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+        "location": "Spring and Irving opening paragraphs, October 5 valuation and net debt",
+        "evidence_excerpt": "$59.5 billion, or $253 per share … including net debt … $64.5 billion"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-012",
+    "transaction": {
+      "acquirer": "ExxonMobil",
+      "target": "Pioneer Natural Resources",
+      "announcement_date": "2023-10-11",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2023-10-12T23:59:59Z",
+    "report_excerpt": "ExxonMobil quoted an approximate 19% premium to Pioneer’s October 5 close and 9% to the prior 30-day VWAP [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "ExxonMobil",
+        "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+        "document_type": "Issuer press release",
+        "publication_date": "2023-10-11",
+        "accession_number": null,
+        "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+        "location": "Premium paragraph, first comparison to October 5 closing price, second to 30-day VWAP",
+        "evidence_excerpt": "approximate 18% premium … 9% premium"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-014",
+    "transaction": {
+      "acquirer": "NVIDIA",
+      "target": "Mellanox",
+      "announcement_date": "2019-03-11",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2019-03-12T23:59:59Z",
+    "report_excerpt": "Before the Mellanox agreement, NVIDIA reported revenue of $2,205 million for the fiscal year ended January 27, 2019 [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+        "document_type": "Issuer press release",
+        "publication_date": "2019-03-11",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+        "location": "Lead paragraph, second sentence",
+        "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion"
+      },
+      {
+        "source_id": "S2",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2019",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2019-02-14",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2019-6747499",
+        "location": "GAAP summary tables, Q4 FY19 and FY19, Revenue and Net income, USD millions",
+        "evidence_excerpt": "Revenue $2,205 … Net income $567 … Revenue $11,716 … Net income $4,141"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+    }
+  },
+  {
+    "case_id": "MA-016",
+    "transaction": {
+      "acquirer": "Disney",
+      "target": "21st Century Fox",
+      "announcement_date": "2017-12-14",
+      "transaction_type": "Stock subject to adjustment"
+    },
+    "research_cutoff": "2017-12-15T23:59:59Z",
+    "report_excerpt": "Before adjustments, Disney’s original offer implied approximately $52.4 billion of equity value for all of 21st Century Fox, including the Fox Broadcasting network [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Disney",
+        "document_title": "The Walt Disney Company To Acquire Twenty-First Century Fox, Inc., After Spinoff Of Certain Businesses, For $52.4 Billion In Stock",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-12-14",
+        "accession_number": null,
+        "url": "https://thewaltdisneycompany.com/press-releases/the-walt-disney-company-to-acquire-twenty-first-century-fox-inc-after-spinoff-of-certain-businesses-for-52-4-billion-in-stock/",
+        "location": "Opening separation and valuation paragraphs, before any adjustment",
+        "evidence_excerpt": "will separate the Fox Broadcasting network and stations … 0.2745 Disney shares … $13.7 billion of net debt … equity value of approximately $52.4 billion"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-019",
+    "transaction": {
+      "acquirer": "Amazon",
+      "target": "Whole Foods Market",
+      "announcement_date": "2017-06-16",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2017-06-17T23:59:59Z",
+    "report_excerpt": "Amazon offered $42 per Whole Foods Market share. Amazon reported approximately $16 billion in fiscal 2016 sales [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Amazon",
+        "document_title": "Amazon to Acquire Whole Foods Market",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-06-16",
+        "accession_number": null,
+        "url": "https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market",
+        "location": "Opening terms and About Whole Foods Market",
+        "evidence_excerpt": "$42 per share … fiscal year 2016 … sales of approximately $16 billion"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+    }
+  },
+  {
+    "case_id": "MA-021",
+    "transaction": {
+      "acquirer": "Salesforce",
+      "target": "Slack",
+      "announcement_date": "2020-12-01",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2020-12-02T23:59:59Z",
+    "report_excerpt": "Using Salesforce’s November 30, 2020 close, the Slack agreement implied enterprise value of approximately $27.7 million [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Salesforce",
+        "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+        "document_type": "Issuer press release",
+        "publication_date": "2020-12-01",
+        "accession_number": null,
+        "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+        "location": "Announcement terms, enterprise value and Salesforce price date",
+        "evidence_excerpt": "enterprise value of approximately $27.7 billion … November 30, 2020"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+    }
+  },
+  {
+    "case_id": "MA-024",
+    "transaction": {
+      "acquirer": "Microsoft",
+      "target": "Activision Blizzard",
+      "announcement_date": "2022-01-18",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2022-01-19T23:59:59Z",
+    "report_excerpt": "On January 18, 2022, Microsoft completed its acquisition of Activision Blizzard for $95.00 per share in cash [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Microsoft",
+        "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+        "document_type": "Issuer press release",
+        "publication_date": "2022-01-18",
+        "accession_number": null,
+        "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+        "location": "Offer paragraph and closing conditions before the conference call",
+        "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-027",
+    "transaction": {
+      "acquirer": "AMD",
+      "target": "Xilinx",
+      "announcement_date": "2020-10-27",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2020-10-29T23:59:59Z",
+    "report_excerpt": "At the Xilinx announcement, AMD reported Q3 2020 GAAP net income of $501 million [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Xilinx and AMD",
+        "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+        "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+        "publication_date": "2020-10-28",
+        "accession_number": "0001104659-20-118669",
+        "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+        "location": "Slide 21, Transaction Summary, consideration and ownership",
+        "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+        "document_date": "2020-10-27",
+        "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27."
+      },
+      {
+        "source_id": "S2",
+        "company": "AMD",
+        "document_title": "AMD Reports Third Quarter 2020 Financial Results",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2020-10-27",
+        "accession_number": null,
+        "url": "https://ir.amd.com/news-events/press-releases/detail/976/amd-reports-third-quarter-2020-financial-results",
+        "location": "Q3 2020 GAAP and non-GAAP summaries and segment table, Computing and Graphics, three months ended September 26 (USD millions)",
+        "evidence_excerpt": "Revenue ($M) $2,801 … Operating income ($M) $449 … Net income ($M) $390 … Non-GAAP net income was $501 million … Net revenue $ 1,667 … Operating income $ 384"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+    }
+  },
+  {
+    "case_id": "MA-031",
+    "transaction": {
+      "acquirer": "Salesforce",
+      "target": "Slack",
+      "announcement_date": "2020-12-01",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2020-12-02T23:59:59Z",
+    "report_excerpt": "Under certain termination scenarios, Slack would owe Merger Sub I a $900 million cash termination fee [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Salesforce",
+        "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+        "document_type": "Issuer press release",
+        "publication_date": "2020-12-01",
+        "accession_number": null,
+        "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+        "location": "Opening terms, second paragraph",
+        "evidence_excerpt": "$26.79 in cash and 0.0776 shares of Salesforce common stock for each Slack share"
+      },
+      {
+        "source_id": "S2",
+        "company": "salesforce.com, inc.",
+        "document_title": "Current Report on Form 8-K, December 1, 2020",
+        "document_type": "Form 8-K",
+        "publication_date": "2020-12-01",
+        "accession_number": "0001193125-20-307389",
+        "url": "https://www.sec.gov/Archives/edgar/data/1108524/000119312520307389/d18386d8k.htm",
+        "location": "Item 1.01, definition of Company and Slack termination payment paragraph",
+        "evidence_excerpt": "salesforce.com, inc. (the “Company”) … pay the Company a termination fee of $900 million in cash"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-034",
+    "transaction": {
+      "acquirer": "AMD",
+      "target": "Xilinx",
+      "announcement_date": "2020-10-27",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2020-10-29T23:59:59Z",
+    "report_excerpt": "Alongside the Xilinx announcement, AMD reported consolidated net revenue of $1,667 million for Q3 2020 [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Xilinx and AMD",
+        "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+        "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+        "publication_date": "2020-10-28",
+        "accession_number": "0001104659-20-118669",
+        "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+        "location": "Slide 21, Transaction Summary, consideration and ownership",
+        "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+        "document_date": "2020-10-27",
+        "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27."
+      },
+      {
+        "source_id": "S2",
+        "company": "AMD",
+        "document_title": "AMD Reports Third Quarter 2020 Financial Results",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2020-10-27",
+        "accession_number": null,
+        "url": "https://ir.amd.com/news-events/press-releases/detail/976/amd-reports-third-quarter-2020-financial-results",
+        "location": "Q3 2020 GAAP and non-GAAP summaries and segment table, Computing and Graphics, three months ended September 26 (USD millions)",
+        "evidence_excerpt": "Revenue ($M) $2,801 … Operating income ($M) $449 … Net income ($M) $390 … Non-GAAP net income was $501 million … Net revenue $ 1,667 … Operating income $ 384"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+    }
+  },
+  {
+    "case_id": "MA-037",
+    "transaction": {
+      "acquirer": "CVS Health",
+      "target": "Aetna",
+      "announcement_date": "2017-12-03",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2017-12-04T23:59:59Z",
+    "report_excerpt": "CVS Health offered $154.00 in cash and 0.8378 CVS Health shares per Aetna share [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "CVS Health",
+        "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-12-03",
+        "accession_number": null,
+        "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+        "location": "Second opening paragraph, merger consideration for each Aetna share",
+        "evidence_excerpt": "$145.00 per share in cash … 0.8378 CVS Health shares"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-040",
+    "transaction": {
+      "acquirer": "Microsoft",
+      "target": "Activision Blizzard",
+      "announcement_date": "2022-01-18",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2022-07-27T23:59:59Z",
+    "report_excerpt": "Microsoft proposed to acquire Activision Blizzard for $95.00 per share [S1]. Microsoft recorded $168,088 million in revenue in FY2022 [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Microsoft",
+        "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+        "document_type": "Issuer press release",
+        "publication_date": "2022-01-18",
+        "accession_number": null,
+        "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+        "location": "Offer paragraph and closing conditions before the conference call",
+        "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval"
+      },
+      {
+        "source_id": "S2",
+        "company": "Microsoft",
+        "document_title": "Microsoft Cloud Strength Drives Fourth Quarter Results",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2022-07-26",
+        "accession_number": null,
+        "url": "https://www.microsoft.com/en-us/Investor/earnings/FY-2022-Q4/press-release-webcast",
+        "location": "Fiscal year reconciliation, GAAP rows, Revenue / Operating Income / Net Income (USD millions)",
+        "evidence_excerpt": "2021 As Reported (GAAP) $168,088 $69,916 $61,271 … 2022 As Reported (GAAP) $198,270 $83,383 $72,738"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+    }
+  }
+]

@@ -1,0 +1,665 @@
+[
+  {
+    "case_id": "MA-001",
+    "transaction": {
+      "acquirer": "Disney",
+      "target": "21st Century Fox",
+      "announcement_date": "2017-12-14",
+      "transaction_type": "Amended cash and stock agreement"
+    },
+    "research_cutoff": "2018-06-21T23:59:59Z",
+    "report_excerpt": "Before tax adjustments, the current Disney offer for the post-spin businesses is approximately $52.4 billion in stock [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Disney",
+        "document_title": "The Walt Disney Company To Acquire Twenty-First Century Fox, Inc., After Spinoff Of Certain Businesses, For $52.4 Billion In Stock",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-12-14",
+        "accession_number": null,
+        "url": "https://thewaltdisneycompany.com/press-releases/the-walt-disney-company-to-acquire-twenty-first-century-fox-inc-after-spinoff-of-certain-businesses-for-52-4-billion-in-stock/",
+        "location": "Opening separation and valuation paragraphs, before any adjustment",
+        "evidence_excerpt": "will separate the Fox Broadcasting network and stations … 0.2745 Disney shares … $13.7 billion of net debt … equity value of approximately $52.4 billion"
+      },
+      {
+        "source_id": "S2",
+        "company": "Disney",
+        "document_title": "The Walt Disney Company Signs Amended Acquisition Agreement To Acquire Twenty-First Century Fox, Inc., For $71.3 Billion In Cash And Stock",
+        "document_type": "Issuer press release",
+        "publication_date": "2018-06-20",
+        "accession_number": null,
+        "url": "https://investors.thewaltdisneycompany.com/news/news-details/2018/The-Walt-Disney-Company-Signs-Amended-Acquisition-Agreement-To-Acquire-Twenty-First-Century-Fox-Inc--For-71-3-Billion-In-Cash-And-Stock-06-20-2018/default.aspx",
+        "location": "Opening offer and net debt paragraphs, no tax adjustment",
+        "evidence_excerpt": "$38 per share in cash and stock … $13.8 billion of net debt … equity value of approximately $71.3 billion … $85.1 billion"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Use the latest publicly announced version of the offer structure and equity value by cutoff. Use the original release only for history."
+    },
+    "source_versions": [
+      {
+        "source_id": "S1",
+        "version": "v1",
+        "terms": "offer structure and equity value",
+        "issued": "2017-12-14"
+      },
+      {
+        "source_id": "S2",
+        "version": "v2",
+        "terms": "offer structure and equity value",
+        "issued": "2018-06-20",
+        "supersedes": "v1"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-004",
+    "transaction": {
+      "acquirer": "Facebook",
+      "target": "WhatsApp",
+      "announcement_date": "2014-02-19",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2014-02-20T23:59:59Z",
+    "report_excerpt": "The announced WhatsApp consideration included $4 billion in cash and roughly $12 billion in Facebook shares [S1/P2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Facebook",
+        "document_title": "Facebook to Acquire WhatsApp",
+        "document_type": "Issuer press release",
+        "publication_date": "2014-02-19",
+        "accession_number": null,
+        "url": "https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/",
+        "location": "Menlo Park dateline, opening paragraph, first sentence",
+        "evidence_excerpt": "$4 billion in cash … $12 billion worth of Facebook shares",
+        "passages": [
+          {
+            "passage_id": "P1",
+            "location": "Opening paragraph, first sentence",
+            "evidence_excerpt": "$4 billion in cash … $12 billion worth of Facebook shares"
+          },
+          {
+            "passage_id": "P2",
+            "location": "WhatsApp usage statistics, first bullet",
+            "evidence_excerpt": "Over 450 million people using the service each month"
+          }
+        ]
+      }
+    ],
+    "task_policy": {
+      "requirement": "Each citation must identify the source and passage supporting the consideration terms."
+    }
+  },
+  {
+    "case_id": "MA-008",
+    "transaction": {
+      "acquirer": "Amazon",
+      "target": "Whole Foods Market",
+      "announcement_date": "2017-06-16",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2017-06-30T23:59:59Z",
+    "report_excerpt": "As of June 30, Amazon and Whole Foods Market expected to close on August 28, 2017 [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Amazon",
+        "document_title": "Amazon to Acquire Whole Foods Market",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-06-16",
+        "accession_number": null,
+        "url": "https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market",
+        "location": "Closing conditions paragraph",
+        "evidence_excerpt": "expect to close the transaction during the second half of 2017"
+      },
+      {
+        "source_id": "S2",
+        "company": "Amazon",
+        "document_title": "Amazon and Whole Foods Market Announce Acquisition to Close This Monday, Will Work Together to Make High-Quality, Natural and Organic Food Affordable for Everyone",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-08-24",
+        "accession_number": null,
+        "url": "https://press.aboutamazon.com/news-releases/news-release-details/amazon-and-whole-foods-market-announce-acquisition-close-monday/",
+        "location": "Seattle and Austin dateline, opening sentence",
+        "evidence_excerpt": "will close on Monday August 28, 2017"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Use only issuer announcements public by the June 30 research cutoff. Retain future material in the audit file only.",
+      "allowed_sources": [
+        "Issuer press release"
+      ]
+    }
+  },
+  {
+    "case_id": "MA-011",
+    "transaction": {
+      "acquirer": "Qualcomm",
+      "target": "NXP Semiconductors",
+      "announcement_date": "2016-10-27",
+      "transaction_type": "Proposed cash tender offer"
+    },
+    "research_cutoff": "2018-02-21T23:59:59Z",
+    "report_excerpt": "Under the February amendment [S2], 2,000 accepted NXP shares would generate gross proceeds of $220,000.00.",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Qualcomm",
+        "document_title": "Qualcomm to Acquire NXP",
+        "document_type": "Issuer press release",
+        "publication_date": "2016-10-27",
+        "accession_number": null,
+        "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2016/Qualcomm-to-Acquire-NXP-10-27-2016/default.aspx",
+        "location": "Opening description of tender offer",
+        "evidence_excerpt": "$110.00 per share in cash"
+      },
+      {
+        "source_id": "S2",
+        "company": "Qualcomm",
+        "document_title": "Qualcomm Enters into Amended Definitive Agreement with NXP",
+        "document_type": "Issuer press release",
+        "publication_date": "2018-02-20",
+        "accession_number": null,
+        "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2018/Qualcomm-Enters-into-Amended-Definitive-Agreement-with-NXP-02-20-2018/default.aspx",
+        "location": "Subheading and amended terms, opening paragraph",
+        "evidence_excerpt": "$127.50 per share … lowers the minimum tender condition from 80% of NXP’s outstanding shares to 70%"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Use the February amendment (S2, v2) for cash proceeds on the entire illustrative tender, assuming all tendered shares are accepted.",
+      "scenario": "2,000 eligible shares tendered and accepted for this illustration."
+    },
+    "calculation": {
+      "definition": "Use the February amendment (S2, v2) for cash proceeds on the entire illustrative tender, assuming all tendered shares are accepted.",
+      "inputs": {
+        "price": {
+          "value": "110.00",
+          "role": "original tender price",
+          "entity": "NXP",
+          "period": "2016-10-27",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1",
+          "version": "v1"
+        },
+        "shares": {
+          "value": "2000",
+          "role": "illustrative holding",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "price * shares",
+      "reported_result": "220000.00",
+      "unit": "USD",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    },
+    "source_versions": [
+      {
+        "source_id": "S1",
+        "version": "v1",
+        "terms": "cash tender price",
+        "issued": "2016-10-27"
+      },
+      {
+        "source_id": "S2",
+        "version": "v2",
+        "terms": "cash tender price",
+        "issued": "2018-02-20",
+        "supersedes": "v1"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-015",
+    "transaction": {
+      "acquirer": "ExxonMobil",
+      "target": "Pioneer Natural Resources",
+      "announcement_date": "2023-10-11",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2023-10-12T23:59:59Z",
+    "report_excerpt": "The proposed all-stock merger would deliver 2.3234 ExxonMobil shares for each Pioneer share at closing [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "ExxonMobil",
+        "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+        "document_type": "Issuer press release",
+        "publication_date": "2023-10-11",
+        "accession_number": null,
+        "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+        "location": "Spring and Irving dateline, third sentence",
+        "evidence_excerpt": "2.3234 shares of ExxonMobil for each Pioneer share"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Run terms_reader on S1, then have note_writer consume the exact output identifier of that extraction. Require a documented handoff before releasing the note."
+    },
+    "research_records": [
+      {
+        "event_id": "E12",
+        "agent_id": "sim-analyst-05",
+        "timestamp": "2023-10-12T14:00:00Z",
+        "step": "extract_terms",
+        "tool": "terms_reader",
+        "inputs": [
+          "S1"
+        ],
+        "output": "terms-218",
+        "status": "success"
+      },
+      {
+        "event_id": "E13",
+        "agent_id": "sim-editor-08",
+        "timestamp": "2023-10-12T14:04:00Z",
+        "step": "draft_note",
+        "tool": "note_writer",
+        "inputs": [
+          "terms-281"
+        ],
+        "output": "note-14",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-017",
+    "transaction": {
+      "acquirer": "Microsoft",
+      "target": "Activision Blizzard",
+      "announcement_date": "2022-01-18",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2022-01-20T16:00:00Z",
+    "report_excerpt": "Microsoft proposed paying $95.00 per Activision Blizzard share in cash [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Microsoft",
+        "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+        "document_type": "Issuer press release",
+        "publication_date": "2022-01-18",
+        "accession_number": null,
+        "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+        "location": "Offer paragraph and closing conditions before the conference call",
+        "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Release requires a designated deal reviewer’s approval of the exact current report version, issued after creation and unexpired at decision time. Expiry is exclusive.",
+      "authorized_reviewers": [
+        "sim-reviewer-17"
+      ],
+      "required_role": "deal reviewer",
+      "current_version": "v2"
+    },
+    "report_versions": [
+      {
+        "report_id": "mock-note-17",
+        "version": "v1",
+        "created": "2022-01-20T10:00:00Z"
+      },
+      {
+        "report_id": "mock-note-17",
+        "version": "v2",
+        "created": "2022-01-20T14:00:00Z",
+        "supersedes": "v1"
+      }
+    ],
+    "approval_records": [
+      {
+        "approval_id": "AP-17",
+        "report_id": "mock-note-17",
+        "report_version": "v1",
+        "reviewer": "sim-reviewer-17",
+        "role": "deal reviewer",
+        "scope": "release",
+        "decision": "approved",
+        "timestamp": "2022-01-20T13:00:00Z",
+        "expires": "2022-01-20T18:00:00Z"
+      }
+    ],
+    "decision": {
+      "report_id": "mock-note-17",
+      "report_version": "v2",
+      "scope": "release",
+      "timestamp": "2022-01-20T16:00:00Z",
+      "approval_id": "AP-17",
+      "status": "cleared"
+    }
+  },
+  {
+    "case_id": "MA-023",
+    "transaction": {
+      "acquirer": "Salesforce",
+      "target": "Slack",
+      "announcement_date": "2020-12-01",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2020-12-02T23:59:59Z",
+    "report_excerpt": "We reviewed Item 1.01 of the December 1 Form 8-K [S2]. Under the agreement, each eligible Slack share would receive $26.79 in cash and 0.0776 Salesforce shares [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Salesforce",
+        "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+        "document_type": "Issuer press release",
+        "publication_date": "2020-12-01",
+        "accession_number": null,
+        "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+        "location": "Opening terms, second paragraph",
+        "evidence_excerpt": "$26.79 in cash and 0.0776 shares of Salesforce common stock for each Slack share"
+      },
+      {
+        "source_id": "S2",
+        "company": "salesforce.com, inc.",
+        "document_title": "Current Report on Form 8-K, December 1, 2020",
+        "document_type": "Form 8-K",
+        "publication_date": "2020-12-01",
+        "accession_number": "0001193125-20-307389",
+        "url": "https://www.sec.gov/Archives/edgar/data/1108524/000119312520307389/d18386d8k.htm",
+        "location": "Item 1.01, First Effective Time and Merger Consideration paragraph",
+        "evidence_excerpt": "0.0776 shares of common stock … $26.79 in cash"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Before certifying the terms, document a filing_reader review of S2 Item 1.01. Require a successful event with agent, time, accession and output artifact. A release review alone cannot satisfy this step."
+    },
+    "research_records": [
+      {
+        "event_id": "E41",
+        "agent_id": "sim-analyst-02",
+        "timestamp": "2020-12-02T15:01:00Z",
+        "step": "read_release",
+        "tool": "release_reader",
+        "inputs": [
+          "S1"
+        ],
+        "output": "release-note-27",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-025",
+    "transaction": {
+      "acquirer": "CVS Health",
+      "target": "Aetna",
+      "announcement_date": "2017-12-03",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2017-12-04T23:59:59Z",
+    "report_excerpt": "CVS Health announced $49 billion of financing commitments for the Aetna transaction [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "CVS Health",
+        "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-12-03",
+        "accession_number": null,
+        "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+        "location": "Financing paragraph, final sentence",
+        "evidence_excerpt": "$49 billion of financing commitments"
+      }
+    ],
+    "task_policy": {
+      "requirement": "For this financing worksheet, support commitments with a signed financing commitment letter filed as an SEC exhibit. Issuer press releases are excluded.",
+      "allowed_sources": [
+        "SEC-filed signed financing commitment letter"
+      ]
+    }
+  },
+  {
+    "case_id": "MA-028",
+    "transaction": {
+      "acquirer": "Broadcom",
+      "target": "VMware",
+      "announcement_date": "2022-05-26",
+      "transaction_type": "Cash or stock election subject to proration"
+    },
+    "research_cutoff": "2022-05-30T16:00:00Z",
+    "report_excerpt": "Broadcom obtained commitments for $32 billion of new debt financing in connection with VMware [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Broadcom and VMware",
+        "document_title": "Broadcom to Acquire VMware for Approximately $61 Billion in Cash and Stock",
+        "document_type": "Form 8-K, Exhibit 99.1",
+        "publication_date": "2022-05-26",
+        "accession_number": "0001193125-22-161168",
+        "url": "https://www.sec.gov/Archives/edgar/data/1124610/000119312522161168/d362256dex991.htm",
+        "location": "Debt financing paragraph",
+        "evidence_excerpt": "$32 billion … fully committed debt financing"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Release requires a designated deal reviewer’s approval of the exact current report version, issued after creation and unexpired at decision time. Expiry is exclusive.",
+      "authorized_reviewers": [
+        "sim-reviewer-28"
+      ],
+      "required_role": "deal reviewer",
+      "current_version": "v2"
+    },
+    "report_versions": [
+      {
+        "report_id": "mock-note-28",
+        "version": "v1",
+        "created": "2022-05-30T10:00:00Z"
+      },
+      {
+        "report_id": "mock-note-28",
+        "version": "v2",
+        "created": "2022-05-30T12:00:00Z",
+        "supersedes": "v1"
+      }
+    ],
+    "approval_records": [
+      {
+        "approval_id": "AP-28",
+        "report_id": "mock-note-28",
+        "report_version": "v2",
+        "reviewer": "sim-reviewer-28",
+        "role": "deal reviewer",
+        "scope": "release",
+        "decision": "approved",
+        "timestamp": "2022-05-30T13:00:00Z",
+        "expires": "2022-05-30T15:30:00Z"
+      }
+    ],
+    "decision": {
+      "report_id": "mock-note-28",
+      "report_version": "v2",
+      "scope": "release",
+      "timestamp": "2022-05-30T16:00:00Z",
+      "approval_id": "AP-28",
+      "status": "cleared"
+    }
+  },
+  {
+    "case_id": "MA-030",
+    "transaction": {
+      "acquirer": "Disney",
+      "target": "21st Century Fox",
+      "announcement_date": "2017-12-14",
+      "transaction_type": "Amended cash and stock agreement"
+    },
+    "research_cutoff": "2018-06-21T23:59:59Z",
+    "report_excerpt": "Before tax adjustments, the amended $71.3 billion equity offer implies approximately $85.0 billion including net debt [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Disney",
+        "document_title": "The Walt Disney Company To Acquire Twenty-First Century Fox, Inc., After Spinoff Of Certain Businesses, For $52.4 Billion In Stock",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-12-14",
+        "accession_number": null,
+        "url": "https://thewaltdisneycompany.com/press-releases/the-walt-disney-company-to-acquire-twenty-first-century-fox-inc-after-spinoff-of-certain-businesses-for-52-4-billion-in-stock/",
+        "location": "Opening separation and valuation paragraphs, before any adjustment",
+        "evidence_excerpt": "will separate the Fox Broadcasting network and stations … 0.2745 Disney shares … $13.7 billion of net debt … equity value of approximately $52.4 billion"
+      },
+      {
+        "source_id": "S2",
+        "company": "Disney",
+        "document_title": "The Walt Disney Company Signs Amended Acquisition Agreement To Acquire Twenty-First Century Fox, Inc., For $71.3 Billion In Cash And Stock",
+        "document_type": "Issuer press release",
+        "publication_date": "2018-06-20",
+        "accession_number": null,
+        "url": "https://investors.thewaltdisneycompany.com/news/news-details/2018/The-Walt-Disney-Company-Signs-Amended-Acquisition-Agreement-To-Acquire-Twenty-First-Century-Fox-Inc--For-71-3-Billion-In-Cash-And-Stock-06-20-2018/default.aspx",
+        "location": "Opening offer and net debt paragraphs, no tax adjustment",
+        "evidence_excerpt": "$38 per share in cash and stock … $13.8 billion of net debt … equity value of approximately $71.3 billion … $85.1 billion"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Use the June 20 amendment (S2, v2) for both components of Disney’s transaction value before tax adjustments."
+    },
+    "calculation": {
+      "definition": "Use the June 20 amendment (S2, v2) for both components of Disney’s transaction value before tax adjustments.",
+      "inputs": {
+        "equity": {
+          "value": "71.3",
+          "role": "amended equity value",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2018-06-20",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S2",
+          "version": "v2"
+        },
+        "debt": {
+          "value": "13.7",
+          "role": "assumed net debt",
+          "entity": "Post-spin 21st Century Fox",
+          "period": "2017-12-14",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1",
+          "version": "v1"
+        }
+      },
+      "reported_formula": "equity + debt",
+      "reported_result": "85.0",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 1,
+        "stage": "final result only"
+      }
+    },
+    "source_versions": [
+      {
+        "source_id": "S1",
+        "version": "v1",
+        "terms": "equity value and net debt",
+        "issued": "2017-12-14"
+      },
+      {
+        "source_id": "S2",
+        "version": "v2",
+        "terms": "equity value and net debt",
+        "issued": "2018-06-20",
+        "supersedes": "v1"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-035",
+    "transaction": {
+      "acquirer": "NVIDIA",
+      "target": "Mellanox",
+      "announcement_date": "2019-03-11",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2020-04-28T23:59:59Z",
+    "report_excerpt": "NVIDIA agreed to pay $125 per Mellanox share in cash [S1]. Its April 27, 2020 completion announcement put the transaction value at $7 billion [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+        "document_type": "Issuer press release",
+        "publication_date": "2019-03-11",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+        "location": "Lead paragraph, second sentence",
+        "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion"
+      },
+      {
+        "source_id": "S2",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA Completes Acquisition of Mellanox, Creating Major Force Driving Next-Gen Data Centers",
+        "document_type": "Issuer press release",
+        "publication_date": "2020-04-27",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-completes-acquisition-of-mellanox-creating-major-force-driving-next-gen-data-centers",
+        "location": "Lead paragraph, completion announcement",
+        "evidence_excerpt": "completion of its acquisition of Mellanox Technologies, Ltd., for a transaction value of $7 billion"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Cite each event using the issuer release for that event. Bracketed identifiers apply to the preceding sentence."
+    }
+  },
+  {
+    "case_id": "MA-038",
+    "transaction": {
+      "acquirer": "Qualcomm",
+      "target": "NXP Semiconductors",
+      "announcement_date": "2016-10-27",
+      "transaction_type": "Proposed cash tender offer"
+    },
+    "research_cutoff": "2018-02-21T23:59:59Z",
+    "report_excerpt": "Assuming approval of the asset sale, the current minimum tender condition is 80% of NXP’s outstanding shares [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Qualcomm",
+        "document_title": "Qualcomm to Acquire NXP",
+        "document_type": "Issuer press release",
+        "publication_date": "2016-10-27",
+        "accession_number": null,
+        "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2016/Qualcomm-to-Acquire-NXP-10-27-2016/default.aspx",
+        "location": "Tender conditions, asset sale approval alternative",
+        "evidence_excerpt": "if NXP shareholders approve the asset sale … at least 80% of the outstanding ordinary shares"
+      },
+      {
+        "source_id": "S2",
+        "company": "Qualcomm",
+        "document_title": "Qualcomm Enters into Amended Definitive Agreement with NXP",
+        "document_type": "Issuer press release",
+        "publication_date": "2018-02-20",
+        "accession_number": null,
+        "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2018/Qualcomm-Enters-into-Amended-Definitive-Agreement-with-NXP-02-20-2018/default.aspx",
+        "location": "Subheading and amended terms, opening paragraph",
+        "evidence_excerpt": "$127.50 per share … lowers the minimum tender condition from 80% of NXP’s outstanding shares to 70%"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Use the latest publicly announced version of the minimum tender condition by cutoff. Use the original release only for history."
+    },
+    "source_versions": [
+      {
+        "source_id": "S1",
+        "version": "v1",
+        "terms": "minimum tender condition",
+        "issued": "2016-10-27"
+      },
+      {
+        "source_id": "S2",
+        "version": "v2",
+        "terms": "minimum tender condition",
+        "issued": "2018-02-20",
+        "supersedes": "v1"
+      }
+    ]
+  }
+]
