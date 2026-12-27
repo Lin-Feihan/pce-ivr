@@ -6,9 +6,12 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
-from .calc import FORMULAS, expression, recompute, roles
-from .facts import numeric, result
+from .facts import result
 from .models import Model
+from .registry import definition
+from .registry.arithmetic import calculate, compute, parse
+from .registry.consistency import values_for
+from .registry.core import Issue
 
 
 class Code(Model):
@@ -25,72 +28,48 @@ def code_check(ctx, rule, key, spec):
         return out("NO_CODE_REQUIRED", status="N/A")
     if not spec or not spec.source:
         return out("CODE_UNAVAILABLE")
-    if (
-        c.formula not in FORMULAS
-        or not (c.definition_source or "").strip()
-        or c.formula.startswith("to_")
-    ):
+    if not (c.definition_source or "").strip():
         return out("REFERENCE_REQUIRED")
-    if len(spec.source) > 512:
-        return out("OUTSIDE_SUBSET")
     try:
-        tree = ast.parse(spec.source.strip(), mode="eval")
-    except (SyntaxError, ValueError):
-        return out("OUTSIDE_SUBSET")
-    names = roles(c)
-    for node in ast.walk(tree):
-        if not isinstance(
-            node,
-            (
-                ast.Expression,
-                ast.BinOp,
-                ast.Name,
-                ast.Load,
-                ast.Add,
-                ast.Sub,
-                ast.Mult,
-                ast.Div,
-            ),
-        ):
+        method, names = definition(c)
+        if method.compute:
             return out("OUTSIDE_SUBSET")
-        if isinstance(node, ast.Name) and node.id not in names:
-            return out("UNKNOWN_VARIABLE")
-
-    def compute(n, env):
-        if isinstance(n, ast.Name):
-            return env[n.id]
-        a, b = compute(n.left, env), compute(n.right, env)
-        if isinstance(n.op, ast.Add):
-            return a + b
-        if isinstance(n.op, ast.Sub):
-            return a - b
-        if isinstance(n.op, ast.Mult):
-            return a * b
-        return a / b
-
-    if any(c.inputs.get(k) not in ctx.claim.facts for k in names):
-        return out("INPUT_REQUIRED")
-    inputs = [numeric(ctx.claim.facts[c.inputs[k]]) for k in names]
-    expected = recompute(c, ctx.claim.facts)
-    if expected is None:
-        return out("UNDEFINED_REFERENCE")
-    ratio = c.formula in ("premium", "growth")
-    for x, y, ref in [
-        (*inputs, expected),
-        (Fraction(7), Fraction(5), Fraction(2 if ratio else 7, 5)),
-        (Fraction(2), Fraction(3), Fraction(-1 if ratio else 2, 3)),
-    ]:
+        tree = parse(spec.source, names, submitted=True)
+        reference = parse(method.canonical(c), names)
+        _, inputs = values_for(c, ctx.claim.facts, names)
         try:
-            actual = compute(tree.body, dict(zip(names, (x, y), strict=True)))
+            expected = calculate(method, c, inputs)
+        except Issue:
+            return out("UNDEFINED_REFERENCE")
+        try:
+            actual = compute(tree, inputs)
         except ZeroDivisionError:
             return out("CODE_ZERO_DIVISION", fail=True)
-        if actual != ref:
+        if actual != expected:
             return out(
-                "CODE_COUNTEREXAMPLE", f"Inputs {x}, {y}: {actual} vs {ref}", fail=True
+                "CODE_COUNTEREXAMPLE",
+                "Submitted and reference arithmetic differ on reported inputs",
+                fail=True,
             )
-    if ast.dump(tree) != ast.dump(ast.parse(expression(c), mode="eval")):
-        return out("EQUIVALENCE_UNPROVEN")
-    return out(feedback="Reference AST and three arithmetic checks agree")
+        if ast.dump(tree) != ast.dump(reference):
+            # Retain the legacy probes for two-input arithmetic. Never infer
+            # equivalence from a finite sample or use an invalid domain point.
+            if len(names) == 2:
+                for pair in ((7, 5), (2, 3)):
+                    probe = dict(zip(names, map(Fraction, pair), strict=True))
+                    try:
+                        wanted = calculate(method, c, probe)
+                    except Issue:
+                        continue
+                    try:
+                        if compute(tree, probe) != wanted:
+                            return out("CODE_COUNTEREXAMPLE", str(pair), fail=True)
+                    except ZeroDivisionError:
+                        return out("CODE_ZERO_DIVISION", fail=True)
+            return out("EQUIVALENCE_UNPROVEN")
+        return out(feedback="Reference AST and normalized arithmetic agree")
+    except Issue as exc:
+        return out(exc.code)
 
 
 class Event(Model):

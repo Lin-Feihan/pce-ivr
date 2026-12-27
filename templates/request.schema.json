@@ -39,32 +39,6 @@
     "Calculation": {
       "additionalProperties": false,
       "properties": {
-        "formula": {
-          "title": "Formula",
-          "type": "string"
-        },
-        "observed": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Observed"
-        },
-        "inputs": {
-          "additionalProperties": {
-            "type": "string"
-          },
-          "title": "Inputs",
-          "type": "object"
-        },
-        "result": {
-          "$ref": "#/$defs/FinancialFact"
-        },
         "definition_source": {
           "anyOf": [
             {
@@ -113,6 +87,67 @@
           "default": false,
           "title": "Adjustments Complete",
           "type": "boolean"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant"
+        },
+        "valuation_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valuation Date"
+        },
+        "schedules": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Schedules",
+          "type": "object"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "result": {
+          "$ref": "#/$defs/FinancialFact"
         }
       },
       "required": [
@@ -456,7 +491,9 @@
                 "Q",
                 "YTD",
                 "TTM",
-                "instant"
+                "LTM",
+                "instant",
+                "interval"
               ],
               "type": "string"
             },
@@ -546,6 +583,88 @@
           ],
           "default": null,
           "title": "Disclosed Places"
+        },
+        "kind": {
+          "default": "historical",
+          "enum": [
+            "historical",
+            "forecast",
+            "assumption"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "share_class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Share Class"
+        },
+        "prices": {
+          "anyOf": [
+            {
+              "enum": [
+                "nominal",
+                "real"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prices"
+        },
+        "tax": {
+          "anyOf": [
+            {
+              "enum": [
+                "pre",
+                "post"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tax"
+        },
+        "ownership": {
+          "anyOf": [
+            {
+              "enum": [
+                "firm",
+                "equity"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ownership"
+        },
+        "measure": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measure"
         }
       },
       "title": "FinancialFact",

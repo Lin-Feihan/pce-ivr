@@ -69,6 +69,8 @@ units = {
     "money": ("money", 1),
     "per_share": ("per_share", 1),
     "count": ("count", 1),
+    "years": ("years", 1),
+    "days": ("days", 1),
     "percent": ("ratio", 100),
     "ratio": ("ratio", 1),
     "pp": ("delta", 100),
@@ -244,6 +246,9 @@ def fact(ctx, key, rule, previous):
         return block(rule, key, bad)
     if not f.concept or not f.scope or (f.concept, f.scope) != (s.concept, s.scope):
         return out("CONCEPT_OR_SCOPE_NOT_CONFIRMED")
+    for attr in ("kind", "share_class", "tax", "prices", "ownership", "measure"):
+        if getattr(f, attr) != getattr(s, attr):
+            return out("INPUT_BASIS_UNCONFIRMED", attr)
     if numeric(s) is None:
         return out("SOURCE_VALUE_MISSING")
     if s.direction and s.direction != direction(numeric(s)):

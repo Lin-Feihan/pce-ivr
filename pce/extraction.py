@@ -12,8 +12,10 @@ from mellea.core.base import GenerateLog
 from mellea.stdlib.context.chat import ChatContext
 from pydantic import Field
 
+from .calc import expression
 from .finance import Assumption
-from .models import FinancialFact, Model, Reference
+from .models import Calculation, CalculationPolicy, FinancialFact, Model, Reference
+from .registry.core import Issue
 from .semantic import Judgment, Revision
 
 PROMPT = """Extract all atomic financial and decision claims from every supplied line, including tables and footnotes.
@@ -115,16 +117,39 @@ class Offline:
         return self.instruct(prompt, payload, cls).model_dump()
 
 
-def locate(text, value):
+def locate(text, value, observed=None):
     if not value:
         return None
+    if observed and text.count(observed) == 1:
+        text = text.replace(observed, " " * len(observed))
     matches = list(
         re.finditer(r"(?<![\d.,+\-−(])" + re.escape(value) + r"(?!\d|[.,]\d)", text)
     )
     return matches[0].span() if len(matches) == 1 else None
 
 
-def numeric_issues(lines, items):
+def _formula_span(x, tasks):
+    """Only a canonical, separately checked formula can explain embedded digits."""
+    if not x.observed or x.text.count(x.observed) != 1 or not x.formula or not x.fact:
+        return None
+    task = tasks.get(x.id, CalculationPolicy())
+    c = Calculation(
+        formula=x.formula,
+        inputs=x.inputs,
+        result=x.fact,
+        **task.model_dump(include=set(CalculationPolicy.model_fields)),
+    )
+    try:
+        if not c.definition_source or "".join(expression(c).split()) != "".join(
+            x.observed.split()
+        ):
+            return None
+    except Issue:
+        return None
+    return re.search(r"(?<!\w)" + re.escape(x.observed) + r"(?!\w)", x.text)
+
+
+def numeric_issues(lines, items, tasks=None):
     """Account for individual numeric spans, including gaps in otherwise covered lines."""
     rest = [list(line) for line in lines]
     issues = []
@@ -132,6 +157,10 @@ def numeric_issues(lines, items):
         if x.block >= len(lines) or not lines[x.block].startswith(x.text, x.offset):
             continue
         f = x.fact
+        formula = _formula_span(x, tasks or {})
+        if formula:
+            a, b = formula.span()
+            rest[x.block][x.offset + a : x.offset + b] = " " * (b - a)
         values = [str(a.value) for a in x.assumptions.values() if a.value is not None]
         if f and f.value:
             values.append(f.value)
@@ -176,7 +205,7 @@ def numeric_issues(lines, items):
             if currencies and f.unit not in {"per_share", "money"}:
                 issues.append("unit:" + x.id)
         for value in values:
-            span = locate(x.text, value)
+            span = locate(x.text, value, x.observed if formula else None)
             if span:
                 a, b = span
                 rest[x.block][x.offset + a : x.offset + b] = " " * (b - a)
@@ -197,7 +226,7 @@ def numeric_issues(lines, items):
     return issues
 
 
-def inspect(lines, batch):
+def inspect(lines, batch, tasks=None):
     issues = []
     covered = set()
     graph = {}
@@ -213,7 +242,7 @@ def inspect(lines, batch):
             or lines[x.block][x.offset : end] != x.text
         ):
             issues.append("location:" + x.id)
-        if x.fact and x.fact.value and not locate(x.text, x.fact.value):
+        if x.fact and x.fact.value and not locate(x.text, x.fact.value, x.observed):
             issues.append("number:" + x.id)
         if any(q not in x.text for q in x.conditions) or (
             x.observed and x.observed not in x.text
@@ -259,4 +288,4 @@ def inspect(lines, batch):
     except CycleError:
         issues.append("cycle")
         order = []
-    return issues + numeric_issues(lines, batch.items), order
+    return issues + numeric_issues(lines, batch.items, tasks), order

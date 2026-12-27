@@ -1,15 +1,17 @@
 """Frozen report profiles and evidence-specific rule dispatch."""
 
-from datetime import date
+from dataclasses import dataclass
 
 from pydantic import AwareDatetime, Field
 
+from .calc import recompute
 from .engine import certify, evaluate, expand
-from .facts import result, source_for
+from .facts import factor, numeric, period, result, source_for
 from .finance import assumptions, logic
 from .models import (
     Binding,
     Calculation,
+    CalculationPolicy,
     CertificationProfile,
     Claim,
     FinancialFact,
@@ -20,16 +22,15 @@ from .models import (
 from .records import code_check, records
 from .review import Review
 from .semantic import judge
+from .trace import sources
 from .xbrl_checks import DEFAULTS, verify
 
 
-class Task(Model):
+class Task(CalculationPolicy):
     required: list[str] = Field(default_factory=list)
     binding: Binding | None = None
     rewrite: bool = False
     review: Review = Field(default_factory=Review)
-    definition_source: str | None = None
-    baseline: date | None = None
     precision: dict[str, Precision] = Field(default_factory=dict)
 
 
@@ -56,7 +57,7 @@ def calculated(x):
     return bool(x.kind == "calculation" or x.formula or x.observed or x.inputs)
 
 
-def route(x, p):
+def route(x, p, items=None):
     t = p.tasks.get(x.id, Task())
     r = set(p.required + t.required + t.review.semantic)
     if x.kind == "fact" or (x.fact and not calculated(x)) or t.binding:
@@ -79,6 +80,13 @@ def route(x, p):
         r.add("C5")
     if calculated(x):
         r.update(["C1", "C7", "C4"])
+        if items and any(
+            not calculated(items[i])
+            and items[i].fact
+            and items[i].fact.kind != "historical"
+            for i in x.inputs.values()
+        ):
+            r.add("C3")
     if not calculated(x) or x.references or t.binding:
         r.add("T1.1")
     if any(ref.document for ref in x.references):
@@ -98,7 +106,66 @@ def route(x, p):
     return expand(sorted(r), RULES)
 
 
-def materialize(x, items, version, p, docs, plan):
+@dataclass(frozen=True)
+class Dependency:
+    """Ephemeral proof from the current round, never accepted in request JSON."""
+
+    claim: Claim
+    certified: bool
+    evidence_ids: list[str]
+    exact: bool
+
+    @classmethod
+    def from_history(cls, history, version, parents):
+        ctx = history.request
+        claim = ctx.claim
+        certified = (
+            claim.version == version
+            and history.final["report"].decision == "CERTIFIED"
+            and all(p.certified for p in parents)
+        )
+        calc = claim.calculation
+        exact = False
+        if certified and calc and not calc.result.approximate:
+            value = numeric(calc.result)
+            exact = value is not None and value == recompute(calc, claim.facts)
+        return cls(claim, certified, sources(ctx), exact)
+
+    def verify(self, rule, key, fact):
+        """Only a certified upstream output can replace a direct source field."""
+        calc = self.claim.calculation
+        if not self.certified:
+            return result(
+                rule,
+                key,
+                "UPSTREAM_UNCERTIFIED",
+                status="BLOCKED",
+                root=[f"claim:{key}@{self.claim.version}"],
+            )
+        if not calc:
+            return None  # ordinary versioned source binding
+        if calc.result != fact or self.claim.id != key:
+            return result(rule, key, "STALE_DERIVATION", fail=True)
+        if not self.exact:
+            return result(rule, key, "EXACT_DERIVATION_REQUIRED")
+        if not (
+            fact.entity
+            and fact.concept
+            and fact.scope
+            and period(fact)
+            and factor(fact)
+        ):
+            return result(rule, key, "DERIVED_BASIS_REQUIRED")
+        row = result(
+            rule,
+            key,
+            feedback=f"Certified {calc.formula} from {key} v{self.claim.version}",
+        )
+        row.code = "VERIFIED_DERIVATION"
+        return row
+
+
+def materialize(x, items, version, p, docs, plan, upstream=None):
     task = p.tasks.get(x.id, Task())
     c = Claim(
         id=x.id,
@@ -116,16 +183,16 @@ def materialize(x, items, version, p, docs, plan):
             observed=x.observed,
             inputs=x.inputs,
             result=x.fact or FinancialFact(),
-            definition_source=task.definition_source,
-            baseline=task.baseline,
+            **task.model_dump(include=set(CalculationPolicy.model_fields)),
         )
         for dep in x.inputs.values():
             a = items[dep]
             c.facts[dep] = a.fact or FinancialFact()
             b = p.tasks.get(dep, Task()).binding
-            if b:
+            if b and not calculated(a):
                 c.bindings[dep] = b
-            for ref in a.references:
+            refs = upstream[dep].claim.citations if upstream else a.references
+            for ref in refs:
                 if ref not in c.citations:
                     c.citations.append(ref)
     elif x.fact or x.kind == "fact":
@@ -149,7 +216,9 @@ def materialize(x, items, version, p, docs, plan):
     )
 
 
-def assess(ctx, task, backend, policies):
+def assess(ctx, task, backend, policies, upstream=None):
+    upstream = upstream or {}
+    derived_ids = {i for i, dep in upstream.items() if dep.claim.calculation}
     t = task.review
     methods = []
     conflicts = []
@@ -174,12 +243,20 @@ def assess(ctx, task, backend, policies):
                 semantic[k] = result(k, cid, "MODEL_ERROR", status="SYSTEM_ERROR")
 
     def det(c, k, key, rows):
+        if key in upstream and (
+            k == "T4.1"
+            or (key in derived_ids and k in ("F2", "F3", "F4", "F5", "F6", "F7"))
+        ):
+            row = upstream[key].verify(k, key, c.claim.facts[key])
+            if row is not None:
+                row.evidence_ids = upstream[key].evidence_ids
+                return row
         if k == "C1":
             if not c.claim.calculation and not (t.method and t.method.analysis):
                 return result(k, key, "ANALYSIS_POLICY_REQUIRED")
             return logic(c, k, key, t.method)
         if k == "C3":
-            return assumptions(c, k, key, t.scenario)
+            return assumptions(c, k, key, t.scenario, derived_ids=derived_ids)
         if k == "C5":
             return code_check(c, k, key, t.code)
         if k in ("T2", "T6"):
@@ -220,6 +297,10 @@ def assess(ctx, task, backend, policies):
             methods.append(s.model_dump())
             return s
         d = det(c, k, key, rows)
+        if k == "C2" and c.claim.calculation:
+            fid = c.claim.calculation.inputs.get(key)
+            if fid in derived_ids:
+                d.evidence_ids = upstream[fid].evidence_ids
         methods.append(d.model_dump())
         if k not in semantic:
             return d

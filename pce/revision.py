@@ -106,7 +106,7 @@ def propose(x, h, task, backend, calls):
                 return None
             y.text = x.text.replace(x.fact.scale, new.scale)
         else:
-            pos = locate(x.text, x.fact.value)
+            pos = locate(x.text, x.fact.value, x.observed)
             if not pos or not new.value:
                 return None
             a, b = pos
@@ -156,7 +156,7 @@ def synchronize(lines, original, items):
     for name, (n, i) in locations.items():
         x = items[name]
         if not output[n].startswith(x.text, i) or (
-            x.fact and x.fact.value and not locate(x.text, x.fact.value)
+            x.fact and x.fact.value and not locate(x.text, x.fact.value, x.observed)
         ):
             raise ValueError("Report mismatch")
     return "".join(output), locations

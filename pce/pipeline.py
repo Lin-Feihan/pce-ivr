@@ -8,7 +8,7 @@ from .evidence import fetch_https, read_filings, resolve
 from .execution import Authority, digest, execute
 from .extraction import PROMPT, Extraction, Offline, inspect
 from .revision import propose, synchronize
-from .routing import Policy, Task, assess, materialize, route
+from .routing import Dependency, Policy, Task, assess, materialize, route
 
 
 def run(
@@ -72,7 +72,7 @@ def run(
             Extraction,
         )
         audit["extraction"] = batch.model_dump(mode="json")
-        issues, order = inspect(lines, batch)
+        issues, order = inspect(lines, batch, policy.tasks)
         items = {x.id: x.model_copy(deep=True) for x in batch.items}
         if set(policy.tasks) - set(items):
             issues.append("EXPECTED_CLAIM_MISSING")
@@ -99,7 +99,13 @@ def run(
                 ids.add(t.binding.evidence)
                 if t.binding.evidence not in [ref.evidence for ref in x.references]:
                     issues.append("UNREFERENCED_BINDING:" + cid)
-            plan[cid] = route(x, policy)
+            if (
+                x.kind in ("assumption", "forecast")
+                and x.fact
+                and x.fact.kind != x.kind
+            ):
+                issues.append("INPUT_KIND_CONFLICT:" + cid)
+            plan[cid] = route(x, policy, items)
             if x.missing:
                 audit.setdefault("missing", {})[cid] = x.missing
         docs, manifest = resolve(ids, catalog, root, fetch, filings)
@@ -129,13 +135,26 @@ def run(
         while True:
             checks = {}
             histories = {}
+            # Rebuild proofs in topological order after every edit. No claim can
+            # reuse a prior round's certification or supply its own proof.
+            proofs = {}
             rows = []
             conflicts = []
             for cid in order:
                 x = items[cid]
-                ctx = materialize(x, items, versions[cid], policy, docs, plan[cid])
-                h, parts, cl, calls = assess(ctx, tasks[cid], backend, policies)
+                upstream = {i: proofs[i] for i in x.inputs.values()}
+                ctx = materialize(
+                    x, items, versions[cid], policy, docs, plan[cid], upstream
+                )
+                h, parts, cl, calls = assess(
+                    ctx, tasks[cid], backend, policies, upstream
+                )
                 histories[cid] = (h, calls)
+                proofs[cid] = Dependency.from_history(
+                    h,
+                    versions[cid],
+                    [*upstream.values(), *(proofs[i] for i in x.depends)],
+                )
                 conflicts.extend(cid + ":" + k for k in cl)
                 checks[cid] = {
                     "history": h.model_dump(mode="json"),
@@ -158,7 +177,7 @@ def run(
             }
             for cid in order:
                 for upstream in items[cid].depends:
-                    if histories[upstream][0].final["report"].decision != "CERTIFIED":
+                    if not proofs[upstream].certified:
                         rows.append(
                             {
                                 "claim": cid,
