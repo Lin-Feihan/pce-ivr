@@ -1,0 +1,3364 @@
+[
+  {
+    "case_id": "MA-002",
+    "original_report_excerpt": "The $42 offer carried a 0.57% premium to the unaffected close of $41.76 on July 20 [S1, S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C2",
+      "secondary_rules": [],
+      "error_type": "Post-announcement market price used as unaffected close",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/base/period",
+      "incorrect_text": "2017-07-20",
+      "incorrect_value": "41.76",
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "base": {
+          "value": "41.76",
+          "role": "closing share price",
+          "entity": "Whole Foods Market",
+          "period": "2017-07-20",
+          "unit": "USD per share",
+          "scope": "Common stock",
+          "source_id": "S2"
+        }
+      },
+      "incorrect_reference": null,
+      "affected_claims": [
+        "The $42 offer carried a 0.57% premium to the unaffected close of $41.76 on July 20 [S1, S2]."
+      ],
+      "downstream_consequences": [
+        "The smaller spread to the July quote understates the announcement premium."
+      ],
+      "span": {
+        "start": 0,
+        "end": 10
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Post-announcement market price used as unaffected close.",
+      "financial_reasoning": "The July 20 quote in S2 follows the June 16 announcement. The proxy identifies June 15 as the last trading day before disclosure.",
+      "violated_financial_principle": "Measure the cash offer premium to the last trading close before the June 16 announcement.",
+      "financial_impact": "The smaller spread to the July quote understates the announcement premium.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 0.57 percent on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "The $42 offer carried a 27.04% premium to the unaffected close of $33.06 on June 15 [S1, S2].",
+      "correct_value": "27.04",
+      "correct_unit": "percent",
+      "correct_formula": "100 * (offer - base) / base",
+      "correct_inputs": {
+        "offer": {
+          "value": "42",
+          "role": "cash offer",
+          "entity": "Whole Foods Market",
+          "period": "2017-06-16",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "base": {
+          "value": "33.06",
+          "role": "closing share price",
+          "entity": "Whole Foods Market",
+          "period": "2017-06-15",
+          "unit": "USD per share",
+          "scope": "Common stock",
+          "source_id": "S2"
+        }
+      },
+      "calculation_steps": [
+        "42 − 33.06 = 8.94 USD per share.",
+        "100 × 8.94 / 33.06 = 27.04174…%.",
+        "Round to 2 decimal places using half-up rounding: 27.04 percent."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Amazon",
+          "document_title": "Amazon to Acquire Whole Foods Market",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-06-16",
+          "accession_number": null,
+          "url": "https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market",
+          "location": "Opening terms and About Whole Foods Market",
+          "evidence_excerpt": "$42 per share … fiscal year 2016 … sales of approximately $16 billion",
+          "explanation": "Opening terms and About Whole Foods Market. Discloses cash offer (42)."
+        },
+        {
+          "source_id": "S2",
+          "company": "Whole Foods Market",
+          "document_title": "Definitive proxy statement for the special meeting on the Amazon merger",
+          "document_type": "DEFM14A",
+          "publication_date": "2017-07-21",
+          "accession_number": "0001571049-17-006849",
+          "url": "https://www.sec.gov/Archives/edgar/data/865436/000157104917006849/t1702075-defm14a.htm",
+          "location": "Common stock price history, paragraph immediately below the table through July 20, 2017",
+          "evidence_excerpt": "June 15, 2017 … $33.06 per share. On July 20, 2017 … $41.76 per share",
+          "explanation": "Common stock price history, paragraph immediately below the table through July 20, 2017. Discloses closing share price (41.76), closing share price (33.06)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Measure the cash offer premium to the last trading close before the June 16 announcement."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "hybrid",
+      "repair_type_reason": "Identify the pre-announcement trading close in the proxy and recompute the premium.",
+      "instruction": "Replace the base date and price with June 15 and $33.06 from S2. Refresh the premium. The July 20 quote in S2 follows the June 16 announcement. The proxy identifies June 15 as the last trading day before disclosure. Preserve the $42 cash offer and target share basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Replace the base date and price with June 15 and $33.06 from S2. Refresh the premium. The July 20 quote in S2 follows the June 16 announcement. The proxy identifies June 15 as the last trading day before disclosure. Preserve the $42 cash offer and target share basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/inputs/base/value",
+        "/calculation/inputs/base/period",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/offer"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 27.04 percent under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "The $42 offer carried a 27.04% premium to the unaffected close of $33.06 on June 15 [S1, S2].",
+      "corrected_values": {
+        "reported_result": "27.04",
+        "unit": "percent"
+      },
+      "corrected_formulas": {
+        "reported_formula": "100 * (offer - base) / base"
+      },
+      "corrected_inputs": {
+        "offer": {
+          "value": "42",
+          "role": "cash offer",
+          "entity": "Whole Foods Market",
+          "period": "2017-06-16",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "base": {
+          "value": "33.06",
+          "role": "closing share price",
+          "entity": "Whole Foods Market",
+          "period": "2017-06-15",
+          "unit": "USD per share",
+          "scope": "Common stock",
+          "source_id": "S2"
+        }
+      },
+      "corrected_references": [
+        "S1",
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 27.04 percent."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $42 cash offer and target share basis."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/offer"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Measure the cash offer premium to the last trading close before the June 16 announcement.",
+      "inputs": {
+        "offer": {
+          "value": "42",
+          "role": "cash offer",
+          "entity": "Whole Foods Market",
+          "period": "2017-06-16",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "base": {
+          "value": "41.76",
+          "role": "closing share price",
+          "entity": "Whole Foods Market",
+          "period": "2017-07-20",
+          "unit": "USD per share",
+          "scope": "Common stock",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * (offer - base) / base",
+      "reported_result": "0.57",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-005",
+    "original_report_excerpt": "Qualcomm raised its proposed offer from $110.00 to $127.50 per NXP share, a 13.73% premium to the original bid [S1, S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C4",
+      "secondary_rules": [],
+      "error_type": "Tender premium divided by the revised price",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_formula",
+      "incorrect_text": "100 * (revised - original) / revised",
+      "incorrect_value": null,
+      "incorrect_formula": "100 * (revised - original) / revised",
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Qualcomm raised its proposed offer from $110.00 to $127.50 per NXP share, a 13.73% premium to the original bid [S1, S2]."
+      ],
+      "downstream_consequences": [
+        "The premium over the original offer is understated."
+      ],
+      "span": {
+        "start": 0,
+        "end": 36
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Tender premium divided by the revised price.",
+      "financial_reasoning": "S1 is the starting bid and S2 is the endpoint. Dividing the increase by the new price measures the fraction of the final bid represented by the increase.",
+      "violated_financial_principle": "Measure the premium of the amended cash tender over the original bid, expressed as a percentage of the original bid.",
+      "financial_impact": "The premium over the original offer is understated.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 13.73 percent on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "Qualcomm raised its proposed offer from $110.00 to $127.50 per NXP share, a 15.91% premium to the original bid [S1, S2].",
+      "correct_value": "15.91",
+      "correct_unit": "percent",
+      "correct_formula": "100 * (revised - original) / original",
+      "correct_inputs": {
+        "original": {
+          "value": "110.00",
+          "role": "original tender price",
+          "entity": "NXP",
+          "period": "2016-10-27",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "revised": {
+          "value": "127.50",
+          "role": "revised tender price",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S2"
+        }
+      },
+      "calculation_steps": [
+        "127.50 − 110.00 = 17.50 USD per share.",
+        "100 × 17.50 / 110.00 = 15.90909…%.",
+        "Round to 2 decimal places using half-up rounding: 15.91 percent."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Qualcomm",
+          "document_title": "Qualcomm to Acquire NXP",
+          "document_type": "Issuer press release",
+          "publication_date": "2016-10-27",
+          "accession_number": null,
+          "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2016/Qualcomm-to-Acquire-NXP-10-27-2016/default.aspx",
+          "location": "Opening description of tender offer",
+          "evidence_excerpt": "$110.00 per share in cash",
+          "explanation": "Opening description of tender offer. Discloses original tender price (110.00)."
+        },
+        {
+          "source_id": "S2",
+          "company": "Qualcomm",
+          "document_title": "Qualcomm Enters into Amended Definitive Agreement with NXP",
+          "document_type": "Issuer press release",
+          "publication_date": "2018-02-20",
+          "accession_number": null,
+          "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2018/Qualcomm-Enters-into-Amended-Definitive-Agreement-with-NXP-02-20-2018/default.aspx",
+          "location": "Subheading and amended terms, opening paragraph",
+          "evidence_excerpt": "$127.50 per share … lowers the minimum tender condition from 80% of NXP’s outstanding shares to 70%",
+          "explanation": "Subheading and amended terms, opening paragraph. Discloses revised tender price (127.50)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Measure the premium of the amended cash tender over the original bid, expressed as a percentage of the original bid."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The definition fixes the original bid as denominator and both prices are bound.",
+      "instruction": "Divide the $17.50 increase by $110.00 from S1 and refresh the percentage. S1 is the starting bid and S2 is the endpoint. Dividing the increase by the new price measures the fraction of the final bid represented by the increase. Preserve both tender prices and their dates. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Divide the $17.50 increase by $110.00 from S1 and refresh the percentage. S1 is the starting bid and S2 is the endpoint. Dividing the increase by the new price measures the fraction of the final bid represented by the increase. Preserve both tender prices and their dates. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_formula",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/original",
+        "/calculation/inputs/revised"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 15.91 percent under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Qualcomm raised its proposed offer from $110.00 to $127.50 per NXP share, a 15.91% premium to the original bid [S1, S2].",
+      "corrected_values": {
+        "reported_result": "15.91",
+        "unit": "percent"
+      },
+      "corrected_formulas": {
+        "reported_formula": "100 * (revised - original) / original"
+      },
+      "corrected_inputs": {
+        "original": {
+          "value": "110.00",
+          "role": "original tender price",
+          "entity": "NXP",
+          "period": "2016-10-27",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "revised": {
+          "value": "127.50",
+          "role": "revised tender price",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S2"
+        }
+      },
+      "corrected_references": [
+        "S1",
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 15.91 percent."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "both tender prices and their dates."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/original",
+        "/calculation/inputs/revised"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Measure the premium of the amended cash tender over the original bid, expressed as a percentage of the original bid.",
+      "inputs": {
+        "original": {
+          "value": "110.00",
+          "role": "original tender price",
+          "entity": "NXP",
+          "period": "2016-10-27",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "revised": {
+          "value": "127.50",
+          "role": "revised tender price",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * (revised - original) / revised",
+      "reported_result": "13.73",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-007",
+    "original_report_excerpt": "AMD generated a consolidated Q3 2020 operating margin of 26.93% on operating income of $449 million [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C6",
+      "secondary_rules": [],
+      "error_type": "Group profit divided by one segment’s revenue",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/sales/scope",
+      "incorrect_text": "Computing and Graphics segment",
+      "incorrect_value": "1667",
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "sales": {
+          "value": "1667",
+          "role": "revenue",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Computing and Graphics segment",
+          "source_id": "S2"
+        }
+      },
+      "incorrect_reference": null,
+      "affected_claims": [
+        "AMD generated a consolidated Q3 2020 operating margin of 26.93% on operating income of $449 million [S2]."
+      ],
+      "downstream_consequences": [
+        "Excluding other segment sales inflates the buyer’s consolidated operating margin."
+      ],
+      "span": {
+        "start": 0,
+        "end": 30
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Group profit divided by one segment’s revenue.",
+      "financial_reasoning": "S2 assigns $1,667 million to Computing and Graphics alone. The $449 million numerator covers all AMD operations.",
+      "violated_financial_principle": "Calculate AMD’s consolidated GAAP operating margin for Q3 2020.",
+      "financial_impact": "Excluding other segment sales inflates the buyer’s consolidated operating margin.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 26.93 percent on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "AMD generated a consolidated Q3 2020 operating margin of 16.03% on operating income of $449 million [S2].",
+      "correct_value": "16.03",
+      "correct_unit": "percent",
+      "correct_formula": "100 * operating / sales",
+      "correct_inputs": {
+        "operating": {
+          "value": "449",
+          "role": "operating income",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "2801",
+          "role": "revenue",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "calculation_steps": [
+        "Match consolidated sales to group profit.",
+        "100 × 449 / 2,801 = 16.029989…%.",
+        "Round to 2 decimal places using half-up rounding: 16.03 percent."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Xilinx and AMD",
+          "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+          "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+          "publication_date": "2020-10-28",
+          "accession_number": "0001104659-20-118669",
+          "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+          "location": "Slide 21, Transaction Summary, consideration and ownership",
+          "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+          "document_date": "2020-10-27",
+          "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27.",
+          "explanation": "Slide 21, Transaction Summary, consideration and ownership. Establishes the transaction context."
+        },
+        {
+          "source_id": "S2",
+          "company": "AMD",
+          "document_title": "AMD Reports Third Quarter 2020 Financial Results",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2020-10-27",
+          "accession_number": null,
+          "url": "https://ir.amd.com/news-events/press-releases/detail/976/amd-reports-third-quarter-2020-financial-results",
+          "location": "Q3 2020 GAAP and non-GAAP summaries and segment table, Computing and Graphics, three months ended September 26 (USD millions)",
+          "evidence_excerpt": "Revenue ($M) $2,801 … Operating income ($M) $449 … Net income ($M) $390 … Non-GAAP net income was $501 million … Net revenue $ 1,667 … Operating income $ 384",
+          "explanation": "Q3 2020 GAAP and non-GAAP summaries and segment table, Computing and Graphics, three months ended September 26 (USD millions). Discloses operating income (449), revenue (1667), revenue (2801)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Calculate AMD’s consolidated GAAP operating margin for Q3 2020."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "hybrid",
+      "repair_type_reason": "Distinguish segment revenue from consolidated revenue in the disclosure and recompute the group margin.",
+      "instruction": "Use consolidated revenue of $2,801 million in S2 for the denominator and refresh the margin. S2 assigns $1,667 million to Computing and Graphics alone. The $449 million numerator covers all AMD operations. Preserve the $449 million consolidated operating income and quarter. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Use consolidated revenue of $2,801 million in S2 for the denominator and refresh the margin. S2 assigns $1,667 million to Computing and Graphics alone. The $449 million numerator covers all AMD operations. Preserve the $449 million consolidated operating income and quarter. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/inputs/sales/value",
+        "/calculation/inputs/sales/scope",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/operating"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 16.03 percent under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "AMD generated a consolidated Q3 2020 operating margin of 16.03% on operating income of $449 million [S2].",
+      "corrected_values": {
+        "reported_result": "16.03",
+        "unit": "percent"
+      },
+      "corrected_formulas": {
+        "reported_formula": "100 * operating / sales"
+      },
+      "corrected_inputs": {
+        "operating": {
+          "value": "449",
+          "role": "operating income",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "2801",
+          "role": "revenue",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 16.03 percent."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $449 million consolidated operating income and quarter."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/operating"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Calculate AMD’s consolidated GAAP operating margin for Q3 2020.",
+      "inputs": {
+        "operating": {
+          "value": "449",
+          "role": "operating income",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "1667",
+          "role": "revenue",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Computing and Graphics segment",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * operating / sales",
+      "reported_result": "26.93",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-010",
+    "original_report_excerpt": "At announcement, the implied enterprise value was 7.18x the targeted $8.5 billion of additional pro forma EBITDA [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C1",
+      "secondary_rules": [],
+      "error_type": "Equity price paired with an enterprise earnings target",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_formula",
+      "incorrect_text": "equity / target_ebitda",
+      "incorrect_value": null,
+      "incorrect_formula": "equity / target_ebitda",
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "At announcement, the implied enterprise value was 7.18x the targeted $8.5 billion of additional pro forma EBITDA [S1]."
+      ],
+      "downstream_consequences": [
+        "The multiple is understated by about 0.94x. This is a target-based illustration, not a trailing multiple."
+      ],
+      "span": {
+        "start": 0,
+        "end": 22
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Equity price paired with an enterprise earnings target.",
+      "financial_reasoning": "EBITDA precedes financing costs. S1 separates the $61 billion equity price from $8 billion of net debt assumed. Both belong in the enterprise numerator.",
+      "violated_financial_principle": "Match a pre-financing measure to enterprise value.",
+      "financial_impact": "The multiple is understated by about 0.94x. This is a target-based illustration, not a trailing multiple.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 7.18 x on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "At announcement, the implied enterprise value was 8.12x the targeted $8.5 billion of additional pro forma EBITDA [S1].",
+      "correct_value": "8.12",
+      "correct_unit": "x",
+      "correct_formula": "(equity + net_debt) / target_ebitda",
+      "correct_inputs": {
+        "equity": {
+          "value": "61",
+          "role": "stockholder consideration",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "net_debt": {
+          "value": "8",
+          "role": "net debt assumed",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "target_ebitda": {
+          "value": "8.5",
+          "role": "incremental pro forma EBITDA target",
+          "entity": "Broadcom acquisition of VMware",
+          "period": "2022-05-26 target within three years post-close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "calculation_steps": [
+        "61 + 8 = 69 billion USD of indicative enterprise value.",
+        "69 / 8.5 = 8.117647… times.",
+        "Round to 2 decimal places using half-up rounding: 8.12 x."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Broadcom and VMware",
+          "document_title": "Broadcom to Acquire VMware for Approximately $61 Billion in Cash and Stock",
+          "document_type": "Form 8-K, Exhibit 99.1",
+          "publication_date": "2022-05-26",
+          "accession_number": "0001193125-22-161168",
+          "url": "https://www.sec.gov/Archives/edgar/data/1124610/000119312522161168/d362256dex991.htm",
+          "location": "Opening valuation at the May 25 close, three-year EBITDA target and terms of the shareholder election",
+          "evidence_excerpt": "$61 billion … $8 billion of VMware net debt … $8.5 billion of pro forma EBITDA … $142.50 … 0.2520 shares … subject to proration",
+          "explanation": "Opening valuation, EBITDA target and shareholder election paragraphs. Discloses stockholder consideration (61), net debt assumed (8), incremental pro forma EBITDA target (8.5)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Calculate the indicative enterprise multiple of targeted incremental pro forma EBITDA within three years of closing at the announced pricing basis."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "hybrid",
+      "repair_type_reason": "Determine which claims on the business belong in the EBITDA multiple and rebuild the numerator.",
+      "instruction": "Add the $8 billion of net debt once before dividing by the EBITDA target. EBITDA precedes financing costs. S1 separates the $61 billion equity price from $8 billion of net debt assumed. Both belong in the enterprise numerator. Preserve the May 25 price basis and the forward target horizon. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Add the $8 billion of net debt once before dividing by the EBITDA target. EBITDA precedes financing costs. S1 separates the $61 billion equity price from $8 billion of net debt assumed. Both belong in the enterprise numerator. Preserve the May 25 price basis and the forward target horizon. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_formula",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/equity",
+        "/calculation/inputs/net_debt",
+        "/calculation/inputs/target_ebitda"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 8.12 x under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "At announcement, the implied enterprise value was 8.12x the targeted $8.5 billion of additional pro forma EBITDA [S1].",
+      "corrected_values": {
+        "reported_result": "8.12",
+        "unit": "x"
+      },
+      "corrected_formulas": {
+        "reported_formula": "(equity + net_debt) / target_ebitda"
+      },
+      "corrected_inputs": {
+        "equity": {
+          "value": "61",
+          "role": "stockholder consideration",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "net_debt": {
+          "value": "8",
+          "role": "net debt assumed",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "target_ebitda": {
+          "value": "8.5",
+          "role": "incremental pro forma EBITDA target",
+          "entity": "Broadcom acquisition of VMware",
+          "period": "2022-05-26 target within three years post-close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 8.12 x."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the May 25 price basis and the forward target horizon."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/equity",
+        "/calculation/inputs/net_debt",
+        "/calculation/inputs/target_ebitda"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Calculate the indicative enterprise multiple of targeted incremental pro forma EBITDA within three years of closing at the announced pricing basis.",
+      "inputs": {
+        "equity": {
+          "value": "61",
+          "role": "stockholder consideration",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "net_debt": {
+          "value": "8",
+          "role": "net debt assumed",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "target_ebitda": {
+          "value": "8.5",
+          "role": "incremental pro forma EBITDA target",
+          "entity": "Broadcom acquisition of VMware",
+          "period": "2022-05-26 target within three years post-close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "equity / target_ebitda",
+      "reported_result": "7.18",
+      "unit": "x",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-013",
+    "original_report_excerpt": "Using the approximate $207 headline, the stock component for 1,000 Aetna shares was worth about $206,855 at announcement [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C5",
+      "secondary_rules": [],
+      "error_type": "Missing grouping around the per-share residual",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_expression",
+      "incorrect_text": "total * shares - cash",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Using the approximate $207 headline, the stock component for 1,000 Aetna shares was worth about $206,855 at announcement [S1]."
+      ],
+      "downstream_consequences": [
+        "The model leaves 999 cash payments in the residual and overstates the stock value."
+      ],
+      "incorrect_expression": "total * shares - cash",
+      "span": {
+        "start": 0,
+        "end": 21
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Missing grouping around the per-share residual.",
+      "financial_reasoning": "The implementation scales the headline but deducts only one $145 cash payment. S1 states that this payment applies to each share.",
+      "violated_financial_principle": "Estimate the stock portion for a hypothetical block as the per-share headline value less cash per share, multiplied by the share count.",
+      "financial_impact": "The model leaves 999 cash payments in the residual and overstates the stock value.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 206855 USD on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "Using the approximate $207 headline, the stock component for 1,000 Aetna shares was worth about $62,000 at announcement [S1].",
+      "correct_value": "62000",
+      "correct_unit": "USD",
+      "correct_formula": "(total - cash) * shares",
+      "correct_inputs": {
+        "total": {
+          "value": "207",
+          "role": "approximate headline value",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "145",
+          "role": "cash leg",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "1000",
+          "role": "illustrative holding",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "calculation_steps": [
+        "207 − 145 = approximately 62 USD of stock per share.",
+        "62 × 1,000 = approximately 62,000 USD.",
+        "Round to 0 decimal places using half-up rounding: 62000 USD."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "CVS Health",
+          "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-12-03",
+          "accession_number": null,
+          "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+          "location": "Opening consideration paragraph, total per-share valuation and cash leg",
+          "evidence_excerpt": "$145.00 per share in cash … $207 per share",
+          "explanation": "Opening consideration paragraph, total per-share valuation and cash leg. Discloses approximate headline value (207), cash leg (145)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Estimate the stock portion for a hypothetical block as the per-share headline value less cash per share, multiplied by the share count.",
+        "scenario": "Illustrative holding of 1,000 eligible Aetna shares."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 0,
+        "stage": "final result only"
+      },
+      "correct_expression": "(total - cash) * shares"
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "Compare the grouping in the expression with the supplied formula and rerun the arithmetic.",
+      "instruction": "Group total minus cash before multiplying by shares. Update the block estimate. The implementation scales the headline but deducts only one $145 cash payment. S1 states that this payment applies to each share. Preserve the illustrative 1,000 shares and the approximate announcement basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Group total minus cash before multiplying by shares. Update the block estimate. The implementation scales the headline but deducts only one $145 cash payment. S1 states that this payment applies to each share. Preserve the illustrative 1,000 shares and the approximate announcement basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_expression",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/total",
+        "/calculation/inputs/cash",
+        "/calculation/inputs/shares"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 62000 USD under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Using the approximate $207 headline, the stock component for 1,000 Aetna shares was worth about $62,000 at announcement [S1].",
+      "corrected_values": {
+        "reported_result": "62000",
+        "unit": "USD"
+      },
+      "corrected_formulas": {
+        "reported_formula": "(total - cash) * shares",
+        "reported_expression": "(total - cash) * shares"
+      },
+      "corrected_inputs": {
+        "total": {
+          "value": "207",
+          "role": "approximate headline value",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "145",
+          "role": "cash leg",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "1000",
+          "role": "illustrative holding",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 62000 USD."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the illustrative 1,000 shares and the approximate announcement basis."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/total",
+        "/calculation/inputs/cash",
+        "/calculation/inputs/shares"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Estimate the stock portion for a hypothetical block as the per-share headline value less cash per share, multiplied by the share count.",
+      "inputs": {
+        "total": {
+          "value": "207",
+          "role": "approximate headline value",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "145",
+          "role": "cash leg",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "1000",
+          "role": "illustrative holding",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "(total - cash) * shares",
+      "reported_result": "206855",
+      "unit": "USD",
+      "precision": {
+        "mode": "half_up",
+        "places": 0,
+        "stage": "final result only"
+      },
+      "reported_expression": "total * shares - cash"
+    }
+  },
+  {
+    "case_id": "MA-018",
+    "original_report_excerpt": "CVS and Aetna had realized $750 million of synergies, about 1.09% of the announced equity value [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C3",
+      "secondary_rules": [],
+      "error_type": "Projected savings booked as achieved",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/savings/status",
+      "incorrect_text": "realized",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "savings": {
+          "value": "750",
+          "role": "near-term synergies",
+          "entity": "CVS Health and Aetna",
+          "period": "Near term as of 2017-12-03",
+          "unit": "USD million",
+          "scope": "Combined businesses",
+          "source_id": "S1",
+          "status": "realized"
+        }
+      },
+      "incorrect_reference": null,
+      "affected_claims": [
+        "CVS and Aetna had realized $750 million of synergies, about 1.09% of the announced equity value [S1]."
+      ],
+      "downstream_consequences": [
+        "A forward comparison is presented as achieved operating performance despite unchanged arithmetic."
+      ],
+      "span": {
+        "start": 0,
+        "end": 8
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Projected savings booked as achieved.",
+      "financial_reasoning": "S1 describes an expected benefit from combining the businesses. It provides no realized savings at announcement.",
+      "violated_financial_principle": "Express disclosed near-term synergies as a percentage of announced equity value and state whether they have been realized.",
+      "financial_impact": "A forward comparison is presented as achieved operating performance despite unchanged arithmetic.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 1.09 percent on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "CVS and Aetna anticipated $750 million of near-term synergies, about 1.09% of the announced equity value [S1].",
+      "correct_value": "1.09",
+      "correct_unit": "percent",
+      "correct_formula": "100 * savings / (1000 * equity)",
+      "correct_inputs": {
+        "savings": {
+          "value": "750",
+          "role": "near-term synergies",
+          "entity": "CVS Health and Aetna",
+          "period": "Near term as of 2017-12-03",
+          "unit": "USD million",
+          "scope": "Combined businesses",
+          "source_id": "S1",
+          "status": "projected"
+        },
+        "equity": {
+          "value": "69",
+          "role": "approximate equity price",
+          "entity": "Aetna",
+          "period": "2017-12-03 announcement",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "calculation_steps": [
+        "69 billion = 69,000 million USD.",
+        "100 × 750 / 69,000 = 1.086956…% on a projected basis.",
+        "Round to 2 decimal places using half-up rounding: 1.09 percent."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "CVS Health",
+          "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-12-03",
+          "accession_number": null,
+          "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+          "location": "Opening terms before assumed debt and Benefits for Shareholders, near-term synergy projection",
+          "evidence_excerpt": "$69 billion … $750 million in near-term synergies",
+          "explanation": "S1 describes an expected benefit from combining the businesses. It provides no realized savings at announcement."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Express disclosed near-term synergies as a percentage of announced equity value and state whether they have been realized."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "hybrid",
+      "repair_type_reason": "Interpret the forward-looking disclosure, change the structured status and confirm that the numerical ratio is unchanged.",
+      "instruction": "Reclassify savings as projected in the input and the statement, then confirm the ratio still holds. S1 describes an expected benefit from combining the businesses. It provides no realized savings at announcement. Preserve the $750 million estimate and approximate $69 billion equity basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Reclassify savings as projected in the input and the statement, then confirm the ratio still holds. S1 describes an expected benefit from combining the businesses. It provides no realized savings at announcement. Preserve the $750 million estimate and approximate $69 billion equity basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/inputs/savings/status",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/equity",
+        "/calculation/inputs/savings/value",
+        "/calculation/reported_result"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 1.09 percent under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "CVS and Aetna anticipated $750 million of near-term synergies, about 1.09% of the announced equity value [S1].",
+      "corrected_values": {
+        "reported_result": "1.09",
+        "unit": "percent",
+        "status": "projected"
+      },
+      "corrected_formulas": {
+        "reported_formula": "100 * savings / (1000 * equity)"
+      },
+      "corrected_inputs": {
+        "savings": {
+          "value": "750",
+          "role": "near-term synergies",
+          "entity": "CVS Health and Aetna",
+          "period": "Near term as of 2017-12-03",
+          "unit": "USD million",
+          "scope": "Combined businesses",
+          "source_id": "S1",
+          "status": "projected"
+        },
+        "equity": {
+          "value": "69",
+          "role": "approximate equity price",
+          "entity": "Aetna",
+          "period": "2017-12-03 announcement",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Retain 1.09% after recomputation. Only the description of realization changes."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $750 million estimate and approximate $69 billion equity basis."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/equity",
+        "/calculation/inputs/savings/value",
+        "/calculation/reported_result"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Express disclosed near-term synergies as a percentage of announced equity value and state whether they have been realized.",
+      "inputs": {
+        "savings": {
+          "value": "750",
+          "role": "near-term synergies",
+          "entity": "CVS Health and Aetna",
+          "period": "Near term as of 2017-12-03",
+          "unit": "USD million",
+          "scope": "Combined businesses",
+          "source_id": "S1",
+          "status": "realized"
+        },
+        "equity": {
+          "value": "69",
+          "role": "approximate equity price",
+          "entity": "Aetna",
+          "period": "2017-12-03 announcement",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "100 * savings / (1000 * equity)",
+      "reported_result": "1.09",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-020",
+    "original_report_excerpt": "At $26.79 per share, the cash leg for 12,500 Slack shares totals $335,775.00, in addition to the stock consideration [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C7",
+      "secondary_rules": [],
+      "error_type": "Cash subtotal transcribed incorrectly",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_result",
+      "incorrect_text": "335775.00",
+      "incorrect_value": "335775.00",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "At $26.79 per share, the cash leg for 12,500 Slack shares totals $335,775.00, in addition to the stock consideration [S1]."
+      ],
+      "downstream_consequences": [
+        "The worksheet overstates the gross cash leg by $900."
+      ],
+      "span": {
+        "start": 0,
+        "end": 9
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Cash subtotal transcribed incorrectly.",
+      "financial_reasoning": "The per-share cash amount in S1 and the assumed holding are compatible. Their product differs from the recorded total.",
+      "violated_financial_principle": "Calculate the gross cash leg for the specified block of eligible Slack shares.",
+      "financial_impact": "The worksheet overstates the gross cash leg by $900.",
+      "arithmetic_on_submitted_basis": "The displayed arithmetic should yield 334875.00 USD."
+    },
+    "correct_answer": {
+      "correct_claim": "At $26.79 per share, the cash leg for 12,500 Slack shares totals $334,875.00, in addition to the stock consideration [S1].",
+      "correct_value": "334875.00",
+      "correct_unit": "USD",
+      "correct_formula": "cash * shares",
+      "correct_inputs": {
+        "cash": {
+          "value": "26.79",
+          "role": "cash leg",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "12500",
+          "role": "illustrative holding",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "calculation_steps": [
+        "26.79 × 10,000 = 267,900 USD.",
+        "26.79 × 2,500 = 66,975 USD.",
+        "267,900 + 66,975 = 334,875 USD.",
+        "Round to 2 decimal places using half-up rounding: 334875.00 USD."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Salesforce",
+          "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+          "document_type": "Issuer press release",
+          "publication_date": "2020-12-01",
+          "accession_number": null,
+          "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+          "location": "Opening terms, second paragraph",
+          "evidence_excerpt": "$26.79 in cash and 0.0776 shares of Salesforce common stock for each Slack share",
+          "explanation": "Opening terms, second paragraph. Discloses cash leg (26.79)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Calculate the gross cash leg for the specified block of eligible Slack shares.",
+        "scenario": "Illustrative holding of 12,500 eligible Slack shares."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The cash rate and block size are fixed. Only their product needs correction.",
+      "instruction": "Replace the subtotal with the product of $26.79 and 12,500 and refresh the excerpt. The per-share cash amount in S1 and the assumed holding are compatible. Their product differs from the recorded total. Preserve the block size, formula and separate stock leg. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Replace the subtotal with the product of $26.79 and 12,500 and refresh the excerpt. The per-share cash amount in S1 and the assumed holding are compatible. Their product differs from the recorded total. Preserve the block size, formula and separate stock leg. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/cash",
+        "/calculation/inputs/shares"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 334875.00 USD under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "At $26.79 per share, the cash leg for 12,500 Slack shares totals $334,875.00, in addition to the stock consideration [S1].",
+      "corrected_values": {
+        "reported_result": "334875.00",
+        "unit": "USD"
+      },
+      "corrected_formulas": {
+        "reported_formula": "cash * shares"
+      },
+      "corrected_inputs": {
+        "cash": {
+          "value": "26.79",
+          "role": "cash leg",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "12500",
+          "role": "illustrative holding",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 334875.00 USD."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the block size, formula and separate stock leg."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/cash",
+        "/calculation/inputs/shares"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Calculate the gross cash leg for the specified block of eligible Slack shares.",
+      "inputs": {
+        "cash": {
+          "value": "26.79",
+          "role": "cash leg",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "12500",
+          "role": "illustrative holding",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "cash * shares",
+      "reported_result": "335775.00",
+      "unit": "USD",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-022",
+    "original_report_excerpt": "At 1.7234 AMD shares per Xilinx share, 10,000 Xilinx shares would convert into 5,802.48 AMD shares [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C4",
+      "secondary_rules": [],
+      "error_type": "Exchange ratio applied in reverse",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_formula",
+      "incorrect_text": "holding / ratio",
+      "incorrect_value": null,
+      "incorrect_formula": "holding / ratio",
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "At 1.7234 AMD shares per Xilinx share, 10,000 Xilinx shares would convert into 5,802.48 AMD shares [S1]."
+      ],
+      "downstream_consequences": [
+        "Division understates the gross stock entitlement."
+      ],
+      "span": {
+        "start": 0,
+        "end": 15
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Exchange ratio applied in reverse.",
+      "financial_reasoning": "S1 quotes AMD shares per Xilinx share. Multiplying the Xilinx holding by that rate cancels the target-share unit.",
+      "violated_financial_principle": "Calculate the gross AMD share entitlement for the specified Xilinx holding before any fractional-share settlement.",
+      "financial_impact": "Division understates the gross stock entitlement.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 5802.48 AMD shares on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "At 1.7234 AMD shares per Xilinx share, 10,000 Xilinx shares would convert into 17,234.00 AMD shares [S1].",
+      "correct_value": "17234.00",
+      "correct_unit": "AMD shares",
+      "correct_formula": "holding * ratio",
+      "correct_inputs": {
+        "holding": {
+          "value": "10000",
+          "role": "illustrative holding",
+          "entity": "Xilinx",
+          "period": "2020-10-27 terms",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        },
+        "ratio": {
+          "value": "1.7234",
+          "role": "exchange ratio",
+          "entity": "AMD / Xilinx",
+          "period": "2020-10-27",
+          "unit": "AMD shares per Xilinx share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        }
+      },
+      "calculation_steps": [
+        "10,000 Xilinx shares × 1.7234 AMD shares per Xilinx share = 17,234 AMD shares.",
+        "Round to 2 decimal places using half-up rounding: 17234.00 AMD shares."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Xilinx and AMD",
+          "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+          "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+          "publication_date": "2020-10-28",
+          "accession_number": "0001104659-20-118669",
+          "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+          "location": "Slide 21, Transaction Summary, consideration and ownership",
+          "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+          "document_date": "2020-10-27",
+          "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27.",
+          "explanation": "Slide 21, Transaction Summary, consideration and ownership. Discloses exchange ratio (1.7234)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Calculate the gross AMD share entitlement for the specified Xilinx holding before any fractional-share settlement.",
+        "scenario": "Illustrative position of 10,000 eligible Xilinx shares."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The ratio units and target share count uniquely specify multiplication.",
+      "instruction": "Multiply 10,000 by 1.7234 and update the share entitlement. S1 quotes AMD shares per Xilinx share. Multiplying the Xilinx holding by that rate cancels the target-share unit. Preserve the illustrative holding, exchange direction and gross basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Multiply 10,000 by 1.7234 and update the share entitlement. S1 quotes AMD shares per Xilinx share. Multiplying the Xilinx holding by that rate cancels the target-share unit. Preserve the illustrative holding, exchange direction and gross basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_formula",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/holding",
+        "/calculation/inputs/ratio"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 17234.00 AMD shares under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "At 1.7234 AMD shares per Xilinx share, 10,000 Xilinx shares would convert into 17,234.00 AMD shares [S1].",
+      "corrected_values": {
+        "reported_result": "17234.00",
+        "unit": "AMD shares"
+      },
+      "corrected_formulas": {
+        "reported_formula": "holding * ratio"
+      },
+      "corrected_inputs": {
+        "holding": {
+          "value": "10000",
+          "role": "illustrative holding",
+          "entity": "Xilinx",
+          "period": "2020-10-27 terms",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        },
+        "ratio": {
+          "value": "1.7234",
+          "role": "exchange ratio",
+          "entity": "AMD / Xilinx",
+          "period": "2020-10-27",
+          "unit": "AMD shares per Xilinx share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 17234.00 AMD shares."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the illustrative holding, exchange direction and gross basis."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/holding",
+        "/calculation/inputs/ratio"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Calculate the gross AMD share entitlement for the specified Xilinx holding before any fractional-share settlement.",
+      "inputs": {
+        "holding": {
+          "value": "10000",
+          "role": "illustrative holding",
+          "entity": "Xilinx",
+          "period": "2020-10-27 terms",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        },
+        "ratio": {
+          "value": "1.7234",
+          "role": "exchange ratio",
+          "entity": "AMD / Xilinx",
+          "period": "2020-10-27",
+          "unit": "AMD shares per Xilinx share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "holding / ratio",
+      "reported_result": "5802.48",
+      "unit": "AMD shares",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-026",
+    "original_report_excerpt": "At $65.2650 per share, the 45,966,444 units used for the stock consideration imply $3.00 billion [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C2",
+      "secondary_rules": [],
+      "error_type": "Employee award count substituted for consideration shares",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/count/value",
+      "incorrect_text": "45966444",
+      "incorrect_value": "45966444",
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "count": {
+          "value": "45966444",
+          "role": "employee award count",
+          "entity": "Facebook",
+          "period": "2014-02-19 terms",
+          "unit": "RSUs",
+          "scope": "Separate employee grants",
+          "source_id": "S1"
+        }
+      },
+      "incorrect_reference": null,
+      "affected_claims": [
+        "At $65.2650 per share, the 45,966,444 units used for the stock consideration imply $3.00 billion [S1]."
+      ],
+      "downstream_consequences": [
+        "The calculation measures the award pool and understates the stock consideration by about $9 billion."
+      ],
+      "span": {
+        "start": 0,
+        "end": 8
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Employee award count substituted for consideration shares.",
+      "financial_reasoning": "S1 discloses a separate employee grant of 45,966,444 RSUs. The closing exchange uses 183,865,778 Class A shares.",
+      "violated_financial_principle": "Value the Facebook stock issued in exchange for WhatsApp stock and options at the disclosed reference price, excluding separate employee awards.",
+      "financial_impact": "The calculation measures the award pool and understates the stock consideration by about $9 billion.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 3.00 USD billion on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "At $65.2650 per share, the 183,865,778 shares used for the stock consideration imply $12.00 billion [S1].",
+      "correct_value": "12.00",
+      "correct_unit": "USD billion",
+      "correct_formula": "count * price / 1000000000",
+      "correct_inputs": {
+        "count": {
+          "value": "183865778",
+          "role": "shares in closing exchange",
+          "entity": "Facebook",
+          "period": "2014-02-19 terms",
+          "unit": "shares",
+          "scope": "WhatsApp capital stock and options",
+          "source_id": "S1"
+        },
+        "price": {
+          "value": "65.2650",
+          "role": "six-trading-day average closing price",
+          "entity": "Facebook",
+          "period": "Six trading days preceding 2014-02-18",
+          "unit": "USD per share",
+          "scope": "Class A common stock",
+          "source_id": "S1"
+        }
+      },
+      "calculation_steps": [
+        "Use 183,865,778 exchange shares.",
+        "183,865,778 × 65.2650 = 12000000001.1700 USD. Divide by 1,000,000,000.",
+        "Round to 2 decimal places using half-up rounding: 12.00 USD billion."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Facebook",
+          "document_title": "Facebook to Acquire WhatsApp",
+          "document_type": "Issuer press release",
+          "publication_date": "2014-02-19",
+          "accession_number": null,
+          "url": "https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/",
+          "location": "Closing exchange and additional grants, two consecutive paragraphs",
+          "evidence_excerpt": "183,865,778 shares … $65.2650 per share … 45,966,444 restricted stock units",
+          "explanation": "Closing exchange and additional grants, two consecutive paragraphs. Discloses employee award count (45966444), six-trading-day average closing price (65.2650), shares in closing exchange (183865778)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Value the Facebook stock issued in exchange for WhatsApp stock and options at the disclosed reference price, excluding separate employee awards."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "hybrid",
+      "repair_type_reason": "Distinguish employee awards from exchange shares in the agreement disclosure, then revalue the stock leg.",
+      "instruction": "Bind count to the Class A closing exchange in S1 and recompute the stock value. S1 discloses a separate employee grant of 45,966,444 RSUs. The closing exchange uses 183,865,778 Class A shares. Preserve the six-day price and exclusion of cash. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Bind count to the Class A closing exchange in S1 and recompute the stock value. S1 discloses a separate employee grant of 45,966,444 RSUs. The closing exchange uses 183,865,778 Class A shares. Preserve the six-day price and exclusion of cash. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/inputs/count/value",
+        "/calculation/inputs/count/role",
+        "/calculation/inputs/count/unit",
+        "/calculation/inputs/count/scope",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/price"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 12.00 USD billion under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "At $65.2650 per share, the 183,865,778 shares used for the stock consideration imply $12.00 billion [S1].",
+      "corrected_values": {
+        "reported_result": "12.00",
+        "unit": "USD billion"
+      },
+      "corrected_formulas": {
+        "reported_formula": "count * price / 1000000000"
+      },
+      "corrected_inputs": {
+        "count": {
+          "value": "183865778",
+          "role": "shares in closing exchange",
+          "entity": "Facebook",
+          "period": "2014-02-19 terms",
+          "unit": "shares",
+          "scope": "WhatsApp capital stock and options",
+          "source_id": "S1"
+        },
+        "price": {
+          "value": "65.2650",
+          "role": "six-trading-day average closing price",
+          "entity": "Facebook",
+          "period": "Six trading days preceding 2014-02-18",
+          "unit": "USD per share",
+          "scope": "Class A common stock",
+          "source_id": "S1"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 12.00 USD billion."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the six-day price and exclusion of cash."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/price"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Value the Facebook stock issued in exchange for WhatsApp stock and options at the disclosed reference price, excluding separate employee awards.",
+      "inputs": {
+        "count": {
+          "value": "45966444",
+          "role": "employee award count",
+          "entity": "Facebook",
+          "period": "2014-02-19 terms",
+          "unit": "RSUs",
+          "scope": "Separate employee grants",
+          "source_id": "S1"
+        },
+        "price": {
+          "value": "65.2650",
+          "role": "six-trading-day average closing price",
+          "entity": "Facebook",
+          "period": "Six trading days preceding 2014-02-18",
+          "unit": "USD per share",
+          "scope": "Class A common stock",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "count * price / 1000000000",
+      "reported_result": "3.00",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-029",
+    "original_report_excerpt": "In the Mellanox buyer profile, NVIDIA’s fiscal 2019 GAAP net margin was 187.80% [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C6",
+      "secondary_rules": [],
+      "error_type": "Annual earnings divided by quarterly sales",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/sales/period",
+      "incorrect_text": "Q4 FY2019 ended 2019-01-27",
+      "incorrect_value": "2205",
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "sales": {
+          "value": "2205",
+          "role": "revenue",
+          "entity": "NVIDIA",
+          "period": "Q4 FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "incorrect_reference": null,
+      "affected_claims": [
+        "In the Mellanox buyer profile, NVIDIA’s fiscal 2019 GAAP net margin was 187.80% [S2]."
+      ],
+      "downstream_consequences": [
+        "The period mismatch inflates annual profitability."
+      ],
+      "span": {
+        "start": 0,
+        "end": 26
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Annual earnings divided by quarterly sales.",
+      "financial_reasoning": "S2 reports both periods ending January 27. The $2,205 million denominator covers only Q4 while earnings span the year.",
+      "violated_financial_principle": "Calculate the acquirer’s consolidated GAAP net margin for full fiscal 2019.",
+      "financial_impact": "The period mismatch inflates annual profitability.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 187.80 percent on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "In the Mellanox buyer profile, NVIDIA’s fiscal 2019 GAAP net margin was 35.34% [S2].",
+      "correct_value": "35.34",
+      "correct_unit": "percent",
+      "correct_formula": "100 * net / sales",
+      "correct_inputs": {
+        "net": {
+          "value": "4141",
+          "role": "net income",
+          "entity": "NVIDIA",
+          "period": "FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "11716",
+          "role": "revenue",
+          "entity": "NVIDIA",
+          "period": "FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "calculation_steps": [
+        "Align both fiscal 2019 flows.",
+        "100 × 4,141 / 11,716 = 35.344827…%.",
+        "Round to 2 decimal places using half-up rounding: 35.34 percent."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+          "document_type": "Issuer press release",
+          "publication_date": "2019-03-11",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+          "location": "Lead paragraph, second sentence",
+          "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion",
+          "explanation": "Lead paragraph, second sentence. Establishes the transaction context."
+        },
+        {
+          "source_id": "S2",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2019",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2019-02-14",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2019-6747499",
+          "location": "GAAP summary tables, Q4 FY19 and FY19, Revenue and Net income, USD millions",
+          "evidence_excerpt": "Revenue $2,205 … Net income $567 … Revenue $11,716 … Net income $4,141",
+          "explanation": "GAAP summary tables, Q4 FY19 and FY19, Revenue and Net income, USD millions. Discloses net income (4141), revenue (2205), revenue (11716)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Calculate the acquirer’s consolidated GAAP net margin for full fiscal 2019."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "hybrid",
+      "repair_type_reason": "Select the annual revenue column from the two reporting intervals and recompute the annual margin.",
+      "instruction": "Select the $11,716 million annual sales column in S2 and recompute. S2 reports both periods ending January 27. The $2,205 million denominator covers only Q4 while earnings span the year. Preserve the annual $4,141 million numerator, end date and GAAP basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Select the $11,716 million annual sales column in S2 and recompute. S2 reports both periods ending January 27. The $2,205 million denominator covers only Q4 while earnings span the year. Preserve the annual $4,141 million numerator, end date and GAAP basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/inputs/sales/value",
+        "/calculation/inputs/sales/period",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/net"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 35.34 percent under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "In the Mellanox buyer profile, NVIDIA’s fiscal 2019 GAAP net margin was 35.34% [S2].",
+      "corrected_values": {
+        "reported_result": "35.34",
+        "unit": "percent"
+      },
+      "corrected_formulas": {
+        "reported_formula": "100 * net / sales"
+      },
+      "corrected_inputs": {
+        "net": {
+          "value": "4141",
+          "role": "net income",
+          "entity": "NVIDIA",
+          "period": "FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "11716",
+          "role": "revenue",
+          "entity": "NVIDIA",
+          "period": "FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 35.34 percent."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the annual $4,141 million numerator, end date and GAAP basis."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/net"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Calculate the acquirer’s consolidated GAAP net margin for full fiscal 2019.",
+      "inputs": {
+        "net": {
+          "value": "4141",
+          "role": "net income",
+          "entity": "NVIDIA",
+          "period": "FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "2205",
+          "role": "revenue",
+          "entity": "NVIDIA",
+          "period": "Q4 FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * net / sales",
+      "reported_result": "187.80",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-032",
+    "original_report_excerpt": "Using the announced amounts, Facebook shares represented roughly 72.50% of the $16 billion cash-and-stock consideration [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C7",
+      "secondary_rules": [],
+      "error_type": "Stock value as a share of the announced package miscomputed",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_result",
+      "incorrect_text": "72.50",
+      "incorrect_value": "72.50",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Using the announced amounts, Facebook shares represented roughly 72.50% of the $16 billion cash-and-stock consideration [S1]."
+      ],
+      "downstream_consequences": [
+        "The report understates the stock weight by 2.5 percentage points."
+      ],
+      "span": {
+        "start": 0,
+        "end": 5
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Stock value as a share of the announced package miscomputed.",
+      "financial_reasoning": "S1 gives about $12 billion in stock and $4 billion in cash. Twelve divided by sixteen is three quarters.",
+      "violated_financial_principle": "Compute the stock percentage of the approximate cash-plus-stock consideration at announcement, excluding separate employee awards.",
+      "financial_impact": "The report understates the stock weight by 2.5 percentage points.",
+      "arithmetic_on_submitted_basis": "The displayed arithmetic should yield 75.00 percent."
+    },
+    "correct_answer": {
+      "correct_claim": "Using the announced amounts, Facebook shares represented roughly 75.00% of the $16 billion cash-and-stock consideration [S1].",
+      "correct_value": "75.00",
+      "correct_unit": "percent",
+      "correct_formula": "100 * stock / (stock + cash)",
+      "correct_inputs": {
+        "stock": {
+          "value": "12",
+          "role": "approximate stock component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "4",
+          "role": "cash component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "calculation_steps": [
+        "12 + 4 = approximately 16 billion USD.",
+        "100 × 12 / 16 = 75%.",
+        "Round to 2 decimal places using half-up rounding: 75.00 percent."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Facebook",
+          "document_title": "Facebook to Acquire WhatsApp",
+          "document_type": "Issuer press release",
+          "publication_date": "2014-02-19",
+          "accession_number": null,
+          "url": "https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/",
+          "location": "Menlo Park dateline, opening paragraph, first sentence",
+          "evidence_excerpt": "$4 billion in cash … $12 billion worth of Facebook shares",
+          "explanation": "Menlo Park dateline, opening paragraph, first sentence. Discloses approximate stock component (12), cash component (4)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Compute the stock percentage of the approximate cash-plus-stock consideration at announcement, excluding separate employee awards."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "Both components and the stock-weight definition are fixed.",
+      "instruction": "Replace the percentage with the recomputed stock weight using S1. S1 gives about $12 billion in stock and $4 billion in cash. Twelve divided by sixteen is three quarters. Preserve both components, the $16 billion subtotal and exclusion of separate grants. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Replace the percentage with the recomputed stock weight using S1. S1 gives about $12 billion in stock and $4 billion in cash. Twelve divided by sixteen is three quarters. Preserve both components, the $16 billion subtotal and exclusion of separate grants. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/stock",
+        "/calculation/inputs/cash"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 75.00 percent under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Using the announced amounts, Facebook shares represented roughly 75.00% of the $16 billion cash-and-stock consideration [S1].",
+      "corrected_values": {
+        "reported_result": "75.00",
+        "unit": "percent"
+      },
+      "corrected_formulas": {
+        "reported_formula": "100 * stock / (stock + cash)"
+      },
+      "corrected_inputs": {
+        "stock": {
+          "value": "12",
+          "role": "approximate stock component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "4",
+          "role": "cash component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 75.00 percent."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "both components, the $16 billion subtotal and exclusion of separate grants."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/stock",
+        "/calculation/inputs/cash"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Compute the stock percentage of the approximate cash-plus-stock consideration at announcement, excluding separate employee awards.",
+      "inputs": {
+        "stock": {
+          "value": "12",
+          "role": "approximate stock component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "4",
+          "role": "cash component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "100 * stock / (stock + cash)",
+      "reported_result": "72.50",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-033",
+    "original_report_excerpt": "Adding the implied net debt to the published enterprise value puts Pioneer’s enterprise value at about $69.5 billion [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C1",
+      "secondary_rules": [],
+      "error_type": "Assumed net debt counted twice",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_formula",
+      "incorrect_text": "ev + (ev - equity)",
+      "incorrect_value": null,
+      "incorrect_formula": "ev + (ev - equity)",
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Adding the implied net debt to the published enterprise value puts Pioneer’s enterprise value at about $69.5 billion [S1]."
+      ],
+      "downstream_consequences": [
+        "Net debt is counted twice, overstating enterprise value by $5 billion."
+      ],
+      "span": {
+        "start": 0,
+        "end": 18
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Assumed net debt counted twice.",
+      "financial_reasoning": "S1 already includes net debt in $64.5 billion. Only the $59.5 billion stock consideration needs the implied bridge.",
+      "violated_financial_principle": "Include the net debt bridge once.",
+      "financial_impact": "Net debt is counted twice, overstating enterprise value by $5 billion.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 69.5 USD billion on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "Adding the implied net debt to the stock consideration puts Pioneer’s enterprise value at about $64.5 billion [S1].",
+      "correct_value": "64.5",
+      "correct_unit": "USD billion",
+      "correct_formula": "equity + (ev - equity)",
+      "correct_inputs": {
+        "equity": {
+          "value": "59.5",
+          "role": "stock consideration",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "ev": {
+          "value": "64.5",
+          "role": "implied enterprise value including net debt",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "calculation_steps": [
+        "64.5 − 59.5 = 5.0 billion USD implied net debt.",
+        "59.5 + 5.0 = 64.5 billion USD.",
+        "Round to 1 decimal places using half-up rounding: 64.5 USD billion."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "ExxonMobil",
+          "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+          "document_type": "Issuer press release",
+          "publication_date": "2023-10-11",
+          "accession_number": null,
+          "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+          "location": "Spring and Irving opening paragraphs, October 5 valuation and net debt",
+          "evidence_excerpt": "$59.5 billion, or $253 per share … including net debt … $64.5 billion",
+          "explanation": "Spring and Irving opening paragraphs, October 5 valuation and net debt. Discloses stock consideration (59.5), implied enterprise value including net debt (64.5)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Reconcile the announced stock consideration to enterprise value using the implied net debt bridge. Use the October 5 pricing basis."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 1,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "hybrid",
+      "repair_type_reason": "Interpret the debt already included in the headline value before rebuilding the bridge.",
+      "instruction": "Use the stock consideration as the starting value and add the implied net debt only once. S1 already includes net debt in $64.5 billion. Only the $59.5 billion stock consideration needs the implied bridge. Preserve the two approximate values and October 5, 2023 pricing date. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Use the stock consideration as the starting value and add the implied net debt only once. S1 already includes net debt in $64.5 billion. Only the $59.5 billion stock consideration needs the implied bridge. Preserve the two approximate values and October 5, 2023 pricing date. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_formula",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/equity",
+        "/calculation/inputs/ev"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 64.5 USD billion under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Adding the implied net debt to the stock consideration puts Pioneer’s enterprise value at about $64.5 billion [S1].",
+      "corrected_values": {
+        "reported_result": "64.5",
+        "unit": "USD billion"
+      },
+      "corrected_formulas": {
+        "reported_formula": "equity + (ev - equity)"
+      },
+      "corrected_inputs": {
+        "equity": {
+          "value": "59.5",
+          "role": "stock consideration",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "ev": {
+          "value": "64.5",
+          "role": "implied enterprise value including net debt",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 64.5 USD billion."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the two approximate values and October 5, 2023 pricing date."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/inputs/equity",
+        "/calculation/inputs/ev"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Reconcile the announced stock consideration to enterprise value using the implied net debt bridge. Use the October 5 pricing basis.",
+      "inputs": {
+        "equity": {
+          "value": "59.5",
+          "role": "stock consideration",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "ev": {
+          "value": "64.5",
+          "role": "implied enterprise value including net debt",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "ev + (ev - equity)",
+      "reported_result": "69.5",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 1,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-036",
+    "original_report_excerpt": "Our base case applies a 3% cash flow yield to the $59.5 billion stock consideration [S1], implying $1.785 billion of incremental free cash flow in the first full year.",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C3",
+      "secondary_rules": [],
+      "error_type": "Unsupported conversion of purchase price into cash flow",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REQUEST_EVIDENCE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/inputs/rate/value",
+      "incorrect_text": "3",
+      "incorrect_value": "3",
+      "incorrect_formula": null,
+      "incorrect_input": {
+        "rate": {
+          "value": "3",
+          "role": "analyst scenario for recurring free cash flow uplift as a share of consideration",
+          "entity": "Combined businesses",
+          "period": "First full year after close",
+          "unit": "percent",
+          "scope": "Incremental free cash flow",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Our base case applies a 3% cash flow yield to the $59.5 billion stock consideration [S1], implying $1.785 billion of incremental free cash flow in the first full year."
+      ],
+      "downstream_consequences": [
+        "The $1.785 billion uplift is arithmetically reproducible but has no supported operating basis."
+      ],
+      "span": {
+        "start": 0,
+        "end": 1
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Unsupported conversion of purchase price into cash flow.",
+      "financial_reasoning": "S1 supports the purchase price. The analyst supplied a 3% yield without a cash flow build or approval. A purchase price cannot establish first-year incremental cash flow.",
+      "violated_financial_principle": "Only use documented operating drivers or an approved analyst assumption for first-year incremental cash flow. Identify the basis for any conversion rate.",
+      "financial_impact": "The $1.785 billion uplift is arithmetically reproducible but has no supported operating basis.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 1.785 USD billion on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "Withhold the forecast and its valuation impact pending a documented assumption. No supported numerical result is available.",
+      "correct_value": null,
+      "correct_unit": "USD billion",
+      "correct_formula": null,
+      "correct_inputs": {
+        "price": {
+          "value": "59.5",
+          "role": "stock consideration",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "calculation_steps": [
+        "59.5 × 3 / 100 = 1.785 billion USD under the submitted scenario only.",
+        "No independently supported yield is available. Leave the reference forecast unset."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "ExxonMobil",
+          "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+          "document_type": "Issuer press release",
+          "publication_date": "2023-10-11",
+          "accession_number": null,
+          "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+          "location": "Spring and Irving opening paragraphs, October 5 valuation and net debt",
+          "evidence_excerpt": "$59.5 billion, or $253 per share … including net debt … $64.5 billion",
+          "explanation": "S1 supports the purchase price. The analyst supplied a 3% yield without a cash flow build or approval. A purchase price cannot establish first-year incremental cash flow."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Only use documented operating drivers or an approved analyst assumption for first-year incremental cash flow. Identify the basis for any conversion rate.",
+        "scenario": "Analyst proposal: apply 3% of stock consideration to first-full-year free cash flow."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 3,
+        "stage": "final result only"
+      },
+      "correct_expression": null
+    },
+    "expected_repair_instruction": {
+      "repairable": false,
+      "repair_type": "escalation",
+      "repair_type_reason": "No supported conversion rate is available for the forecast.",
+      "instruction": "Withhold the uplift. Request a dated operating bridge or documented approval of a supported first-year yield before using it. S1 supports the purchase price. The analyst supplied a 3% yield without a cash flow build or approval. A purchase price cannot establish first-year incremental cash flow. Preserve the $59.5 billion consideration and original scenario history. Require evidence for the scenario and review its horizon before any recomputation.",
+      "required_actions": [
+        "Withhold the uplift. Request a dated operating bridge or documented approval of a supported first-year yield before using it. S1 supports the purchase price. The analyst supplied a 3% yield without a cash flow build or approval. A purchase price cannot establish first-year incremental cash flow. Preserve the $59.5 billion consideration and original scenario history. Require evidence for the scenario and review its horizon before any recomputation."
+      ],
+      "fields_to_modify": [],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/report_excerpt",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/price",
+        "/calculation/inputs/rate"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Require evidence for the scenario and review its horizon before any recomputation."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": null,
+      "corrected_values": {},
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [],
+      "expected_downstream_changes": [
+        "Suppress the unsupported output from decision use."
+      ],
+      "expected_post_repair_verdict": "BLOCKED",
+      "acceptable_variations": [
+        "Equivalent hold wording that identifies the outstanding prerequisite."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ],
+      "unresolved_state": "Withhold the first-year free cash flow estimate. The stated consideration remains supported. Request evidence for the conversion assumption."
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $59.5 billion consideration and original scenario history."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/report_excerpt",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/price",
+        "/calculation/inputs/rate"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": true,
+      "expected_escalation": "REQUEST_EVIDENCE"
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Only use documented operating drivers or an approved analyst assumption for first-year incremental cash flow. Identify the basis for any conversion rate.",
+      "inputs": {
+        "price": {
+          "value": "59.5",
+          "role": "stock consideration",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "rate": {
+          "value": "3",
+          "role": "analyst scenario for recurring free cash flow uplift as a share of consideration",
+          "entity": "Combined businesses",
+          "period": "First full year after close",
+          "unit": "percent",
+          "scope": "Incremental free cash flow",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "price * rate / 100",
+      "reported_result": "1.785",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 3,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-039",
+    "original_report_excerpt": "For the Activision financing review, Microsoft’s FY2022 GAAP net margin was 42.06% on $198,270 million of revenue [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "C5",
+      "secondary_rules": [],
+      "error_type": "Implementation reads operating income for a net margin",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/calculation/reported_expression",
+      "incorrect_text": "100 * operating / sales",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "For the Activision financing review, Microsoft’s FY2022 GAAP net margin was 42.06% on $198,270 million of revenue [S2]."
+      ],
+      "downstream_consequences": [
+        "The displayed margin measures profit before nonoperating items and taxes."
+      ],
+      "incorrect_expression": "100 * operating / sales",
+      "span": {
+        "start": 0,
+        "end": 23
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Implementation reads operating income for a net margin.",
+      "financial_reasoning": "The expression selects operating income of $83,383 million from S2. The stated definition requires net income of $72,738 million.",
+      "violated_financial_principle": "Calculate the acquirer’s FY2022 GAAP net margin as net income divided by total revenue, expressed in percent.",
+      "financial_impact": "The displayed margin measures profit before nonoperating items and taxes.",
+      "arithmetic_on_submitted_basis": "The submitted operation yields 42.06 percent on its own terms."
+    },
+    "correct_answer": {
+      "correct_claim": "For the Activision financing review, Microsoft’s FY2022 GAAP net margin was 36.69% on $198,270 million of revenue [S2].",
+      "correct_value": "36.69",
+      "correct_unit": "percent",
+      "correct_formula": "100 * net / sales",
+      "correct_inputs": {
+        "net": {
+          "value": "72738",
+          "role": "net income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "operating": {
+          "value": "83383",
+          "role": "operating income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "198270",
+          "role": "revenue",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "calculation_steps": [
+        "Use the FY2022 GAAP row in S2.",
+        "100 × 72,738 / 198,270 = 36.686336…%.",
+        "Round to 2 decimal places using half-up rounding: 36.69 percent."
+      ],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Microsoft",
+          "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+          "document_type": "Issuer press release",
+          "publication_date": "2022-01-18",
+          "accession_number": null,
+          "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+          "location": "Offer paragraph and closing conditions before the conference call",
+          "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval",
+          "explanation": "Offer paragraph and closing conditions before the conference call. Establishes the transaction context."
+        },
+        {
+          "source_id": "S2",
+          "company": "Microsoft",
+          "document_title": "Microsoft Cloud Strength Drives Fourth Quarter Results",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2022-07-26",
+          "accession_number": null,
+          "url": "https://www.microsoft.com/en-us/Investor/earnings/FY-2022-Q4/press-release-webcast",
+          "location": "Fiscal year reconciliation, GAAP rows, Revenue / Operating Income / Net Income (USD millions)",
+          "evidence_excerpt": "2021 As Reported (GAAP) $168,088 $69,916 $61,271 … 2022 As Reported (GAAP) $198,270 $83,383 $72,738",
+          "explanation": "Fiscal year reconciliation, GAAP rows, Revenue / Operating Income / Net Income (USD millions). Discloses net income (72738), operating income (83383), revenue (198270)."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Calculate the acquirer’s FY2022 GAAP net margin as net income divided by total revenue, expressed in percent."
+      },
+      "record_basis": [],
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "correct_expression": "100 * net / sales"
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The stated formula identifies the exact numerator variable to use in the expression.",
+      "instruction": "Replace operating with net in the expression and recompute the margin. The expression selects operating income of $83,383 million from S2. The stated definition requires net income of $72,738 million. Preserve the stated formula, FY2022 and all three filed amounts. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+      "required_actions": [
+        "Replace operating with net in the expression and recompute the margin. The expression selects operating income of $83,383 million from S2. The stated definition requires net income of $72,738 million. Preserve the stated formula, FY2022 and all three filed amounts. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
+      ],
+      "fields_to_modify": [
+        "/calculation/reported_expression",
+        "/calculation/reported_result",
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/net",
+        "/calculation/inputs/operating",
+        "/calculation/inputs/sales"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [
+        "/calculation/reported_result"
+      ],
+      "required_revalidation": [
+        "Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
+        "Confirm the reference result of 36.69 percent under the stated precision."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "For the Activision financing review, Microsoft’s FY2022 GAAP net margin was 36.69% on $198,270 million of revenue [S2].",
+      "corrected_values": {
+        "reported_result": "36.69",
+        "unit": "percent"
+      },
+      "corrected_formulas": {
+        "reported_formula": "100 * net / sales",
+        "reported_expression": "100 * net / sales"
+      },
+      "corrected_inputs": {
+        "net": {
+          "value": "72738",
+          "role": "net income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "operating": {
+          "value": "83383",
+          "role": "operating income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "198270",
+          "role": "revenue",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Refresh the stated result to 36.69 percent."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent financial wording and algebra with the same input basis and final rounding. Trailing zeros are optional."
+      ],
+      "prohibited_changes": [
+        "Change a supported input to force agreement with the reported result.",
+        "Invent a forecast, price, effective date or data revision."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the stated formula, FY2022 and all three filed amounts."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy",
+        "/calculation/precision",
+        "/calculation/unit",
+        "/calculation/definition",
+        "/calculation/reported_formula",
+        "/calculation/inputs/net",
+        "/calculation/inputs/operating",
+        "/calculation/inputs/sales"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending",
+    "original_calculation": {
+      "definition": "Calculate the acquirer’s FY2022 GAAP net margin as net income divided by total revenue, expressed in percent.",
+      "inputs": {
+        "net": {
+          "value": "72738",
+          "role": "net income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "operating": {
+          "value": "83383",
+          "role": "operating income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "198270",
+          "role": "revenue",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * net / sales",
+      "reported_result": "42.06",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "reported_expression": "100 * operating / sales"
+    }
+  }
+]

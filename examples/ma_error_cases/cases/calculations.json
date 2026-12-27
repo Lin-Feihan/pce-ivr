@@ -1,0 +1,907 @@
+[
+  {
+    "case_id": "MA-002",
+    "transaction": {
+      "acquirer": "Amazon",
+      "target": "Whole Foods Market",
+      "announcement_date": "2017-06-16",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2017-07-22T23:59:59Z",
+    "report_excerpt": "The $42 offer carried a 0.57% premium to the unaffected close of $41.76 on July 20 [S1, S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Amazon",
+        "document_title": "Amazon to Acquire Whole Foods Market",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-06-16",
+        "accession_number": null,
+        "url": "https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market",
+        "location": "Opening terms and About Whole Foods Market",
+        "evidence_excerpt": "$42 per share … fiscal year 2016 … sales of approximately $16 billion"
+      },
+      {
+        "source_id": "S2",
+        "company": "Whole Foods Market",
+        "document_title": "Definitive proxy statement for the special meeting on the Amazon merger",
+        "document_type": "DEFM14A",
+        "publication_date": "2017-07-21",
+        "accession_number": "0001571049-17-006849",
+        "url": "https://www.sec.gov/Archives/edgar/data/865436/000157104917006849/t1702075-defm14a.htm",
+        "location": "Common stock price history, paragraph immediately below the table through July 20, 2017",
+        "evidence_excerpt": "June 15, 2017 … $33.06 per share. On July 20, 2017 … $41.76 per share"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Measure the cash offer premium to the last trading close before the June 16 announcement."
+    },
+    "calculation": {
+      "definition": "Measure the cash offer premium to the last trading close before the June 16 announcement.",
+      "inputs": {
+        "offer": {
+          "value": "42",
+          "role": "cash offer",
+          "entity": "Whole Foods Market",
+          "period": "2017-06-16",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "base": {
+          "value": "41.76",
+          "role": "closing share price",
+          "entity": "Whole Foods Market",
+          "period": "2017-07-20",
+          "unit": "USD per share",
+          "scope": "Common stock",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * (offer - base) / base",
+      "reported_result": "0.57",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-005",
+    "transaction": {
+      "acquirer": "Qualcomm",
+      "target": "NXP Semiconductors",
+      "announcement_date": "2016-10-27",
+      "transaction_type": "Proposed cash tender offer"
+    },
+    "research_cutoff": "2018-02-21T23:59:59Z",
+    "report_excerpt": "Qualcomm raised its proposed offer from $110.00 to $127.50 per NXP share, a 13.73% premium to the original bid [S1, S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Qualcomm",
+        "document_title": "Qualcomm to Acquire NXP",
+        "document_type": "Issuer press release",
+        "publication_date": "2016-10-27",
+        "accession_number": null,
+        "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2016/Qualcomm-to-Acquire-NXP-10-27-2016/default.aspx",
+        "location": "Opening description of tender offer",
+        "evidence_excerpt": "$110.00 per share in cash"
+      },
+      {
+        "source_id": "S2",
+        "company": "Qualcomm",
+        "document_title": "Qualcomm Enters into Amended Definitive Agreement with NXP",
+        "document_type": "Issuer press release",
+        "publication_date": "2018-02-20",
+        "accession_number": null,
+        "url": "https://investor.qualcomm.com/news-events/press-releases/news-details/2018/Qualcomm-Enters-into-Amended-Definitive-Agreement-with-NXP-02-20-2018/default.aspx",
+        "location": "Subheading and amended terms, opening paragraph",
+        "evidence_excerpt": "$127.50 per share … lowers the minimum tender condition from 80% of NXP’s outstanding shares to 70%"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Measure the premium of the amended cash tender over the original bid, expressed as a percentage of the original bid."
+    },
+    "calculation": {
+      "definition": "Measure the premium of the amended cash tender over the original bid, expressed as a percentage of the original bid.",
+      "inputs": {
+        "original": {
+          "value": "110.00",
+          "role": "original tender price",
+          "entity": "NXP",
+          "period": "2016-10-27",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "revised": {
+          "value": "127.50",
+          "role": "revised tender price",
+          "entity": "NXP",
+          "period": "2018-02-20",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * (revised - original) / revised",
+      "reported_result": "13.73",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-007",
+    "transaction": {
+      "acquirer": "AMD",
+      "target": "Xilinx",
+      "announcement_date": "2020-10-27",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2020-10-29T23:59:59Z",
+    "report_excerpt": "AMD generated a consolidated Q3 2020 operating margin of 26.93% on operating income of $449 million [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Xilinx and AMD",
+        "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+        "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+        "publication_date": "2020-10-28",
+        "accession_number": "0001104659-20-118669",
+        "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+        "location": "Slide 21, Transaction Summary, consideration and ownership",
+        "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+        "document_date": "2020-10-27",
+        "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27."
+      },
+      {
+        "source_id": "S2",
+        "company": "AMD",
+        "document_title": "AMD Reports Third Quarter 2020 Financial Results",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2020-10-27",
+        "accession_number": null,
+        "url": "https://ir.amd.com/news-events/press-releases/detail/976/amd-reports-third-quarter-2020-financial-results",
+        "location": "Q3 2020 GAAP and non-GAAP summaries and segment table, Computing and Graphics, three months ended September 26 (USD millions)",
+        "evidence_excerpt": "Revenue ($M) $2,801 … Operating income ($M) $449 … Net income ($M) $390 … Non-GAAP net income was $501 million … Net revenue $ 1,667 … Operating income $ 384"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Calculate AMD’s consolidated GAAP operating margin for Q3 2020."
+    },
+    "calculation": {
+      "definition": "Calculate AMD’s consolidated GAAP operating margin for Q3 2020.",
+      "inputs": {
+        "operating": {
+          "value": "449",
+          "role": "operating income",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "1667",
+          "role": "revenue",
+          "entity": "AMD",
+          "period": "Q3 2020 ended 2020-09-26",
+          "unit": "USD million",
+          "scope": "Computing and Graphics segment",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * operating / sales",
+      "reported_result": "26.93",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-010",
+    "transaction": {
+      "acquirer": "Broadcom",
+      "target": "VMware",
+      "announcement_date": "2022-05-26",
+      "transaction_type": "Cash or stock election subject to proration"
+    },
+    "research_cutoff": "2022-05-27T23:59:59Z",
+    "report_excerpt": "At announcement, the implied enterprise value was 7.18x the targeted $8.5 billion of additional pro forma EBITDA [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Broadcom and VMware",
+        "document_title": "Broadcom to Acquire VMware for Approximately $61 Billion in Cash and Stock",
+        "document_type": "Form 8-K, Exhibit 99.1",
+        "publication_date": "2022-05-26",
+        "accession_number": "0001193125-22-161168",
+        "url": "https://www.sec.gov/Archives/edgar/data/1124610/000119312522161168/d362256dex991.htm",
+        "location": "Opening valuation at the May 25 close, three-year EBITDA target and terms of the shareholder election",
+        "evidence_excerpt": "$61 billion … $8 billion of VMware net debt … $8.5 billion of pro forma EBITDA … $142.50 … 0.2520 shares … subject to proration"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Calculate the indicative enterprise multiple of targeted incremental pro forma EBITDA within three years of closing at the announced pricing basis."
+    },
+    "calculation": {
+      "definition": "Calculate the indicative enterprise multiple of targeted incremental pro forma EBITDA within three years of closing at the announced pricing basis.",
+      "inputs": {
+        "equity": {
+          "value": "61",
+          "role": "stockholder consideration",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "net_debt": {
+          "value": "8",
+          "role": "net debt assumed",
+          "entity": "VMware",
+          "period": "2022-05-26 announcement at May 25 close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "target_ebitda": {
+          "value": "8.5",
+          "role": "incremental pro forma EBITDA target",
+          "entity": "Broadcom acquisition of VMware",
+          "period": "2022-05-26 target within three years post-close",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "equity / target_ebitda",
+      "reported_result": "7.18",
+      "unit": "x",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-013",
+    "transaction": {
+      "acquirer": "CVS Health",
+      "target": "Aetna",
+      "announcement_date": "2017-12-03",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2017-12-04T23:59:59Z",
+    "report_excerpt": "Using the approximate $207 headline, the stock component for 1,000 Aetna shares was worth about $206,855 at announcement [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "CVS Health",
+        "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-12-03",
+        "accession_number": null,
+        "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+        "location": "Opening consideration paragraph, total per-share valuation and cash leg",
+        "evidence_excerpt": "$145.00 per share in cash … $207 per share"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Estimate the stock portion for a hypothetical block as the per-share headline value less cash per share, multiplied by the share count.",
+      "scenario": "Illustrative holding of 1,000 eligible Aetna shares."
+    },
+    "calculation": {
+      "definition": "Estimate the stock portion for a hypothetical block as the per-share headline value less cash per share, multiplied by the share count.",
+      "inputs": {
+        "total": {
+          "value": "207",
+          "role": "approximate headline value",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "145",
+          "role": "cash leg",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "1000",
+          "role": "illustrative holding",
+          "entity": "Aetna",
+          "period": "2017-12-03",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "(total - cash) * shares",
+      "reported_result": "206855",
+      "unit": "USD",
+      "precision": {
+        "mode": "half_up",
+        "places": 0,
+        "stage": "final result only"
+      },
+      "reported_expression": "total * shares - cash"
+    }
+  },
+  {
+    "case_id": "MA-018",
+    "transaction": {
+      "acquirer": "CVS Health",
+      "target": "Aetna",
+      "announcement_date": "2017-12-03",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2017-12-04T23:59:59Z",
+    "report_excerpt": "CVS and Aetna had realized $750 million of synergies, about 1.09% of the announced equity value [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "CVS Health",
+        "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+        "document_type": "Issuer press release",
+        "publication_date": "2017-12-03",
+        "accession_number": null,
+        "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+        "location": "Opening terms before assumed debt and Benefits for Shareholders, near-term synergy projection",
+        "evidence_excerpt": "$69 billion … $750 million in near-term synergies"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Express disclosed near-term synergies as a percentage of announced equity value and state whether they have been realized."
+    },
+    "calculation": {
+      "definition": "Express disclosed near-term synergies as a percentage of announced equity value and state whether they have been realized.",
+      "inputs": {
+        "savings": {
+          "value": "750",
+          "role": "near-term synergies",
+          "entity": "CVS Health and Aetna",
+          "period": "Near term as of 2017-12-03",
+          "unit": "USD million",
+          "scope": "Combined businesses",
+          "source_id": "S1",
+          "status": "realized"
+        },
+        "equity": {
+          "value": "69",
+          "role": "approximate equity price",
+          "entity": "Aetna",
+          "period": "2017-12-03 announcement",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "100 * savings / (1000 * equity)",
+      "reported_result": "1.09",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-020",
+    "transaction": {
+      "acquirer": "Salesforce",
+      "target": "Slack",
+      "announcement_date": "2020-12-01",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2020-12-02T23:59:59Z",
+    "report_excerpt": "At $26.79 per share, the cash leg for 12,500 Slack shares totals $335,775.00, in addition to the stock consideration [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Salesforce",
+        "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+        "document_type": "Issuer press release",
+        "publication_date": "2020-12-01",
+        "accession_number": null,
+        "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+        "location": "Opening terms, second paragraph",
+        "evidence_excerpt": "$26.79 in cash and 0.0776 shares of Salesforce common stock for each Slack share"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Calculate the gross cash leg for the specified block of eligible Slack shares.",
+      "scenario": "Illustrative holding of 12,500 eligible Slack shares."
+    },
+    "calculation": {
+      "definition": "Calculate the gross cash leg for the specified block of eligible Slack shares.",
+      "inputs": {
+        "cash": {
+          "value": "26.79",
+          "role": "cash leg",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "USD per share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        },
+        "shares": {
+          "value": "12500",
+          "role": "illustrative holding",
+          "entity": "Slack",
+          "period": "2020-12-01",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "cash * shares",
+      "reported_result": "335775.00",
+      "unit": "USD",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-022",
+    "transaction": {
+      "acquirer": "AMD",
+      "target": "Xilinx",
+      "announcement_date": "2020-10-27",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2020-10-29T23:59:59Z",
+    "report_excerpt": "At 1.7234 AMD shares per Xilinx share, 10,000 Xilinx shares would convert into 5,802.48 AMD shares [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Xilinx and AMD",
+        "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+        "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+        "publication_date": "2020-10-28",
+        "accession_number": "0001104659-20-118669",
+        "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+        "location": "Slide 21, Transaction Summary, consideration and ownership",
+        "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+        "document_date": "2020-10-27",
+        "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27."
+      }
+    ],
+    "task_policy": {
+      "requirement": "Calculate the gross AMD share entitlement for the specified Xilinx holding before any fractional-share settlement.",
+      "scenario": "Illustrative position of 10,000 eligible Xilinx shares."
+    },
+    "calculation": {
+      "definition": "Calculate the gross AMD share entitlement for the specified Xilinx holding before any fractional-share settlement.",
+      "inputs": {
+        "holding": {
+          "value": "10000",
+          "role": "illustrative holding",
+          "entity": "Xilinx",
+          "period": "2020-10-27 terms",
+          "unit": "shares",
+          "scope": "Hypothetical eligible holding",
+          "policy_path": "/task_policy/scenario"
+        },
+        "ratio": {
+          "value": "1.7234",
+          "role": "exchange ratio",
+          "entity": "AMD / Xilinx",
+          "period": "2020-10-27",
+          "unit": "AMD shares per Xilinx share",
+          "scope": "Consideration for eligible target shares",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "holding / ratio",
+      "reported_result": "5802.48",
+      "unit": "AMD shares",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-026",
+    "transaction": {
+      "acquirer": "Facebook",
+      "target": "WhatsApp",
+      "announcement_date": "2014-02-19",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2014-02-20T23:59:59Z",
+    "report_excerpt": "At $65.2650 per share, the 45,966,444 units used for the stock consideration imply $3.00 billion [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Facebook",
+        "document_title": "Facebook to Acquire WhatsApp",
+        "document_type": "Issuer press release",
+        "publication_date": "2014-02-19",
+        "accession_number": null,
+        "url": "https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/",
+        "location": "Closing exchange and additional grants, two consecutive paragraphs",
+        "evidence_excerpt": "183,865,778 shares … $65.2650 per share … 45,966,444 restricted stock units"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Value the Facebook stock issued in exchange for WhatsApp stock and options at the disclosed reference price, excluding separate employee awards."
+    },
+    "calculation": {
+      "definition": "Value the Facebook stock issued in exchange for WhatsApp stock and options at the disclosed reference price, excluding separate employee awards.",
+      "inputs": {
+        "count": {
+          "value": "45966444",
+          "role": "employee award count",
+          "entity": "Facebook",
+          "period": "2014-02-19 terms",
+          "unit": "RSUs",
+          "scope": "Separate employee grants",
+          "source_id": "S1"
+        },
+        "price": {
+          "value": "65.2650",
+          "role": "six-trading-day average closing price",
+          "entity": "Facebook",
+          "period": "Six trading days preceding 2014-02-18",
+          "unit": "USD per share",
+          "scope": "Class A common stock",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "count * price / 1000000000",
+      "reported_result": "3.00",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-029",
+    "transaction": {
+      "acquirer": "NVIDIA",
+      "target": "Mellanox",
+      "announcement_date": "2019-03-11",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2019-03-12T23:59:59Z",
+    "report_excerpt": "In the Mellanox buyer profile, NVIDIA’s fiscal 2019 GAAP net margin was 187.80% [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+        "document_type": "Issuer press release",
+        "publication_date": "2019-03-11",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+        "location": "Lead paragraph, second sentence",
+        "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion"
+      },
+      {
+        "source_id": "S2",
+        "company": "NVIDIA",
+        "document_title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2019",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2019-02-14",
+        "accession_number": null,
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2019-6747499",
+        "location": "GAAP summary tables, Q4 FY19 and FY19, Revenue and Net income, USD millions",
+        "evidence_excerpt": "Revenue $2,205 … Net income $567 … Revenue $11,716 … Net income $4,141"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Calculate the acquirer’s consolidated GAAP net margin for full fiscal 2019."
+    },
+    "calculation": {
+      "definition": "Calculate the acquirer’s consolidated GAAP net margin for full fiscal 2019.",
+      "inputs": {
+        "net": {
+          "value": "4141",
+          "role": "net income",
+          "entity": "NVIDIA",
+          "period": "FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "2205",
+          "role": "revenue",
+          "entity": "NVIDIA",
+          "period": "Q4 FY2019 ended 2019-01-27",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * net / sales",
+      "reported_result": "187.80",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-032",
+    "transaction": {
+      "acquirer": "Facebook",
+      "target": "WhatsApp",
+      "announcement_date": "2014-02-19",
+      "transaction_type": "Cash and stock"
+    },
+    "research_cutoff": "2014-02-20T23:59:59Z",
+    "report_excerpt": "Using the announced amounts, Facebook shares represented roughly 72.50% of the $16 billion cash-and-stock consideration [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Facebook",
+        "document_title": "Facebook to Acquire WhatsApp",
+        "document_type": "Issuer press release",
+        "publication_date": "2014-02-19",
+        "accession_number": null,
+        "url": "https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/",
+        "location": "Menlo Park dateline, opening paragraph, first sentence",
+        "evidence_excerpt": "$4 billion in cash … $12 billion worth of Facebook shares"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Compute the stock percentage of the approximate cash-plus-stock consideration at announcement, excluding separate employee awards."
+    },
+    "calculation": {
+      "definition": "Compute the stock percentage of the approximate cash-plus-stock consideration at announcement, excluding separate employee awards.",
+      "inputs": {
+        "stock": {
+          "value": "12",
+          "role": "approximate stock component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "cash": {
+          "value": "4",
+          "role": "cash component",
+          "entity": "WhatsApp",
+          "period": "2014-02-19",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "100 * stock / (stock + cash)",
+      "reported_result": "72.50",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-033",
+    "transaction": {
+      "acquirer": "ExxonMobil",
+      "target": "Pioneer Natural Resources",
+      "announcement_date": "2023-10-11",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2023-10-12T23:59:59Z",
+    "report_excerpt": "Adding the implied net debt to the published enterprise value puts Pioneer’s enterprise value at about $69.5 billion [S1].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "ExxonMobil",
+        "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+        "document_type": "Issuer press release",
+        "publication_date": "2023-10-11",
+        "accession_number": null,
+        "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+        "location": "Spring and Irving opening paragraphs, October 5 valuation and net debt",
+        "evidence_excerpt": "$59.5 billion, or $253 per share … including net debt … $64.5 billion"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Reconcile the announced stock consideration to enterprise value using the implied net debt bridge. Use the October 5 pricing basis."
+    },
+    "calculation": {
+      "definition": "Reconcile the announced stock consideration to enterprise value using the implied net debt bridge. Use the October 5 pricing basis.",
+      "inputs": {
+        "equity": {
+          "value": "59.5",
+          "role": "stock consideration",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "ev": {
+          "value": "64.5",
+          "role": "implied enterprise value including net debt",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        }
+      },
+      "reported_formula": "ev + (ev - equity)",
+      "reported_result": "69.5",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 1,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-036",
+    "transaction": {
+      "acquirer": "ExxonMobil",
+      "target": "Pioneer Natural Resources",
+      "announcement_date": "2023-10-11",
+      "transaction_type": "All stock"
+    },
+    "research_cutoff": "2023-10-12T23:59:59Z",
+    "report_excerpt": "Our base case applies a 3% cash flow yield to the $59.5 billion stock consideration [S1], implying $1.785 billion of incremental free cash flow in the first full year.",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "ExxonMobil",
+        "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+        "document_type": "Issuer press release",
+        "publication_date": "2023-10-11",
+        "accession_number": null,
+        "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+        "location": "Spring and Irving opening paragraphs, October 5 valuation and net debt",
+        "evidence_excerpt": "$59.5 billion, or $253 per share … including net debt … $64.5 billion"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Only use documented operating drivers or an approved analyst assumption for first-year incremental cash flow. Identify the basis for any conversion rate.",
+      "scenario": "Analyst proposal: apply 3% of stock consideration to first-full-year free cash flow."
+    },
+    "calculation": {
+      "definition": "Only use documented operating drivers or an approved analyst assumption for first-year incremental cash flow. Identify the basis for any conversion rate.",
+      "inputs": {
+        "price": {
+          "value": "59.5",
+          "role": "stock consideration",
+          "entity": "Pioneer",
+          "period": "2023-10-05 price basis",
+          "unit": "USD billion",
+          "scope": "Announced transaction perimeter",
+          "source_id": "S1"
+        },
+        "rate": {
+          "value": "3",
+          "role": "analyst scenario for recurring free cash flow uplift as a share of consideration",
+          "entity": "Combined businesses",
+          "period": "First full year after close",
+          "unit": "percent",
+          "scope": "Incremental free cash flow",
+          "policy_path": "/task_policy/scenario"
+        }
+      },
+      "reported_formula": "price * rate / 100",
+      "reported_result": "1.785",
+      "unit": "USD billion",
+      "precision": {
+        "mode": "half_up",
+        "places": 3,
+        "stage": "final result only"
+      }
+    }
+  },
+  {
+    "case_id": "MA-039",
+    "transaction": {
+      "acquirer": "Microsoft",
+      "target": "Activision Blizzard",
+      "announcement_date": "2022-01-18",
+      "transaction_type": "All cash"
+    },
+    "research_cutoff": "2022-07-27T23:59:59Z",
+    "report_excerpt": "For the Activision financing review, Microsoft’s FY2022 GAAP net margin was 42.06% on $198,270 million of revenue [S2].",
+    "sources": [
+      {
+        "source_id": "S1",
+        "company": "Microsoft",
+        "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+        "document_type": "Issuer press release",
+        "publication_date": "2022-01-18",
+        "accession_number": null,
+        "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+        "location": "Offer paragraph and closing conditions before the conference call",
+        "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval"
+      },
+      {
+        "source_id": "S2",
+        "company": "Microsoft",
+        "document_title": "Microsoft Cloud Strength Drives Fourth Quarter Results",
+        "document_type": "Issuer earnings release",
+        "publication_date": "2022-07-26",
+        "accession_number": null,
+        "url": "https://www.microsoft.com/en-us/Investor/earnings/FY-2022-Q4/press-release-webcast",
+        "location": "Fiscal year reconciliation, GAAP rows, Revenue / Operating Income / Net Income (USD millions)",
+        "evidence_excerpt": "2021 As Reported (GAAP) $168,088 $69,916 $61,271 … 2022 As Reported (GAAP) $198,270 $83,383 $72,738"
+      }
+    ],
+    "task_policy": {
+      "requirement": "Calculate the acquirer’s FY2022 GAAP net margin as net income divided by total revenue, expressed in percent."
+    },
+    "calculation": {
+      "definition": "Calculate the acquirer’s FY2022 GAAP net margin as net income divided by total revenue, expressed in percent.",
+      "inputs": {
+        "net": {
+          "value": "72738",
+          "role": "net income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "operating": {
+          "value": "83383",
+          "role": "operating income",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        },
+        "sales": {
+          "value": "198270",
+          "role": "revenue",
+          "entity": "Microsoft",
+          "period": "FY ended 2022-06-30",
+          "unit": "USD million",
+          "scope": "Consolidated GAAP",
+          "source_id": "S2"
+        }
+      },
+      "reported_formula": "100 * net / sales",
+      "reported_result": "42.06",
+      "unit": "percent",
+      "precision": {
+        "mode": "half_up",
+        "places": 2,
+        "stage": "final result only"
+      },
+      "reported_expression": "100 * operating / sales"
+    }
+  }
+]

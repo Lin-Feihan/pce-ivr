@@ -1,0 +1,1870 @@
+[
+  {
+    "case_id": "MA-003",
+    "original_report_excerpt": "VMware holders could elect $142.50 in cash or 0.2520 Broadcom shares per share, with full allocation guaranteed for each election [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F1",
+      "secondary_rules": [],
+      "error_type": "Election described as unconditional",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "with full allocation guaranteed for each election",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "VMware holders could elect $142.50 in cash or 0.2520 Broadcom shares per share, with full allocation guaranteed for each election [S1]."
+      ],
+      "downstream_consequences": [
+        "An investor could overestimate the cash deliverable on a full cash election."
+      ],
+      "span": {
+        "start": 80,
+        "end": 129
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Election described as unconditional.",
+      "financial_reasoning": "S1 allows an election but expressly subjects the allocation to proration.",
+      "violated_financial_principle": "Preserve material allocation conditions.",
+      "financial_impact": "An investor could overestimate the cash deliverable on a full cash election."
+    },
+    "correct_answer": {
+      "correct_claim": "VMware holders could elect $142.50 in cash or 0.2520 Broadcom shares per share, subject to proration [S1].",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Broadcom and VMware",
+          "document_title": "Broadcom to Acquire VMware for Approximately $61 Billion in Cash and Stock",
+          "document_type": "Form 8-K, Exhibit 99.1",
+          "publication_date": "2022-05-26",
+          "accession_number": "0001193125-22-161168",
+          "url": "https://www.sec.gov/Archives/edgar/data/1124610/000119312522161168/d362256dex991.htm",
+          "location": "Opening valuation at the May 25 close, three-year EBITDA target and terms of the shareholder election",
+          "evidence_excerpt": "$61 billion … $8 billion of VMware net debt … $8.5 billion of pro forma EBITDA … $142.50 … 0.2520 shares … subject to proration",
+          "explanation": "S1 allows an election but expressly subjects the allocation to proration."
+        }
+      ],
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "semantic",
+      "repair_type_reason": "Interpret how proration qualifies each holder’s election.",
+      "instruction": "Replace “with full allocation guaranteed for each election” with “subject to proration” using S1. S1 allows an election but expressly subjects the allocation to proration. Preserve both alternatives and the per-share basis. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "VMware holders could elect $142.50 in cash or 0.2520 Broadcom shares per share, subject to proration [S1].",
+      "corrected_values": {
+        "replacement_text": "subject to proration"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "both alternatives and the per-share basis."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-006",
+    "original_report_excerpt": "Ahead of the Mellanox bid, NVIDIA reported GAAP net income of $294 million for Q4 FY2019 [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F4",
+      "secondary_rules": [],
+      "error_type": "Operating profit labeled as net earnings",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "net income",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Ahead of the Mellanox bid, NVIDIA reported GAAP net income of $294 million for Q4 FY2019 [S2]."
+      ],
+      "downstream_consequences": [
+        "The label would understate quarterly net earnings."
+      ],
+      "incorrect_concept": "net income",
+      "span": {
+        "start": 48,
+        "end": 58
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Operating profit labeled as net earnings.",
+      "financial_reasoning": "The $294 million amount is operating income. Net income after nonoperating items and taxes was $567 million.",
+      "violated_financial_principle": "Identify the GAAP line represented by the extracted amount.",
+      "financial_impact": "The label would understate quarterly net earnings."
+    },
+    "correct_answer": {
+      "correct_claim": "Ahead of the Mellanox bid, NVIDIA reported GAAP operating income of $294 million for Q4 FY2019 [S2].",
+      "correct_value": "294",
+      "correct_unit": "USD million",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+          "document_type": "Issuer press release",
+          "publication_date": "2019-03-11",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+          "location": "Lead paragraph, second sentence",
+          "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion",
+          "explanation": "Identifies the transaction parties and the announced terms."
+        },
+        {
+          "source_id": "S2",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2019",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2019-02-14",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2019-6747499",
+          "location": "Q4 FY19 GAAP summary, operating income and net income rows (USD millions)",
+          "evidence_excerpt": "Operating income $294 … Net income $567",
+          "explanation": "The $294 million amount is operating income. Net income after nonoperating items and taxes was $567 million."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The Q4 GAAP rows explicitly pair $294 million with operating income.",
+      "instruction": "Replace “net income” with “operating income” using S2. The $294 million amount is operating income. Net income after nonoperating items and taxes was $567 million. Preserve NVIDIA, Q4 FY2019 and $294 million. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Ahead of the Mellanox bid, NVIDIA reported GAAP operating income of $294 million for Q4 FY2019 [S2].",
+      "corrected_values": {
+        "replacement_text": "operating income",
+        "value": "294",
+        "unit": "USD million"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "NVIDIA, Q4 FY2019 and $294 million."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-009",
+    "original_report_excerpt": "The Pioneer deal was valued at $59.5 billion, equivalent to $253 million based on ExxonMobil’s October 5 close [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F6",
+      "secondary_rules": [],
+      "error_type": "Per-share quote presented as an aggregate",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "million",
+      "incorrect_value": "253",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "The Pioneer deal was valued at $59.5 billion, equivalent to $253 million based on ExxonMobil’s October 5 close [S1]."
+      ],
+      "downstream_consequences": [
+        "The second quote no longer measures consideration per target share."
+      ],
+      "incorrect_unit": "USD million",
+      "span": {
+        "start": 65,
+        "end": 72
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Per-share quote presented as an aggregate.",
+      "financial_reasoning": "The $253 quote has one target share as its denominator. The aggregate stock consideration is already given separately.",
+      "violated_financial_principle": "Separate aggregate dollars from dollars per target share.",
+      "financial_impact": "The second quote no longer measures consideration per target share."
+    },
+    "correct_answer": {
+      "correct_claim": "The Pioneer deal was valued at $59.5 billion, equivalent to $253 per Pioneer share based on ExxonMobil’s October 5 close [S1].",
+      "correct_value": "253",
+      "correct_unit": "USD per Pioneer share",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "ExxonMobil",
+          "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+          "document_type": "Issuer press release",
+          "publication_date": "2023-10-11",
+          "accession_number": null,
+          "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+          "location": "Spring and Irving opening paragraphs, October 5 valuation and net debt",
+          "evidence_excerpt": "$59.5 billion, or $253 per share … including net debt … $64.5 billion",
+          "explanation": "The $253 quote has one target share as its denominator. The aggregate stock consideration is already given separately."
+        }
+      ],
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The quote directly pairs $253 with a per-share unit while the aggregate is separately identified.",
+      "instruction": "Replace “million” with “per Pioneer share” using S1. The $253 quote has one target share as its denominator. The aggregate stock consideration is already given separately. Preserve the $59.5 billion figure, digits 253 and price date. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "The Pioneer deal was valued at $59.5 billion, equivalent to $253 per Pioneer share based on ExxonMobil’s October 5 close [S1].",
+      "corrected_values": {
+        "replacement_text": "per Pioneer share",
+        "value": "253",
+        "unit": "USD per Pioneer share"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $59.5 billion figure, digits 253 and price date."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-012",
+    "original_report_excerpt": "ExxonMobil quoted an approximate 19% premium to Pioneer’s October 5 close and 9% to the prior 30-day VWAP [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F2",
+      "secondary_rules": [],
+      "error_type": "Overstated undisturbed premium",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "19%",
+      "incorrect_value": "19",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "ExxonMobil quoted an approximate 19% premium to Pioneer’s October 5 close and 9% to the prior 30-day VWAP [S1]."
+      ],
+      "downstream_consequences": [
+        "The quoted spread over the undisturbed close is high by one percentage point."
+      ],
+      "span": {
+        "start": 33,
+        "end": 36
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Overstated undisturbed premium.",
+      "financial_reasoning": "The issuer rounded its close-based comparison to 18%. The VWAP comparison uses another benchmark.",
+      "violated_financial_principle": "Transcribe each premium at the precision disclosed.",
+      "financial_impact": "The quoted spread over the undisturbed close is high by one percentage point."
+    },
+    "correct_answer": {
+      "correct_claim": "ExxonMobil quoted an approximate 18% premium to Pioneer’s October 5 close and 9% to the prior 30-day VWAP [S1].",
+      "correct_value": "18",
+      "correct_unit": "percent, approximate",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "ExxonMobil",
+          "document_title": "ExxonMobil announces merger with Pioneer Natural Resources in an all-stock transaction",
+          "document_type": "Issuer press release",
+          "publication_date": "2023-10-11",
+          "accession_number": null,
+          "url": "https://corporate.exxonmobil.com/News/News-releases/2023/1011_ExxonMobil-announces-merger-with-Pioneer-Natural-Resources-in-an-all-stock-transaction?sf182588078=1&social=sf182588078_khoros_TW_exxonmobil",
+          "location": "Premium paragraph, first comparison to October 5 closing price, second to 30-day VWAP",
+          "evidence_excerpt": "approximate 18% premium … 9% premium",
+          "explanation": "The issuer rounded its close-based comparison to 18%. The VWAP comparison uses another benchmark."
+        }
+      ],
+      "record_basis": [],
+      "precision": {
+        "places": 0,
+        "mode": "as disclosed"
+      }
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The two quoted percentages are explicitly ordered by the closing-price and VWAP benchmarks.",
+      "instruction": "Replace “19%” with “18%” using S1. The issuer rounded its close-based comparison to 18%. The VWAP comparison uses another benchmark. Preserve the October 5 baseline and 9% VWAP comparison. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "ExxonMobil quoted an approximate 18% premium to Pioneer’s October 5 close and 9% to the prior 30-day VWAP [S1].",
+      "corrected_values": {
+        "replacement_text": "18%",
+        "value": "18",
+        "unit": "percent, approximate"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the October 5 baseline and 9% VWAP comparison."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-014",
+    "original_report_excerpt": "Before the Mellanox agreement, NVIDIA reported revenue of $2,205 million for the fiscal year ended January 27, 2019 [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F5",
+      "secondary_rules": [],
+      "error_type": "Quarterly revenue annualized by relabeling",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "fiscal year",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Before the Mellanox agreement, NVIDIA reported revenue of $2,205 million for the fiscal year ended January 27, 2019 [S2]."
+      ],
+      "downstream_consequences": [
+        "The report would present only the last quarter as a full year of sales."
+      ],
+      "incorrect_period": "fiscal year",
+      "span": {
+        "start": 81,
+        "end": 92
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Quarterly revenue annualized by relabeling.",
+      "financial_reasoning": "The Q4 column contains $2,205 million. The full year ending on the same day shows $11,716 million.",
+      "violated_financial_principle": "Match the reporting duration as well as the end date.",
+      "financial_impact": "The report would present only the last quarter as a full year of sales."
+    },
+    "correct_answer": {
+      "correct_claim": "Before the Mellanox agreement, NVIDIA reported revenue of $2,205 million for the fourth quarter ended January 27, 2019 [S2].",
+      "correct_value": "2205",
+      "correct_unit": "USD million",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA to Acquire Mellanox for $6.9 Billion",
+          "document_type": "Issuer press release",
+          "publication_date": "2019-03-11",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-to-acquire-mellanox-for-6-9-billion",
+          "location": "Lead paragraph, second sentence",
+          "evidence_excerpt": "$125 per share in cash, representing a total enterprise value of approximately $6.9 billion",
+          "explanation": "Identifies the transaction parties and the announced terms."
+        },
+        {
+          "source_id": "S2",
+          "company": "NVIDIA",
+          "document_title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2019",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2019-02-14",
+          "accession_number": null,
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2019-6747499",
+          "location": "GAAP summary tables, Q4 FY19 and FY19, Revenue and Net income, USD millions",
+          "evidence_excerpt": "Revenue $2,205 … Net income $567 … Revenue $11,716 … Net income $4,141",
+          "explanation": "The Q4 column contains $2,205 million. The full year ending on the same day shows $11,716 million."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "semantic",
+      "repair_type_reason": "Interpret which reporting interval produced the cited figure in two summaries sharing one end date.",
+      "instruction": "Replace “fiscal year” with “fourth quarter” using S2. The Q4 column contains $2,205 million. The full year ending on the same day shows $11,716 million. Preserve the January 27 end date, issuer and $2,205 million. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Before the Mellanox agreement, NVIDIA reported revenue of $2,205 million for the fourth quarter ended January 27, 2019 [S2].",
+      "corrected_values": {
+        "replacement_text": "fourth quarter",
+        "value": "2205",
+        "unit": "USD million"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the January 27 end date, issuer and $2,205 million."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-016",
+    "original_report_excerpt": "Before adjustments, Disney’s original offer implied approximately $52.4 billion of equity value for all of 21st Century Fox, including the Fox Broadcasting network [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F7",
+      "secondary_rules": [],
+      "error_type": "Spin-off included in acquisition perimeter",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "all of 21st Century Fox, including the Fox Broadcasting network",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Before adjustments, Disney’s original offer implied approximately $52.4 billion of equity value for all of 21st Century Fox, including the Fox Broadcasting network [S1]."
+      ],
+      "downstream_consequences": [
+        "A valuation of the acquired perimeter would be applied to assets outside it."
+      ],
+      "incorrect_scope": "all of 21st Century Fox, including the Fox Broadcasting network",
+      "span": {
+        "start": 100,
+        "end": 163
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Spin-off included in acquisition perimeter.",
+      "financial_reasoning": "The original terms separate the broadcasting network before Disney acquires the remaining businesses.",
+      "violated_financial_principle": "Use the perimeter that transfers to the buyer.",
+      "financial_impact": "A valuation of the acquired perimeter would be applied to assets outside it."
+    },
+    "correct_answer": {
+      "correct_claim": "Before adjustments, Disney’s original offer implied approximately $52.4 billion of equity value for the 21st Century Fox businesses remaining after the spin-off, excluding the Fox Broadcasting network [S1].",
+      "correct_value": "52.4",
+      "correct_unit": "USD billion, approximate",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Disney",
+          "document_title": "The Walt Disney Company To Acquire Twenty-First Century Fox, Inc., After Spinoff Of Certain Businesses, For $52.4 Billion In Stock",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-12-14",
+          "accession_number": null,
+          "url": "https://thewaltdisneycompany.com/press-releases/the-walt-disney-company-to-acquire-twenty-first-century-fox-inc-after-spinoff-of-certain-businesses-for-52-4-billion-in-stock/",
+          "location": "Opening separation and valuation paragraphs, before any adjustment",
+          "evidence_excerpt": "will separate the Fox Broadcasting network and stations … 0.2745 Disney shares … $13.7 billion of net debt … equity value of approximately $52.4 billion",
+          "explanation": "The original terms separate the broadcasting network before Disney acquires the remaining businesses."
+        }
+      ],
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "semantic",
+      "repair_type_reason": "Determine which businesses remain after the spin-off and qualify the valuation perimeter.",
+      "instruction": "Replace “all of 21st Century Fox, including the Fox Broadcasting network” with “the 21st Century Fox businesses remaining after the spin-off, excluding the Fox Broadcasting network” using S1. The original terms separate the broadcasting network before Disney acquires the remaining businesses. Preserve the original announcement basis, equity label and approximate $52.4 billion. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Before adjustments, Disney’s original offer implied approximately $52.4 billion of equity value for the 21st Century Fox businesses remaining after the spin-off, excluding the Fox Broadcasting network [S1].",
+      "corrected_values": {
+        "replacement_text": "the 21st Century Fox businesses remaining after the spin-off, excluding the Fox Broadcasting network",
+        "value": "52.4",
+        "unit": "USD billion, approximate"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the original announcement basis, equity label and approximate $52.4 billion."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-019",
+    "original_report_excerpt": "Amazon offered $42 per Whole Foods Market share. Amazon reported approximately $16 billion in fiscal 2016 sales [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F3",
+      "secondary_rules": [],
+      "error_type": "Target sales attributed to buyer",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "Amazon reported",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Amazon offered $42 per Whole Foods Market share. Amazon reported approximately $16 billion in fiscal 2016 sales [S1]."
+      ],
+      "downstream_consequences": [
+        "The note assigns the target’s scale to the buyer."
+      ],
+      "incorrect_entity": "Amazon",
+      "span": {
+        "start": 49,
+        "end": 64
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Target sales attributed to buyer.",
+      "financial_reasoning": "The sales figure appears in the target profile in S1. Amazon is the bidder.",
+      "violated_financial_principle": "Attribute the sales in the target profile to the company described there.",
+      "financial_impact": "The note assigns the target’s scale to the buyer."
+    },
+    "correct_answer": {
+      "correct_claim": "Amazon offered $42 per Whole Foods Market share. Whole Foods Market reported approximately $16 billion in fiscal 2016 sales [S1].",
+      "correct_value": "16",
+      "correct_unit": "USD billion, approximate",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Amazon",
+          "document_title": "Amazon to Acquire Whole Foods Market",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-06-16",
+          "accession_number": null,
+          "url": "https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market",
+          "location": "Opening terms and About Whole Foods Market",
+          "evidence_excerpt": "$42 per share … fiscal year 2016 … sales of approximately $16 billion",
+          "explanation": "The sales figure appears in the target profile in S1. Amazon is the bidder."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "semantic",
+      "repair_type_reason": "Resolve the company described in the target profile before attributing sales.",
+      "instruction": "Replace “Amazon reported” with “Whole Foods Market reported” using S1. The sales figure appears in the target profile in S1. Amazon is the bidder. Preserve the $42 offer, fiscal 2016 and approximate sales. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Amazon offered $42 per Whole Foods Market share. Whole Foods Market reported approximately $16 billion in fiscal 2016 sales [S1].",
+      "corrected_values": {
+        "replacement_text": "Whole Foods Market reported",
+        "value": "16",
+        "unit": "USD billion, approximate"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $42 offer, fiscal 2016 and approximate sales."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-021",
+    "original_report_excerpt": "Using Salesforce’s November 30, 2020 close, the Slack agreement implied enterprise value of approximately $27.7 million [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F6",
+      "secondary_rules": [],
+      "error_type": "Enterprise value scale mislabeled",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "million",
+      "incorrect_value": "27.7",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Using Salesforce’s November 30, 2020 close, the Slack agreement implied enterprise value of approximately $27.7 million [S1]."
+      ],
+      "downstream_consequences": [
+        "The scale label reduces implied enterprise value by a factor of 1,000."
+      ],
+      "incorrect_unit": "USD million",
+      "span": {
+        "start": 112,
+        "end": 119
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Enterprise value scale mislabeled.",
+      "financial_reasoning": "The announcement expresses the enterprise value in billions of dollars.",
+      "violated_financial_principle": "Use the disclosed currency scale.",
+      "financial_impact": "The scale label reduces implied enterprise value by a factor of 1,000."
+    },
+    "correct_answer": {
+      "correct_claim": "Using Salesforce’s November 30, 2020 close, the Slack agreement implied enterprise value of approximately $27.7 billion [S1].",
+      "correct_value": "27.7",
+      "correct_unit": "USD billion, approximate",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Salesforce",
+          "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+          "document_type": "Issuer press release",
+          "publication_date": "2020-12-01",
+          "accession_number": null,
+          "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+          "location": "Announcement terms, enterprise value and Salesforce price date",
+          "evidence_excerpt": "enterprise value of approximately $27.7 billion … November 30, 2020",
+          "explanation": "The announcement expresses the enterprise value in billions of dollars."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The disclosed scale directly binds to the unchanged 27.7 figure.",
+      "instruction": "Replace “million” with “billion” using S1. The announcement expresses the enterprise value in billions of dollars. Preserve the digits 27.7, approximation and November 30 price date. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Using Salesforce’s November 30, 2020 close, the Slack agreement implied enterprise value of approximately $27.7 billion [S1].",
+      "corrected_values": {
+        "replacement_text": "billion",
+        "value": "27.7",
+        "unit": "USD billion, approximate"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the digits 27.7, approximation and November 30 price date."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-024",
+    "original_report_excerpt": "On January 18, 2022, Microsoft completed its acquisition of Activision Blizzard for $95.00 per share in cash [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F1",
+      "secondary_rules": [],
+      "error_type": "Announcement treated as completion",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "completed its acquisition of",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "On January 18, 2022, Microsoft completed its acquisition of Activision Blizzard for $95.00 per share in cash [S1]."
+      ],
+      "downstream_consequences": [
+        "The note would treat control and payment as settled prematurely."
+      ],
+      "span": {
+        "start": 31,
+        "end": 59
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Announcement treated as completion.",
+      "financial_reasoning": "S1 announces a contingent agreement. Regulatory review and a shareholder vote were still conditions.",
+      "violated_financial_principle": "Distinguish execution of an agreement from closing.",
+      "financial_impact": "The note would treat control and payment as settled prematurely."
+    },
+    "correct_answer": {
+      "correct_claim": "On January 18, 2022, Microsoft announced an agreement, subject to regulatory review, target shareholder approval and customary closing conditions, to acquire Activision Blizzard for $95.00 per share in cash [S1].",
+      "correct_value": null,
+      "correct_unit": null,
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Microsoft",
+          "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+          "document_type": "Issuer press release",
+          "publication_date": "2022-01-18",
+          "accession_number": null,
+          "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+          "location": "Offer paragraph and closing conditions before the conference call",
+          "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval",
+          "explanation": "S1 announces a contingent agreement. Regulatory review and a shareholder vote were still conditions."
+        }
+      ],
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "semantic",
+      "repair_type_reason": "Distinguish the announcement from closing and preserve the outstanding conditions.",
+      "instruction": "Replace “completed its acquisition of” with “announced an agreement, subject to regulatory review, target shareholder approval and customary closing conditions, to acquire” using S1. S1 announces a contingent agreement. Regulatory review and a shareholder vote were still conditions. Preserve the January 18 date and $95.00 cash offer. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "On January 18, 2022, Microsoft announced an agreement, subject to regulatory review, target shareholder approval and customary closing conditions, to acquire Activision Blizzard for $95.00 per share in cash [S1].",
+      "corrected_values": {
+        "replacement_text": "announced an agreement, subject to regulatory review, target shareholder approval and customary closing conditions, to acquire"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the January 18 date and $95.00 cash offer."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-027",
+    "original_report_excerpt": "At the Xilinx announcement, AMD reported Q3 2020 GAAP net income of $501 million [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F4",
+      "secondary_rules": [],
+      "error_type": "Adjusted earnings labeled as GAAP",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "GAAP",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "At the Xilinx announcement, AMD reported Q3 2020 GAAP net income of $501 million [S2]."
+      ],
+      "downstream_consequences": [
+        "The adjustment would inflate apparent GAAP profit by $111 million."
+      ],
+      "incorrect_concept": "GAAP",
+      "span": {
+        "start": 49,
+        "end": 53
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Adjusted earnings labeled as GAAP.",
+      "financial_reasoning": "AMD reconciles $390 million of GAAP net income to $501 million on the adjusted basis.",
+      "violated_financial_principle": "Preserve the basis of the cited earnings figure.",
+      "financial_impact": "The adjustment would inflate apparent GAAP profit by $111 million."
+    },
+    "correct_answer": {
+      "correct_claim": "At the Xilinx announcement, AMD reported Q3 2020 non-GAAP net income of $501 million [S2].",
+      "correct_value": "501",
+      "correct_unit": "USD million",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Xilinx and AMD",
+          "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+          "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+          "publication_date": "2020-10-28",
+          "accession_number": "0001104659-20-118669",
+          "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+          "location": "Slide 21, Transaction Summary, consideration and ownership",
+          "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+          "document_date": "2020-10-27",
+          "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27.",
+          "explanation": "Identifies the transaction parties and the announced terms."
+        },
+        {
+          "source_id": "S2",
+          "company": "AMD",
+          "document_title": "AMD Reports Third Quarter 2020 Financial Results",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2020-10-27",
+          "accession_number": null,
+          "url": "https://ir.amd.com/news-events/press-releases/detail/976/amd-reports-third-quarter-2020-financial-results",
+          "location": "Q3 2020 GAAP and non-GAAP summaries and segment table, Computing and Graphics, three months ended September 26 (USD millions)",
+          "evidence_excerpt": "Revenue ($M) $2,801 … Operating income ($M) $449 … Net income ($M) $390 … Non-GAAP net income was $501 million … Net revenue $ 1,667 … Operating income $ 384",
+          "explanation": "AMD reconciles $390 million of GAAP net income to $501 million on the adjusted basis."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The earnings excerpt explicitly labels the $501 million observation as non-GAAP.",
+      "instruction": "Replace “GAAP” with “non-GAAP” using S2. AMD reconciles $390 million of GAAP net income to $501 million on the adjusted basis. Preserve the Q3 2020 period and $501 million amount. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "At the Xilinx announcement, AMD reported Q3 2020 non-GAAP net income of $501 million [S2].",
+      "corrected_values": {
+        "replacement_text": "non-GAAP",
+        "value": "501",
+        "unit": "USD million"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the Q3 2020 period and $501 million amount."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-031",
+    "original_report_excerpt": "Under certain termination scenarios, Slack would owe Merger Sub I a $900 million cash termination fee [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F3",
+      "secondary_rules": [],
+      "error_type": "Merger subsidiary substituted for parent",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "Merger Sub I",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Under certain termination scenarios, Slack would owe Merger Sub I a $900 million cash termination fee [S2]."
+      ],
+      "downstream_consequences": [
+        "The payment is assigned to the wrong legal counterparty."
+      ],
+      "incorrect_entity": "Merger Sub I",
+      "span": {
+        "start": 53,
+        "end": 65
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Merger subsidiary substituted for parent.",
+      "financial_reasoning": "Item 1.01 defines the Company as Salesforce and names that parent as the fee recipient. Merger Sub I is a separate subsidiary.",
+      "violated_financial_principle": "Identify the contractual payee under the defined terms.",
+      "financial_impact": "The payment is assigned to the wrong legal counterparty."
+    },
+    "correct_answer": {
+      "correct_claim": "Under certain termination scenarios, Slack would owe Salesforce a $900 million cash termination fee [S2].",
+      "correct_value": "900",
+      "correct_unit": "USD million",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Salesforce",
+          "document_title": "Salesforce Signs Definitive Agreement to Acquire Slack",
+          "document_type": "Issuer press release",
+          "publication_date": "2020-12-01",
+          "accession_number": null,
+          "url": "https://investor.salesforce.com/news/news-details/2020/Salesforce-Signs-Definitive-Agreement-to-Acquire-Slack/",
+          "location": "Opening terms, second paragraph",
+          "evidence_excerpt": "$26.79 in cash and 0.0776 shares of Salesforce common stock for each Slack share",
+          "explanation": "Identifies the transaction parties and the announced terms."
+        },
+        {
+          "source_id": "S2",
+          "company": "salesforce.com, inc.",
+          "document_title": "Current Report on Form 8-K, December 1, 2020",
+          "document_type": "Form 8-K",
+          "publication_date": "2020-12-01",
+          "accession_number": "0001193125-20-307389",
+          "url": "https://www.sec.gov/Archives/edgar/data/1108524/000119312520307389/d18386d8k.htm",
+          "location": "Item 1.01, definition of Company and Slack termination payment paragraph",
+          "evidence_excerpt": "salesforce.com, inc. (the “Company”) … pay the Company a termination fee of $900 million in cash",
+          "explanation": "Item 1.01 defines the Company as Salesforce and names that parent as the fee recipient. Merger Sub I is a separate subsidiary."
+        }
+      ],
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "semantic",
+      "repair_type_reason": "Resolve the contractual definition of the payee across the parent and merger subsidiary.",
+      "instruction": "Replace “Merger Sub I” with “Salesforce” using S2. Item 1.01 defines the Company as Salesforce and names that parent as the fee recipient. Merger Sub I is a separate subsidiary. Preserve Slack as contingent payer and the $900 million cash fee. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Under certain termination scenarios, Slack would owe Salesforce a $900 million cash termination fee [S2].",
+      "corrected_values": {
+        "replacement_text": "Salesforce",
+        "value": "900",
+        "unit": "USD million"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "Slack as contingent payer and the $900 million cash fee."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-034",
+    "original_report_excerpt": "Alongside the Xilinx announcement, AMD reported consolidated net revenue of $1,667 million for Q3 2020 [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F7",
+      "secondary_rules": [],
+      "error_type": "Segment sales presented as group sales",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "consolidated",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Alongside the Xilinx announcement, AMD reported consolidated net revenue of $1,667 million for Q3 2020 [S2]."
+      ],
+      "downstream_consequences": [
+        "Other segments disappear from the implied scale of the buyer."
+      ],
+      "incorrect_scope": "consolidated",
+      "span": {
+        "start": 48,
+        "end": 60
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Segment sales presented as group sales.",
+      "financial_reasoning": "The segment table assigns $1,667 million to Computing and Graphics. Group revenue was $2,801 million.",
+      "violated_financial_principle": "Identify the reporting perimeter for the selected row.",
+      "financial_impact": "Other segments disappear from the implied scale of the buyer."
+    },
+    "correct_answer": {
+      "correct_claim": "Alongside the Xilinx announcement, AMD reported Computing and Graphics segment net revenue of $1,667 million for Q3 2020 [S2].",
+      "correct_value": "1667",
+      "correct_unit": "USD million",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Xilinx and AMD",
+          "document_title": "Creating the Industry’s High Performance Computing Leader — AMD to Acquire Xilinx",
+          "document_type": "Form 8-K, Exhibit 99.1, investor presentation",
+          "publication_date": "2020-10-28",
+          "accession_number": "0001104659-20-118669",
+          "url": "https://www.sec.gov/Archives/edgar/data/743988/000110465920118669/tm2034313d2_ex99-1.htm",
+          "location": "Slide 21, Transaction Summary, consideration and ownership",
+          "evidence_excerpt": "enterprise value of $35 billion … 1.7234 shares of AMD common stock … 74% AMD and 26% Xilinx",
+          "document_date": "2020-10-27",
+          "publication_basis": "EDGAR filing date for the exhibit. The presentation is dated October 27.",
+          "explanation": "Identifies the transaction parties and the announced terms."
+        },
+        {
+          "source_id": "S2",
+          "company": "AMD",
+          "document_title": "AMD Reports Third Quarter 2020 Financial Results",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2020-10-27",
+          "accession_number": null,
+          "url": "https://ir.amd.com/news-events/press-releases/detail/976/amd-reports-third-quarter-2020-financial-results",
+          "location": "Q3 2020 GAAP and non-GAAP summaries and segment table, Computing and Graphics, three months ended September 26 (USD millions)",
+          "evidence_excerpt": "Revenue ($M) $2,801 … Operating income ($M) $449 … Net income ($M) $390 … Non-GAAP net income was $501 million … Net revenue $ 1,667 … Operating income $ 384",
+          "explanation": "The segment table assigns $1,667 million to Computing and Graphics. Group revenue was $2,801 million."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "semantic",
+      "repair_type_reason": "Determine which segment the cited revenue row covers within the issuer’s reporting structure.",
+      "instruction": "Replace “consolidated” with “Computing and Graphics segment” using S2. The segment table assigns $1,667 million to Computing and Graphics. Group revenue was $2,801 million. Preserve the period, AMD and $1,667 million. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Alongside the Xilinx announcement, AMD reported Computing and Graphics segment net revenue of $1,667 million for Q3 2020 [S2].",
+      "corrected_values": {
+        "replacement_text": "Computing and Graphics segment",
+        "value": "1667",
+        "unit": "USD million"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the period, AMD and $1,667 million."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-037",
+    "original_report_excerpt": "CVS Health offered $154.00 in cash and 0.8378 CVS Health shares per Aetna share [S1].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F2",
+      "secondary_rules": [],
+      "error_type": "Transposed cash amount",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "$154.00",
+      "incorrect_value": "154.00",
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "CVS Health offered $154.00 in cash and 0.8378 CVS Health shares per Aetna share [S1]."
+      ],
+      "downstream_consequences": [
+        "The stated cash requirement is $9 too high per share."
+      ],
+      "span": {
+        "start": 19,
+        "end": 26
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Transposed cash amount.",
+      "financial_reasoning": "The announced cash leg is $145.00 for one Aetna share. The ratio is separate.",
+      "violated_financial_principle": "Quote the contractual cash and stock legs separately.",
+      "financial_impact": "The stated cash requirement is $9 too high per share."
+    },
+    "correct_answer": {
+      "correct_claim": "CVS Health offered $145.00 in cash and 0.8378 CVS Health shares per Aetna share [S1].",
+      "correct_value": "145.00",
+      "correct_unit": "USD per Aetna share",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "CVS Health",
+          "document_title": "CVS Health to Acquire Aetna; Combination to Provide Consumers with a Better Experience, Reduced Costs and Improved Access to Health Care Experts in Homes and Communities Across the Country",
+          "document_type": "Issuer press release",
+          "publication_date": "2017-12-03",
+          "accession_number": null,
+          "url": "https://investors.cvshealth.com/news/news-details/2017/CVS-Health-to-Acquire-Aetna-Combination-to-Provide-Consumers-with-a-Better-Experience-Reduced-Costs-and-Improved-Access-to-Health-Care-Experts-in-Homes-and-Communities-Across-the-Country/default.aspx",
+          "location": "Second opening paragraph, merger consideration for each Aetna share",
+          "evidence_excerpt": "$145.00 per share in cash … 0.8378 CVS Health shares",
+          "explanation": "The announced cash leg is $145.00 for one Aetna share. The ratio is separate."
+        }
+      ],
+      "record_basis": [],
+      "precision": {
+        "places": 2,
+        "mode": "as disclosed"
+      }
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "The disclosed cash amount and unchanged stock ratio uniquely identify the payment terms.",
+      "instruction": "Replace “$154.00” with “$145.00” using S1. The announced cash leg is $145.00 for one Aetna share. The ratio is separate. Preserve the 0.8378 exchange ratio. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "required_evidence": [
+        "S1"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S1 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "CVS Health offered $145.00 in cash and 0.8378 CVS Health shares per Aetna share [S1].",
+      "corrected_values": {
+        "replacement_text": "$145.00",
+        "value": "145.00",
+        "unit": "USD per Aetna share"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the 0.8378 exchange ratio."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  },
+  {
+    "case_id": "MA-040",
+    "original_report_excerpt": "Microsoft proposed to acquire Activision Blizzard for $95.00 per share [S1]. Microsoft recorded $168,088 million in revenue in FY2022 [S2].",
+    "error_detection": {
+      "has_error": true,
+      "primary_rule": "F5",
+      "secondary_rules": [],
+      "error_type": "Prior year revenue moved forward",
+      "expected_verdict": "FAIL",
+      "expected_system_action": "REPAIR_AND_REVALIDATE"
+    },
+    "error_localization": {
+      "field_path": "/report_excerpt",
+      "incorrect_text": "FY2022",
+      "incorrect_value": null,
+      "incorrect_formula": null,
+      "incorrect_input": null,
+      "incorrect_reference": null,
+      "affected_claims": [
+        "Microsoft proposed to acquire Activision Blizzard for $95.00 per share [S1]. Microsoft recorded $168,088 million in revenue in FY2022 [S2]."
+      ],
+      "downstream_consequences": [
+        "A prior-year amount would depress the apparent revenue base in the bid year."
+      ],
+      "incorrect_period": "FY2022",
+      "span": {
+        "start": 127,
+        "end": 133
+      }
+    },
+    "error_explanation": {
+      "root_cause": "Prior year revenue moved forward.",
+      "financial_reasoning": "The GAAP comparison shows $168,088 million in FY2021 and $198,270 million in FY2022.",
+      "violated_financial_principle": "Label the historical observation with its fiscal year.",
+      "financial_impact": "A prior-year amount would depress the apparent revenue base in the bid year."
+    },
+    "correct_answer": {
+      "correct_claim": "Microsoft proposed to acquire Activision Blizzard for $95.00 per share [S1]. Microsoft recorded $168,088 million in revenue in FY2021 [S2].",
+      "correct_value": "168088",
+      "correct_unit": "USD million",
+      "correct_formula": null,
+      "correct_inputs": {},
+      "calculation_steps": [],
+      "supporting_evidence": [
+        {
+          "source_id": "S1",
+          "company": "Microsoft",
+          "document_title": "Microsoft to acquire Activision Blizzard to bring the joy and community of gaming to everyone, across every device",
+          "document_type": "Issuer press release",
+          "publication_date": "2022-01-18",
+          "accession_number": null,
+          "url": "https://news.microsoft.com/source/2022/01/18/microsoft-to-acquire-activision-blizzard-to-bring-the-joy-and-community-of-gaming-to-everyone-across-every-device/",
+          "location": "Offer paragraph and closing conditions before the conference call",
+          "evidence_excerpt": "$95.00 per share … $68.7 billion … subject to customary closing conditions and completion of regulatory review and Activision Blizzard’s shareholder approval",
+          "explanation": "Identifies the transaction parties and the announced terms."
+        },
+        {
+          "source_id": "S2",
+          "company": "Microsoft",
+          "document_title": "Microsoft Cloud Strength Drives Fourth Quarter Results",
+          "document_type": "Issuer earnings release",
+          "publication_date": "2022-07-26",
+          "accession_number": null,
+          "url": "https://www.microsoft.com/en-us/Investor/earnings/FY-2022-Q4/press-release-webcast",
+          "location": "Fiscal year reconciliation, GAAP rows, Revenue / Operating Income / Net Income (USD millions)",
+          "evidence_excerpt": "2021 As Reported (GAAP) $168,088 $69,916 $61,271 … 2022 As Reported (GAAP) $198,270 $83,383 $72,738",
+          "explanation": "The GAAP comparison shows $168,088 million in FY2021 and $198,270 million in FY2022."
+        }
+      ],
+      "policy_basis": {
+        "requirement": "Prepare a historical financial profile using the cited observation. Retain the disclosed figure and identify what it measures."
+      },
+      "record_basis": []
+    },
+    "expected_repair_instruction": {
+      "repairable": true,
+      "repair_type": "deterministic",
+      "repair_type_reason": "Match the unchanged revenue amount to its explicit fiscal-year row.",
+      "instruction": "Replace “FY2022” with “FY2021” using S2. The GAAP comparison shows $168,088 million in FY2021 and $198,270 million in FY2022. Preserve the $95.00 offer and $168,088 million revenue observation. Recheck the revised claim against the cited disclosure and the task scope.",
+      "required_actions": [
+        "Apply the specified replacement to the excerpt only.",
+        "Check the unchanged terms and the revised statement against the source packet."
+      ],
+      "fields_to_modify": [
+        "/report_excerpt"
+      ],
+      "fields_to_preserve": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "required_evidence": [
+        "S1",
+        "S2"
+      ],
+      "affected_calculations": [],
+      "required_revalidation": [
+        "Check the replacement against S2 and confirm that all other terms remain intact."
+      ]
+    },
+    "expected_repair_result": {
+      "corrected_report_excerpt": "Microsoft proposed to acquire Activision Blizzard for $95.00 per share [S1]. Microsoft recorded $168,088 million in revenue in FY2021 [S2].",
+      "corrected_values": {
+        "replacement_text": "FY2021",
+        "value": "168088",
+        "unit": "USD million"
+      },
+      "corrected_formulas": {},
+      "corrected_inputs": {},
+      "corrected_references": [
+        "S1",
+        "S2"
+      ],
+      "expected_downstream_changes": [
+        "Update only the affected statement."
+      ],
+      "expected_post_repair_verdict": "PASS",
+      "acceptable_variations": [
+        "Equivalent prose and citation formatting with the same scope and provenance."
+      ],
+      "prohibited_changes": [
+        "Change the reported basis or unrelated terms to justify the original wording."
+      ]
+    },
+    "repair_safety": {
+      "invariants": [
+        "the $95.00 offer and $168,088 million revenue observation."
+      ],
+      "must_not_modify": [
+        "/transaction",
+        "/research_cutoff",
+        "/sources",
+        "/task_policy"
+      ],
+      "must_not_invent": [
+        "Public disclosures, agent events, review decisions or timestamps."
+      ],
+      "required_human_review": false,
+      "expected_escalation": null
+    },
+    "synthetic_error": true,
+    "independent_review_status": "pending"
+  }
+]
