@@ -246,7 +246,15 @@ def fact(ctx, key, rule, previous):
         return block(rule, key, bad)
     if not f.concept or not f.scope or (f.concept, f.scope) != (s.concept, s.scope):
         return out("CONCEPT_OR_SCOPE_NOT_CONFIRMED")
-    for attr in ("kind", "share_class", "tax", "prices", "ownership", "measure"):
+    for attr in (
+        "kind",
+        "share_class",
+        "tax",
+        "prices",
+        "ownership",
+        "measure",
+        "measurement_period",
+    ):
         if getattr(f, attr) != getattr(s, attr):
             return out("INPUT_BASIS_UNCONFIRMED", attr)
     if numeric(s) is None:

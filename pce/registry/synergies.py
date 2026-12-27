@@ -20,17 +20,6 @@ def _year(f):
 def _combined(c, facts, values):
     _year(next(iter(facts.values())))
     require(c.result.kind == "forecast", "FORECAST_RESULT_REQUIRED")
-    if c.result.role:
-        require(c.result.role == "combined", "WRONG_RESULT_PARTY", True)
-    if c.result.entity:
-        require(
-            all(
-                f.entity == c.result.entity
-                for f in facts.values()
-                if f.role == "combined"
-            ),
-            "COMBINED_ENTITY_REVIEW",
-        )
     if c.result.tax:
         expected = (
             "post"
@@ -267,6 +256,7 @@ SPECS = [
         nonnegative=("intercompany_sales", "revenue_synergies"),
         check=_combined,
         variant="full_year",
+        output_roles=("combined",),
         complete=True,
         repair=False,
     ),
@@ -291,6 +281,7 @@ SPECS = [
         check=_combined,
         nonnegative=("cost_synergies", "revenue_synergies", "integration_costs"),
         variant="full_year_unadjusted",
+        output_roles=("combined",),
         complete=True,
         repair=False,
     ),
@@ -317,6 +308,7 @@ SPECS = [
         fractions=("tax_rate",),
         nonnegative=("integration_costs",),
         variant="full_year_common",
+        output_roles=("combined",),
         complete=True,
         repair=False,
     ),
@@ -361,6 +353,7 @@ SPECS = [
         "Same share class and positive standalone buyer EPS. No exchange-rate conversion.",
         check=_combined,
         positive=("buyer_eps",),
+        output_roles=("buyer", "combined"),
         variant="annual_diluted",
     ),
     Spec(
@@ -391,6 +384,7 @@ SPECS = [
         prices=True,
         mixed=True,
         variant="buyer_surplus",
+        output_roles=("buyer",),
         complete=True,
         repair=False,
     ),

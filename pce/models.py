@@ -39,6 +39,8 @@ class FinancialFact(Model):
     tax: Literal["pre", "post"] | None = None
     ownership: Literal["firm", "equity"] | None = None
     measure: str | None = None
+    # Explicit earnings/flow basis, separate from the reported observation date.
+    measurement_period: Literal["FY", "CY", "Q", "YTD", "TTM", "LTM"] | None = None
 
 
 class Evidence(Model):
@@ -78,6 +80,7 @@ class CalculationPolicy(Model):
     adjustments_complete: bool = False
     variant: str | None = None
     valuation_date: date | None = None
+    output_participants: dict[str, str] = Field(default_factory=dict)
     schedules: dict[str, list[str]] = Field(default_factory=dict)
 
 

@@ -79,10 +79,6 @@ def _magnitudes(values):
 
 def _issued_class(c, facts, values):
     buyer = facts.get("buyer_share_price") or facts["exchange_ratio"]
-    if c.result.role:
-        require(c.result.role == "buyer", "WRONG_RESULT_PARTY", True)
-    if c.result.entity:
-        require(c.result.entity == buyer.entity, "ISSUER_ALIAS_REVIEW")
     if c.result.share_class:
         require(
             c.result.share_class == buyer.share_class, "ISSUED_CLASS_MISMATCH", True
@@ -254,6 +250,7 @@ SPECS = [
         "Same-date floating ratio tagged with the buyer share class. Exclude collars. For a fixed ratio bind the contract directly in 64.",
         positive=("buyer_share_price", "stock_value_per_target_share"),
         variant="fixed_value",
+        output_roles=("buyer",),
         check=_issued_class,
     ),
     Spec(
@@ -290,6 +287,8 @@ SPECS = [
         "Same close and block. Exclude assumed debt and contingent payments.",
         domain=_magnitudes,
         variant="cash_plus_stock",
+        output_roles=("buyer", "target"),
+        additional_participants=True,
     ),
     Spec(
         64,
@@ -305,6 +304,7 @@ SPECS = [
         "Use fixed contractual or settled floating ratio for stock-eligible shares. Exclude fractional settlement.",
         positive=("shares_acquired", "exchange_ratio"),
         variant="settled_ratio",
+        output_roles=("buyer",),
         check=_issued_class,
     ),
     Spec(
@@ -472,6 +472,7 @@ SPECS = [
         nonnegative=("debt_issued", "debt_repaid"),
         complete=True,
         variant="closing_bridge",
+        output_roles=("combined",),
     ),
     Spec(
         76,

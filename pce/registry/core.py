@@ -46,6 +46,8 @@ class Spec:
     formula: str  # canonical arithmetic, or readable notation for custom compute
     limits: str  # methodology and limitations
     period: str = "same"  # same, end (flow(s) and matching closing instant), custom
+    output_roles: tuple[str, ...] = ()  # mandatory policy for multi-party definitions
+    additional_participants: bool = False
     positive: tuple[str, ...] = ()
     nonnegative: tuple[str, ...] = ()
     fractions: tuple[str, ...] = ()  # closed [0,1]

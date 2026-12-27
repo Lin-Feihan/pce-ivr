@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from ..facts import factor, numeric, period, units
-from .core import require
+from .core import Issue, require
 
 
 def values_for(c, fs, required):
@@ -89,6 +89,86 @@ def dimensions(spec, inputs, facts, output):
     require(len(currencies) <= 1, "FX_BASIS_REQUIRED")
 
 
+def _result_party(ctx, spec, parties):
+    """An input role is evidence of identity, not permission to own every result."""
+    c = ctx.claim.calculation
+    out = c.result
+    entity = ctx.aliases.get(out.entity, out.entity)
+    if len(parties) == 1:
+        role, owner = next(iter(parties.items()))
+        if role and out.role:
+            require(out.role == role, "WRONG_RESULT_PARTY", True)
+        if out.entity:
+            require(entity == owner, "OUTPUT_ENTITY_MISMATCH", True)
+        return
+
+    require(spec.output_roles, "OUTPUT_ROLE_POLICY_REQUIRED")
+    allowed = {role: parties[role] for role in spec.output_roles if role in parties}
+    if spec.additional_participants:
+        # Only the reviewer's calculation policy can introduce an extra identity.
+        # It cannot remap an already evidenced buyer or target.
+        for role, name in c.output_participants.items():
+            require(role.strip() and name.strip(), "PARTICIPANT_POLICY_INCOMPLETE")
+            participant = ctx.aliases.get(name, name)
+            require(
+                role not in parties or parties[role] == participant,
+                "PARTICIPANT_POLICY_CONFLICT",
+                True,
+            )
+            allowed[role] = participant
+    if out.role and out.role not in allowed:
+        if spec.additional_participants:
+            raise Issue("OUTPUT_PARTICIPANT_UNCONFIRMED")
+        raise Issue("WRONG_RESULT_PARTY", fail=True)
+    require(out.entity and out.entity.strip(), "OUTPUT_ENTITY_REQUIRED")
+    if out.role:
+        require(entity == allowed[out.role], "OUTPUT_PARTY_MISMATCH", True)
+    else:
+        # Unique attribution can be inferred from a known identity. An unfamiliar
+        # party to a mixed offer needs independent confirmation of its role.
+        matches = sum(owner == entity for owner in allowed.values())
+        if not matches and not spec.additional_participants:
+            raise Issue("OUTPUT_ENTITY_MISMATCH", fail=True)
+        require(matches == 1, "OUTPUT_PARTICIPANT_UNCONFIRMED")
+
+
+def _basis(label):
+    return "TTM" if label == "LTM" else label
+
+
+def measurement(c, point, flow):
+    """Check the stock observation and the measurement window independently."""
+    out = c.result
+    if c.valuation_date:
+        require(c.valuation_date == point.end, "VALUATION_DATE_MISMATCH", True)
+    for fact in (out, point, flow):
+        if fact.measurement_period:
+            require(
+                _basis(fact.measurement_period) == _basis(flow.period),
+                "MEASUREMENT_PERIOD_MISMATCH",
+                True,
+            )
+    if not (out.period or out.start or out.end):
+        return
+    require(period(out), "OUTPUT_PERIOD_REQUIRED")
+    if out.period == "instant":
+        require(out.end == point.end, "OUTPUT_DATE_MISMATCH", True)
+        return
+    if out.period == "Q" and flow.period != "Q":
+        # A quarter label alone could mean a reporting date or three months
+        # of earnings. Do not infer an annual denominator from a shared end.
+        require(out.end == point.end, "OUTPUT_DATE_MISMATCH", True)
+        require(89 <= (out.end - out.start).days + 1 <= 98, "QUARTER_LENGTH_REVIEW")
+        require(out.measurement_period, "QUARTER_MEASUREMENT_BASIS_REQUIRED")
+        return
+    require(
+        (out.start, out.end) == (flow.start, flow.end),
+        "OUTPUT_MEASUREMENT_WINDOW_MISMATCH",
+        True,
+    )
+    require(_basis(out.period) == _basis(flow.period), "MEASUREMENT_BASIS_REVIEW")
+
+
 def consistency(ctx, spec, inputs, facts, values):
     c = ctx.claim.calculation
     output = c.result
@@ -129,6 +209,7 @@ def consistency(ctx, spec, inputs, facts, values):
     require(len(scopes) == 1, "SCOPE_MISMATCH", True)
     if "buyer" in parties and "target" in parties:
         require(parties["buyer"] != parties["target"], "PARTIES_NOT_DISTINCT", True)
+    _result_party(ctx, spec, parties)
     require(all(len(v) <= 1 for v in classes.values()), "SHARE_CLASS_MISMATCH", True)
     if spec.period == "same":
         require(len({period(f) for f in facts.values()}) == 1, "PERIOD_MISMATCH", True)
@@ -139,6 +220,9 @@ def consistency(ctx, spec, inputs, facts, values):
             "PERIOD_MISMATCH",
             True,
         )
+        point = next(f for f in facts.values() if f.period == "instant")
+        flow = next(f for f in facts.values() if f.period != "instant")
+        measurement(c, point, flow)
     if spec.check:
         spec.check(c, facts, values)
     if output.concept:
@@ -166,18 +250,6 @@ def consistency(ctx, spec, inputs, facts, values):
         )
     if output.scope:
         require(output.scope in scopes, "OUTPUT_SCOPE_MISMATCH", True)
-    if output.role and output.role in parties and output.entity:
-        require(
-            ctx.aliases.get(output.entity, output.entity) == parties[output.role],
-            "OUTPUT_PARTY_MISMATCH",
-            True,
-        )
-    if output.entity and len(parties) == 1:
-        require(
-            ctx.aliases.get(output.entity, output.entity) in parties.values(),
-            "OUTPUT_ENTITY_MISMATCH",
-            True,
-        )
     if output.share_class and len(classes) == 1:
         require(
             output.share_class in next(iter(classes.values())),
@@ -218,11 +290,5 @@ def consistency(ctx, spec, inputs, facts, values):
             require(
                 period(output) == period(next(iter(facts.values()))),
                 "OUTPUT_PERIOD_MISMATCH",
-                True,
-            )
-        elif spec.period == "end":
-            require(
-                output.end == next(iter(facts.values())).end,
-                "OUTPUT_DATE_MISMATCH",
                 True,
             )

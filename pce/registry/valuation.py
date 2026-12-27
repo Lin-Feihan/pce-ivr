@@ -3,6 +3,7 @@
 import keyword
 import re
 
+from .consistency import measurement
 from .core import Input, Spec, require
 
 POINT = Input(time="instant")
@@ -10,13 +11,13 @@ PRICE = Input("per_share", "instant", share=True)
 SHARES = Input("count", "instant", share=True)
 
 
-def _as_of(c, facts, values):
-    if c.result.period:
+def _as_of(c, facts, values, *, measured=False):
+    if c.result.period and not measured:
         require(c.result.period == "instant", "VALUATION_RESULT_DATE_REQUIRED", True)
     for role, f in facts.items():
         if f.period == "instant" and c.valuation_date:
             require(f.end == c.valuation_date, "VALUATION_DATE_MISMATCH", True)
-        if f.period == "instant" and c.result.end:
+        if f.period == "instant" and c.result.end and not measured:
             require(f.end == c.result.end, "RESULT_DATE_MISMATCH", True)
         if role == "share_price":
             require(f.kind == "historical", "CURRENT_QUOTE_REQUIRED")
@@ -32,12 +33,13 @@ def _as_of(c, facts, values):
 
 
 def _annual(c, facts, values):
-    _as_of(c, facts, values)
+    _as_of(c, facts, values, measured=True)
     point = next((f for f in facts.values() if f.period == "instant"), None)
     flow = next((f for f in facts.values() if f.period != "instant"), None)
     require(
         point and flow and flow.start and flow.end and point.end, "EV_FLOW_MISMATCH"
     )
+    measurement(c, point, flow)
     require(point.kind != "forecast", "CURRENT_VALUATION_REQUIRED")
     require(flow.period in ("FY", "CY", "TTM", "LTM"), "ANNUAL_FLOW_REQUIRED")
     require(

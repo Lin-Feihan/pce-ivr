@@ -113,6 +113,13 @@
           "default": null,
           "title": "Valuation Date"
         },
+        "output_participants": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Output Participants",
+          "type": "object"
+        },
         "schedules": {
           "additionalProperties": {
             "items": {
@@ -665,6 +672,26 @@
           ],
           "default": null,
           "title": "Measure"
+        },
+        "measurement_period": {
+          "anyOf": [
+            {
+              "enum": [
+                "FY",
+                "CY",
+                "Q",
+                "YTD",
+                "TTM",
+                "LTM"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measurement Period"
         }
       },
       "title": "FinancialFact",
