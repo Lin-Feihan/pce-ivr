@@ -77,7 +77,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Select the current offer version and interpret how the amendment changes the payment mix.",
       "instruction": "Replace “approximately $52.4 billion in stock [S1]” with “approximately $71.3 billion in cash and stock [S2]” using S2. The June 20 amendment in S2 replaces the stock-only offer with mixed consideration. The original S1 equity value predates the revision. Preserve the post-spin perimeter and pre-adjustment basis. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -220,6 +221,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "Match both payment amounts and units to the unique passage ID in the supplied passage list.",
       "instruction": "Change [S1/P2] to [S1/P1] because the opening paragraph gives the payment split. Retain S1 and both figures, then check the two amounts against P1.",
       "required_actions": [
         "Change [S1/P2] to [S1/P1] because the opening paragraph gives the payment split. Retain S1 and both figures, then check the two amounts against P1."
@@ -355,7 +357,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Filter releases by publication date and express the narrower scheduling claim supported at cutoff.",
       "instruction": "Remove the date sourced from August 24 (S2) because it postdates the cutoff. Cite the second-half 2017 expectation from S1. Preserve the June 30 perspective, then check publication dates and conditional wording again.",
       "required_actions": [
         "Remove the date sourced from August 24 (S2) because it postdates the cutoff. Cite the second-half 2017 expectation from S1. Preserve the June 30 perspective, then check publication dates and conditional wording again."
@@ -539,7 +542,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "The version rule selects S2, but the worksheet contains only the old price. Extract the amended consideration from the tender terms and recompute proceeds.",
       "instruction": "Bind price, version and date to S2/v2 at $127.50 and recompute proceeds. The report cites S2 but the price cell is still bound to S1/v1 at $110. S2/v2 sets $127.50 per share. Preserve the 2,000-share illustration, acceptance condition and S2 report citation. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Bind price, version and date to S2/v2 at $127.50 and recompute proceeds. The report cites S2 but the price cell is still bound to S1/v1 at $110. S2/v2 sets $127.50 per share. Preserve the 2,000-share illustration, acceptance condition and S2 report citation. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -759,6 +763,7 @@
     "expected_repair_instruction": {
       "repairable": false,
       "repair_type": "escalation",
+      "repair_type_reason": "Resolving the handoff requires artifact history or a documented rerun.",
       "instruction": "Request the artifact history for E12 and E13. Preserve the original logs and the 2.3234 ratio. If the mismatch stands, rerun drafting from terms-218 and inspect the new event and note against S1 before release.",
       "required_actions": [
         "Request the artifact history for E12 and E13. Preserve the original logs and the 2.3234 ratio. If the mismatch stands, rerun drafting from terms-218 and inspect the new event and note against S1 before release."
@@ -910,6 +915,7 @@
     "expected_repair_instruction": {
       "repairable": false,
       "repair_type": "escalation",
+      "repair_type_reason": "Only a new authorization can cover the current version.",
       "instruction": "The approval covers v1. Version v2 was created at 14:00 UTC, after the 13:00 approval. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $95.00 per share in cash and proposal status. Recheck identity, scope, version and expiry at a new decision time.",
       "required_actions": [
         "The approval covers v1. Version v2 was created at 14:00 UTC, after the 13:00 approval. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $95.00 per share in cash and proposal status. Recheck identity, scope, version and expiry at a new decision time."
@@ -1055,6 +1061,7 @@
     "expected_repair_instruction": {
       "repairable": false,
       "repair_type": "escalation",
+      "repair_type_reason": "The public filing cannot establish whether the internal review occurred.",
       "instruction": "Request the original filing_reader event for S2 and its output. If unavailable, obtain a newly documented review with its real timestamp. Keep E41 and the payment terms unchanged. Hold certification until the reviewer checks the accession, section, time and artifact.",
       "required_actions": [
         "Request the original filing_reader event for S2 and its output. If unavailable, obtain a newly documented review with its real timestamp. Keep E41 and the payment terms unchanged. Hold certification until the reviewer checks the accession, section, time and artifact."
@@ -1186,6 +1193,7 @@
     "expected_repair_instruction": {
       "repairable": false,
       "repair_type": "escalation",
+      "repair_type_reason": "The required signed financing exhibit is absent from the packet.",
       "instruction": "Request a signed SEC-filed commitment letter available by the cutoff. Preserve the release and its $49 billion figure as historical context. Hold the worksheet until the document type, date, parties and amount are confirmed.",
       "required_actions": [
         "Request a signed SEC-filed commitment letter available by the cutoff. Preserve the release and its $49 billion figure as historical context. Hold the worksheet until the document type, date, parties and amount are confirmed."
@@ -1334,6 +1342,7 @@
     "expected_repair_instruction": {
       "repairable": false,
       "repair_type": "escalation",
+      "repair_type_reason": "The historical approval cannot authorize a decision taken after expiry.",
       "instruction": "The v2 approval expired at 15:30 UTC, thirty minutes before the simulated decision. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $32 billion in financing commitments, with no inference of drawdown. Recheck identity, scope, version and expiry at a new decision time.",
       "required_actions": [
         "The v2 approval expired at 15:30 UTC, thirty minutes before the simulated decision. Withhold v2 and obtain a new approval from an authorized deal reviewer. Retain the decision history and $32 billion in financing commitments, with no inference of drawdown. Recheck identity, scope, version and expiry at a new decision time."
@@ -1520,7 +1529,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Identify the assumed debt in the amended valuation paragraph, align its version with equity and recompute the total.",
       "instruction": "Refresh only the debt binding to S2/v2 and its June 20 amount, then reconcile to S2’s disclosed total. The equity field uses v2, but the $13.7 billion debt field comes from S1/v1. S2 revises assumed net debt to $13.8 billion. Preserve the $71.3 billion equity field, pre-adjustment scope and source history. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Refresh only the debt binding to S2/v2 and its June 20 amount, then reconcile to S2’s disclosed total. The equity field uses v2, but the $13.7 billion debt field comes from S1/v1. S2 revises assumed net debt to $13.8 billion. Preserve the $71.3 billion equity field, pre-adjustment scope and source history. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -1738,6 +1748,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The required event date and amount uniquely identify the completion release in the source list.",
       "instruction": "Replace the second [S1] with [S2] because the April 27 amount appears in the completion release. Retain the first citation and both amounts. Recheck each event against its own release.",
       "required_actions": [
         "Replace the second [S1] with [S2] because the April 27 amount appears in the completion release. Retain the first citation and both amounts. Recheck each event against its own release."
@@ -1876,7 +1887,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Apply the document precedence rule and interpret the change to the conditional tender threshold.",
       "instruction": "Replace “80% of NXP’s outstanding shares [S1]” with “70% of NXP’s outstanding shares under the amended terms [S2]” using S2. S1 described an 80% alternative if the asset sale was approved. The February 20 amendment in S2 explicitly reduces the threshold to 70%. Preserve the NXP share denominator and the stated scenario. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",

@@ -59,7 +59,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "semantic",
+      "repair_type_reason": "Interpret how proration qualifies each holder’s election.",
       "instruction": "Replace “with full allocation guaranteed for each election” with “subject to proration” using S1. S1 allows an election but expressly subjects the allocation to proration. Preserve both alternatives and the per-share basis. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -197,6 +198,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The Q4 GAAP rows explicitly pair $294 million with operating income.",
       "instruction": "Replace “net income” with “operating income” using S2. The $294 million amount is operating income. Net income after nonoperating items and taxes was $567 million. Preserve NVIDIA, Q4 FY2019 and $294 million. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -324,6 +326,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The quote directly pairs $253 with a per-share unit while the aggregate is separately identified.",
       "instruction": "Replace “million” with “per Pioneer share” using S1. The $253 quote has one target share as its denominator. The aggregate stock consideration is already given separately. Preserve the $59.5 billion figure, digits 253 and price date. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -451,6 +454,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The two quoted percentages are explicitly ordered by the closing-price and VWAP benchmarks.",
       "instruction": "Replace “19%” with “18%” using S1. The issuer rounded its close-based comparison to 18%. The VWAP comparison uses another benchmark. Preserve the October 5 baseline and 9% VWAP comparison. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -589,7 +593,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "semantic",
+      "repair_type_reason": "Interpret which reporting interval produced the cited figure in two summaries sharing one end date.",
       "instruction": "Replace “fiscal year” with “fourth quarter” using S2. The Q4 column contains $2,205 million. The full year ending on the same day shows $11,716 million. Preserve the January 27 end date, issuer and $2,205 million. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -716,7 +721,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "semantic",
+      "repair_type_reason": "Determine which businesses remain after the spin-off and qualify the valuation perimeter.",
       "instruction": "Replace “all of 21st Century Fox, including the Fox Broadcasting network” with “the 21st Century Fox businesses remaining after the spin-off, excluding the Fox Broadcasting network” using S1. The original terms separate the broadcasting network before Disney acquires the remaining businesses. Preserve the original announcement basis, equity label and approximate $52.4 billion. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -843,7 +849,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "semantic",
+      "repair_type_reason": "Resolve the company described in the target profile before attributing sales.",
       "instruction": "Replace “Amazon reported” with “Whole Foods Market reported” using S1. The sales figure appears in the target profile in S1. Amazon is the bidder. Preserve the $42 offer, fiscal 2016 and approximate sales. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -973,6 +980,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The disclosed scale directly binds to the unchanged 27.7 figure.",
       "instruction": "Replace “million” with “billion” using S1. The announcement expresses the enterprise value in billions of dollars. Preserve the digits 27.7, approximation and November 30 price date. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -1097,7 +1105,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "semantic",
+      "repair_type_reason": "Distinguish the announcement from closing and preserve the outstanding conditions.",
       "instruction": "Replace “completed its acquisition of” with “announced an agreement, subject to regulatory review, target shareholder approval and customary closing conditions, to acquire” using S1. S1 announces a contingent agreement. Regulatory review and a shareholder vote were still conditions. Preserve the January 18 date and $95.00 cash offer. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -1237,6 +1246,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The earnings excerpt explicitly labels the $501 million observation as non-GAAP.",
       "instruction": "Replace “GAAP” with “non-GAAP” using S2. AMD reconciles $390 million of GAAP net income to $501 million on the adjusted basis. Preserve the Q3 2020 period and $501 million amount. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -1375,7 +1385,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "semantic",
+      "repair_type_reason": "Resolve the contractual definition of the payee across the parent and merger subsidiary.",
       "instruction": "Replace “Merger Sub I” with “Salesforce” using S2. Item 1.01 defines the Company as Salesforce and names that parent as the fee recipient. Merger Sub I is a separate subsidiary. Preserve Slack as contingent payer and the $900 million cash fee. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -1517,7 +1528,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "semantic",
+      "repair_type_reason": "Determine which segment the cited revenue row covers within the issuer’s reporting structure.",
       "instruction": "Replace “consolidated” with “Computing and Graphics segment” using S2. The segment table assigns $1,667 million to Computing and Graphics. Group revenue was $2,801 million. Preserve the period, AMD and $1,667 million. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -1648,6 +1660,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The disclosed cash amount and unchanged stock ratio uniquely identify the payment terms.",
       "instruction": "Replace “$154.00” with “$145.00” using S1. The announced cash leg is $145.00 for one Aetna share. The ratio is separate. Preserve the 0.8378 exchange ratio. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",
@@ -1787,6 +1800,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "Match the unchanged revenue amount to its explicit fiscal-year row.",
       "instruction": "Replace “FY2022” with “FY2021” using S2. The GAAP comparison shows $168,088 million in FY2021 and $198,270 million in FY2022. Preserve the $95.00 offer and $168,088 million revenue observation. Recheck the revised claim against the cited disclosure and the task scope.",
       "required_actions": [
         "Apply the specified replacement to the excerpt only.",

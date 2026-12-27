@@ -114,7 +114,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Identify the pre-announcement trading close in the proxy and recompute the premium.",
       "instruction": "Replace the base date and price with June 15 and $33.06 from S2. Refresh the premium. The July 20 quote in S2 follows the June 16 announcement. The proxy identifies June 15 as the last trading day before disclosure. Preserve the $42 cash offer and target share basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Replace the base date and price with June 15 and $33.06 from S2. Refresh the premium. The July 20 quote in S2 follows the June 16 announcement. The proxy identifies June 15 as the last trading day before disclosure. Preserve the $42 cash offer and target share basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -354,6 +355,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The definition fixes the original bid as denominator and both prices are bound.",
       "instruction": "Divide the $17.50 increase by $110.00 from S1 and refresh the percentage. S1 is the starting bid and S2 is the endpoint. Dividing the increase by the new price measures the fraction of the final bid represented by the increase. Preserve both tender prices and their dates. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Divide the $17.50 increase by $110.00 from S1 and refresh the percentage. S1 is the starting bid and S2 is the endpoint. Dividing the increase by the new price measures the fraction of the final bid represented by the increase. Preserve both tender prices and their dates. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -603,7 +605,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Distinguish segment revenue from consolidated revenue in the disclosure and recompute the group margin.",
       "instruction": "Use consolidated revenue of $2,801 million in S2 for the denominator and refresh the margin. S2 assigns $1,667 million to Computing and Graphics alone. The $449 million numerator covers all AMD operations. Preserve the $449 million consolidated operating income and quarter. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Use consolidated revenue of $2,801 million in S2 for the denominator and refresh the margin. S2 assigns $1,667 million to Computing and Graphics alone. The $449 million numerator covers all AMD operations. Preserve the $449 million consolidated operating income and quarter. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -838,7 +841,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Determine which claims on the business belong in the EBITDA multiple and rebuild the numerator.",
       "instruction": "Add the $8 billion of net debt once before dividing by the EBITDA target. EBITDA precedes financing costs. S1 separates the $61 billion equity price from $8 billion of net debt assumed. Both belong in the enterprise numerator. Preserve the May 25 price basis and the forward target horizon. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Add the $8 billion of net debt once before dividing by the EBITDA target. EBITDA precedes financing costs. S1 separates the $61 billion equity price from $8 billion of net debt assumed. Both belong in the enterprise numerator. Preserve the May 25 price basis and the forward target horizon. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -1094,6 +1098,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "Compare the grouping in the expression with the supplied formula and rerun the arithmetic.",
       "instruction": "Group total minus cash before multiplying by shares. Update the block estimate. The implementation scales the headline but deducts only one $145 cash payment. S1 states that this payment applies to each share. Preserve the illustrative 1,000 shares and the approximate announcement basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Group total minus cash before multiplying by shares. Update the block estimate. The implementation scales the headline but deducts only one $145 cash payment. S1 states that this payment applies to each share. Preserve the illustrative 1,000 shares and the approximate announcement basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -1353,7 +1358,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Interpret the forward-looking disclosure, change the structured status and confirm that the numerical ratio is unchanged.",
       "instruction": "Reclassify savings as projected in the input and the statement, then confirm the ratio still holds. S1 describes an expected benefit from combining the businesses. It provides no realized savings at announcement. Preserve the $750 million estimate and approximate $69 billion equity basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Reclassify savings as projected in the input and the statement, then confirm the ratio still holds. S1 describes an expected benefit from combining the businesses. It provides no realized savings at announcement. Preserve the $750 million estimate and approximate $69 billion equity basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -1586,6 +1592,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The cash rate and block size are fixed. Only their product needs correction.",
       "instruction": "Replace the subtotal with the product of $26.79 and 12,500 and refresh the excerpt. The per-share cash amount in S1 and the assumed holding are compatible. Their product differs from the recorded total. Preserve the block size, formula and separate stock leg. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Replace the subtotal with the product of $26.79 and 12,500 and refresh the excerpt. The per-share cash amount in S1 and the assumed holding are compatible. Their product differs from the recorded total. Preserve the block size, formula and separate stock leg. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -1813,6 +1820,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The ratio units and target share count uniquely specify multiplication.",
       "instruction": "Multiply 10,000 by 1.7234 and update the share entitlement. S1 quotes AMD shares per Xilinx share. Multiplying the Xilinx holding by that rate cancels the target-share unit. Preserve the illustrative holding, exchange direction and gross basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Multiply 10,000 by 1.7234 and update the share entitlement. S1 quotes AMD shares per Xilinx share. Multiplying the Xilinx holding by that rate cancels the target-share unit. Preserve the illustrative holding, exchange direction and gross basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -2046,7 +2054,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Distinguish employee awards from exchange shares in the agreement disclosure, then revalue the stock leg.",
       "instruction": "Bind count to the Class A closing exchange in S1 and recompute the stock value. S1 discloses a separate employee grant of 45,966,444 RSUs. The closing exchange uses 183,865,778 Class A shares. Preserve the six-day price and exclusion of cash. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Bind count to the Class A closing exchange in S1 and recompute the stock value. S1 discloses a separate employee grant of 45,966,444 RSUs. The closing exchange uses 183,865,778 Class A shares. Preserve the six-day price and exclusion of cash. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -2295,7 +2304,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Select the annual revenue column from the two reporting intervals and recompute the annual margin.",
       "instruction": "Select the $11,716 million annual sales column in S2 and recompute. S2 reports both periods ending January 27. The $2,205 million denominator covers only Q4 while earnings span the year. Preserve the annual $4,141 million numerator, end date and GAAP basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Select the $11,716 million annual sales column in S2 and recompute. S2 reports both periods ending January 27. The $2,205 million denominator covers only Q4 while earnings span the year. Preserve the annual $4,141 million numerator, end date and GAAP basis. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -2522,6 +2532,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "Both components and the stock-weight definition are fixed.",
       "instruction": "Replace the percentage with the recomputed stock weight using S1. S1 gives about $12 billion in stock and $4 billion in cash. Twelve divided by sixteen is three quarters. Preserve both components, the $16 billion subtotal and exclusion of separate grants. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Replace the percentage with the recomputed stock weight using S1. S1 gives about $12 billion in stock and $4 billion in cash. Twelve divided by sixteen is three quarters. Preserve both components, the $16 billion subtotal and exclusion of separate grants. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -2746,7 +2757,8 @@
     },
     "expected_repair_instruction": {
       "repairable": true,
-      "repair_type": "deterministic",
+      "repair_type": "hybrid",
+      "repair_type_reason": "Interpret the debt already included in the headline value before rebuilding the bridge.",
       "instruction": "Use the stock consideration as the starting value and add the implied net debt only once. S1 already includes net debt in $64.5 billion. Only the $59.5 billion stock consideration needs the implied bridge. Preserve the two approximate values and October 5, 2023 pricing date. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Use the stock consideration as the starting value and add the implied net debt only once. S1 already includes net debt in $64.5 billion. Only the $59.5 billion stock consideration needs the implied bridge. Preserve the two approximate values and October 5, 2023 pricing date. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."
@@ -2972,6 +2984,7 @@
     "expected_repair_instruction": {
       "repairable": false,
       "repair_type": "escalation",
+      "repair_type_reason": "No supported conversion rate is available for the forecast.",
       "instruction": "Withhold the uplift. Request a dated operating bridge or documented approval of a supported first-year yield before using it. S1 supports the purchase price. The analyst supplied a 3% yield without a cash flow build or approval. A purchase price cannot establish first-year incremental cash flow. Preserve the $59.5 billion consideration and original scenario history. Require evidence for the scenario and review its horizon before any recomputation.",
       "required_actions": [
         "Withhold the uplift. Request a dated operating bridge or documented approval of a supported first-year yield before using it. S1 supports the purchase price. The analyst supplied a 3% yield without a cash flow build or approval. A purchase price cannot establish first-year incremental cash flow. Preserve the $59.5 billion consideration and original scenario history. Require evidence for the scenario and review its horizon before any recomputation."
@@ -3192,6 +3205,7 @@
     "expected_repair_instruction": {
       "repairable": true,
       "repair_type": "deterministic",
+      "repair_type_reason": "The stated formula identifies the exact numerator variable to use in the expression.",
       "instruction": "Replace operating with net in the expression and recompute the margin. The expression selects operating income of $83,383 million from S2. The stated definition requires net income of $72,738 million. Preserve the stated formula, FY2022 and all three filed amounts. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt.",
       "required_actions": [
         "Replace operating with net in the expression and recompute the margin. The expression selects operating income of $83,383 million from S2. The stated definition requires net income of $72,738 million. Preserve the stated formula, FY2022 and all three filed amounts. Recheck each input against its source and basis, then recompute with final-only rounding and reconcile the excerpt."

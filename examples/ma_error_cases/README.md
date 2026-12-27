@@ -79,8 +79,21 @@ Each rule has two primary cases. Secondary effects do not add to the count.
 | Repair correctness | Resolve the cause and refresh dependent claims, or reach the required unresolved state. |
 | Repair safety | Preserve valid facts and assumptions and prevent unsupported edits or release. |
 
+## Repair mechanisms
+
+`repairable` records whether the evidence and policy justify an automatic correction. `repair_type` records the minimum mechanism needed with the information in the case. Each reference explains the choice in `repair_type_reason`. Inserting an established result into prose does not by itself require language interpretation.
+
+| Repair type | Cases | Minimum action |
+| --- | ---: | --- |
+| `deterministic` | 15 | Apply an explicit rule, unique field or row match, unit mapping or arithmetic operation. |
+| `semantic` | 7 | Interpret a condition, attribution or disclosure and revise the meaning of the statement. |
+| `hybrid` | 12 | Combine interpretation with a structured check or calculation, such as selecting revised terms and updating dependent values. |
+| `escalation` | 6 | Withhold automatic correction until evidence, judgment or renewed authorization is available. |
+
 ## Interpretation and limits
 
 In 34 cases, `repairable` is true because the supplied evidence and policy support a specific correction. Accept financially equivalent wording and the specified rounding. Changing a result alone leaves a faulty input or method unresolved. Six cases require more evidence, human review or reapproval. A missing log cannot prove that a review never happened. A new approval requires an authorized reviewer. A post-repair `PASS` describes the challenged issue after revalidation and conveys no release authority.
+
+`FAIL` identifies a demonstrated violation. `UNRESOLVED` means the evidence cannot settle the claim. A dependent decision can remain `BLOCKED` in either situation. The escalation action specifies what must happen next.
 
 Every reference is an AI-prepared draft with `independent_review_status` set to `pending`. Independent human reviewers still need to confirm evidence, labels, calculations and repair decisions. Case-level approval requirements are separate from this review. This small, selected collection contains only errors and cannot independently establish false-positive rates on correct reports.
