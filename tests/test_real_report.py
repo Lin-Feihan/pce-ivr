@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 from test_pipeline import process, sample, simple, transaction
 
-from pce.extraction import Offline
-from pce.pipeline import run
+from pce.extraction import ScriptedBackend
+from pce.pipeline import run_report_review
 from pce.revision import rewrite
 from pce.routing import Policy, Task
 
@@ -51,7 +51,7 @@ class Repair(unittest.TestCase):
         ]
         for offset, ok in ((2, True), (1, False)):
             basis["offset"] = offset
-            backend = Offline([{"text": basis["quote"], "basis": basis}])
+            backend = ScriptedBackend([{"text": basis["quote"], "basis": basis}])
             self.assertEqual(bool(rewrite(ctx, task, backend, calls, row)), ok)
 
     def test_direction(self):
@@ -136,10 +136,12 @@ class RealReport(unittest.TestCase):
             "4.5 million shares",
             "A acquired B.",
         ):
-            backend = Offline(
+            backend = ScriptedBackend(
                 [{"items": x, "skipped": {"3": "footer"} if extra else {}}]
             )
-            _, a, g = run(report + extra, Policy(mode="real-report"), s, backend)
+            _, a, g = run_report_review(
+                report + extra, Policy(mode="real-report"), s, backend
+            )
             self.assertEqual(g["decision"], "WITHHELD" if extra else "AUTHORIZED")
             self.assertEqual(bool(a["coverage_gaps"]), bool(extra))
             self.assertIn("F2", a["rounds"][0]["checks"]["a"]["executed"])

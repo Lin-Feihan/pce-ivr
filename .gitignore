@@ -51,4 +51,4 @@ history-*.json
 examples/outputs/pipeline/*
 !examples/outputs/pipeline/revised.md
 !examples/outputs/pipeline/verification.json
-!examples/outputs/pipeline/execution.json
+!examples/outputs/pipeline/release_decision.json

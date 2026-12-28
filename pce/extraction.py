@@ -70,7 +70,7 @@ class Script(DummyBackend):
         return mot, next_ctx
 
 
-class Offline:
+class ScriptedBackend:
     name = "scripted-mock"
 
     def __init__(self, responses):

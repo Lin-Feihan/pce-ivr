@@ -7,9 +7,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from pce.evidence import read_filings, resolve
-from pce.execution import Authority
-from pce.extraction import Offline
-from pce.pipeline import run
+from pce.extraction import ScriptedBackend
+from pce.pipeline import run_report_review
+from pce.records import Gate
+from pce.release_policy import Authority
 from pce.routing import Policy
 
 ROOT = Path("examples/pipeline")
@@ -26,11 +27,11 @@ def sample():
 def process(items, policy, sources, *answers, text=None, authority=None, **kwargs):
     if text is None:
         text = "\n".join(x["text"] for x in items)
-    final, a, g = run(
+    final, a, g = run_report_review(
         text,
         Policy.model_validate(policy),
         sources,
-        Offline([{"items": items}, *answers]),
+        ScriptedBackend([{"items": items}, *answers]),
         authority=authority,
         **kwargs,
     )
@@ -91,20 +92,42 @@ def approve(g, **changes):
     )
 
 
+def approve_publish(g):
+    auth = approve(g)
+    auth.gate = Gate(
+        scope="publish",
+        authorized=["chair"],
+        created=auth.created,
+        as_of=auth.as_of,
+        complete=True,
+        records=[
+            {
+                "claim": g["snapshot"],
+                "version": g["report_version"],
+                "actor": "chair",
+                "time": auth.as_of,
+                "scope": "publish",
+                "decision": "approved",
+            }
+        ],
+    )
+    return auth
+
+
 class EndToEnd(unittest.TestCase):
-    def test_E1(self):
+    def test_e1_valid_fact_needs_no_repair(self):
         _, a, g = process(*simple())
         self.assertEqual(g["decision"], "AUTHORIZED")
         self.assertEqual(len(a["calls"]), 1)
         self.assertFalse(a["edits"])
 
-    def test_E2(self):
+    def test_e2_sign_error_is_corrected_before_release(self):
         text, a, g = process(*simple("-100"))
         self.assertEqual(g["decision"], "AUTHORIZED")
         self.assertNotIn("-100", text)
         self.assertEqual(a["edits"][0]["trigger"]["code"], "DIRECTION_MISMATCH")
 
-    def test_E3(self):
+    def test_e3_revised_transaction_is_rechecked(self):
         x, p, s, answers = transaction()
         text, a, g = process(x, p, s, *answers)
         self.assertEqual(g["decision"], "AUTHORIZED")
@@ -116,7 +139,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(a["calls"][-1]["payload"]["claim"]["version"], 1)
         self.assertEqual(a["calls"][1]["payload"]["documents"]["E1"], text)
 
-    def test_E4(self):
+    def test_e4_premium_is_recomputed_after_input_repair(self):
         text, a, g = process(*sample())
         self.assertEqual(g["decision"], "AUTHORIZED")
         self.assertEqual([r["claim"] for r in a["edits"]], ["b", "premium"])
@@ -132,7 +155,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(statuses, ["BLOCKED", "FAIL", "PASS"])
 
     @unittest.skipUnless(os.getenv("XBRL_DIR"), "Requires pinned filings")
-    def test_E5(self):
+    def test_e5_filing_mismatch_blocks_fact_check(self):
         path = Path("examples/xbrl")
         filings = read_filings(Path(os.environ["XBRL_DIR"]), path / "registry.json")
         case = json.loads((path / "claims.json").read_bytes())[4]
@@ -156,7 +179,7 @@ class EndToEnd(unittest.TestCase):
         self.assertTrue(any("F7" in s and "FAIL" in s for s in g["blockers"]))
         self.assertTrue(any("F2" in s and "BLOCKED" in s for s in g["blockers"]))
 
-    def test_E6(self):
+    def test_e6_unresolved_assumption_requires_disclosure_acceptance(self):
         x, p, s, answers = transaction()
         x[0]["kind"] = "assumption"
         p["tasks"]["sale"]["review"]["scenario"] = {
@@ -194,36 +217,39 @@ class EndToEnd(unittest.TestCase):
         ]:
             self.assertEqual(go(approve(g, **change))[2]["decision"], "PENDING_REVIEW")
 
-    def test_E7(self):
+    def test_e7_publish_approval_must_match_report_version(self):
         x, p, s = simple()
         p["approval_required"] = True
         _, _, g = process(x, p, s)
         self.assertEqual(g["decision"], "PENDING_REVIEW")
-        auth = approve(g)
-        from pce.records import Gate
-
-        auth.gate = Gate(
-            scope="publish",
-            authorized=["chair"],
-            created=auth.created,
-            as_of=auth.as_of,
-            complete=True,
-            records=[
-                {
-                    "claim": g["snapshot"],
-                    "version": 0,
-                    "actor": "chair",
-                    "time": auth.as_of,
-                    "scope": "publish",
-                    "decision": "approved",
-                }
-            ],
-        )
+        auth = approve_publish(g)
         self.assertEqual(process(x, p, s, authority=auth)[2]["decision"], "AUTHORIZED")
         auth.gate.records[0].version = 1
         self.assertEqual(process(x, p, s, authority=auth)[2]["decision"], "WITHHELD")
 
-    def test_E8(self):
+    def test_revised_report_requires_fresh_publish_approval(self):
+        items, policy, sources = simple()
+        policy.update(approval_required=True, version=1)
+        _, _, v1 = process(items, policy, sources)
+        self.assertEqual(v1["report_version"], 1)
+        self.assertEqual(v1["pending"], ["T6"])
+        approval = approve_publish(v1)
+        original, _, approved = process(items, policy, sources, authority=approval)
+        self.assertEqual(approved["decision"], "AUTHORIZED")
+
+        items[0]["text"] = "The offer price is USD 100 per share."
+        policy["version"] = 2
+        revised, _, v2 = process(items, policy, sources, authority=approval)
+        self.assertNotEqual(revised, original)
+        self.assertEqual(v2["report_version"], 2)
+        self.assertNotEqual(v2["snapshot"], v1["snapshot"])
+        self.assertEqual(v2["decision"], "WITHHELD")
+        self.assertEqual(v2["blockers"], ["APPROVAL_MISSING"])
+
+        _, _, renewed = process(items, policy, sources, authority=approve_publish(v2))
+        self.assertEqual(renewed["decision"], "AUTHORIZED")
+
+    def test_e8_regression_after_repair_blocks_release(self):
         x, p, s, answers = transaction()
         another = dict(x[0], id="other", block=1, text="Other conclusion.")
         _, a, g = process(
@@ -309,7 +335,8 @@ class Boundaries(unittest.TestCase):
 
     def test_bad_schema(self):
         self.assertEqual(
-            run("x", Policy(), {}, Offline([{}]))[2]["decision"], "WITHHELD"
+            run_report_review("x", Policy(), {}, ScriptedBackend([{}]))[2]["decision"],
+            "WITHHELD",
         )
 
     def test_files(self):
@@ -346,22 +373,22 @@ class Boundaries(unittest.TestCase):
 
     def test_skipped_number(self):
         x, p, s = simple()
-        g = run(
+        g = run_report_review(
             x[0]["text"] + "\nRevenue 10",
             Policy.model_validate(p),
             s,
-            Offline([{"items": x, "skipped": {"1": "header"}}]),
+            ScriptedBackend([{"items": x, "skipped": {"1": "header"}}]),
         )[2]
         self.assertIn("skipped_numeric:1", g["blockers"])
 
     def test_overlap(self):
         x, p, s = simple()
         p["tasks"]["other"] = p["tasks"]["a"]
-        _, a, g = run(
+        _, a, g = run_report_review(
             x[0]["text"],
             Policy.model_validate(p),
             s,
-            Offline([{"items": x + [dict(x[0], id="other")]}]),
+            ScriptedBackend([{"items": x + [dict(x[0], id="other")]}]),
         )
         self.assertEqual(g["decision"], "WITHHELD")
         self.assertIn("Overlapping", str(a["issues"]))

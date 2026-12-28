@@ -100,7 +100,7 @@ The [pipeline](pce/pipeline.py) updates **one claim at a time**, refreshes depen
 
 ## Execution
 
-The [release policy](pce/execution.py) evaluates the final report version and its required check results. Changes to the report, evidence, policy, or results invalidate earlier approvals.
+The [release policy](pce/release_policy.py) evaluates the final report version and its required check results. Changes to the report, evidence, policy, or results invalidate earlier approvals.
 
 - **AUTHORIZED** — All required checks pass and any mandatory approvals are valid.
 - **AUTHORIZED_WITH_DISCLOSURE** — A financial advisor has accepted each disclosed unresolved item for this version. Those items remain unresolved in the record.
@@ -123,7 +123,7 @@ The verifier corrects one claim at a time and rechecks the full report after eac
 
 The first failure points to the price. Once that input is reliable, the verifier can identify the second error. The audit preserves both edits and all three rounds.
 
-[Revised report](examples/outputs/pipeline/revised.md) · [Verification history](examples/outputs/pipeline/verification.json) · [Simulated decision](examples/outputs/pipeline/execution.json)
+[Revised report](examples/outputs/pipeline/revised.md) · [Verification history](examples/outputs/pipeline/verification.json) · [Simulated decision](examples/outputs/pipeline/release_decision.json)
 
 ## Quick start
 
@@ -137,7 +137,7 @@ uv pip install -r requirements.txt
 
 On macOS or Linux, use `python3.12` to create the environment and replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`.
 
-Expected output is `SIMULATION AUTHORIZED []`. Choose a fresh output directory for each run. Open `history/pilot/` to compare `original.md` with `revised.md`. Inspect `verification.json` for evidence, rule outcomes, and edits. Check `execution.json` for the decision and any remaining blockers.
+Expected output is `SIMULATION AUTHORIZED []`. Choose a fresh output directory for each run. Open `history/pilot/` to compare `original.md` with `revised.md`. Inspect `verification.json` for evidence, rule outcomes, and edits. Check `release_decision.json` for the decision and any remaining blockers.
 
 ### What the demo supplies
 
@@ -157,7 +157,7 @@ The CLI currently requires all four files. An operator maps claims to tasks and 
 | [Deterministic baseline](docs/verification.md) | Structured claims, rule dependencies, independent recalculation, and [a sign error](examples/sign.json) |
 | [Inline XBRL pilot](examples/xbrl/README.md) | Arelle extracts facts from Apple FY2024 and FY2025 and Microsoft FY2025 filings. The pilot pairs real disclosures with 21 synthetic claims. |
 | [Extended checks](docs/review.md) | Evidence-grounded text repair, financial constraints, restricted Python expressions, logs, and approvals |
-| [Report tests](tests/test_pipeline.py) | Eight end-to-end scenarios, including missing transaction conditions, stale approvals, and a repair that introduces a new error |
+| [Report tests](tests/test_pipeline.py) | Nine end-to-end scenarios, including missing transaction conditions, stale approvals, and a repair that introduces a new error |
 
 Run the test suite in the same environment.
 

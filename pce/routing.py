@@ -105,7 +105,7 @@ def bind_fact(x, policy, docs):
     return None
 
 
-def route(x, p, items=None):
+def select_required_checks(x, p, items=None):
     t = p.tasks.get(x.id, Task())
     r = set(p.required + t.required + t.review.semantic)
     if x.kind == "fact" or (x.fact and not calculated(x)) or t.binding:

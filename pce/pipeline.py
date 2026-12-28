@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 
 from .evidence import fetch_https, read_filings, resolve
-from .execution import Authority, digest, execute
-from .extraction import PROMPT, Extraction, Offline, inspect
-from .revision import propose, synchronize
+from .extraction import PROMPT, Extraction, ScriptedBackend, inspect
+from .release_policy import Authority, digest, evaluate_release
+from .revision import propose_claim_revision, synchronize
 from .routing import (
     Dependency,
     Policy,
@@ -16,11 +16,11 @@ from .routing import (
     bind_fact,
     dynamic_policy,
     materialize,
-    route,
+    select_required_checks,
 )
 
 
-def run(
+def run_report_review(
     report,
     policy,
     catalog,
@@ -66,7 +66,7 @@ def run(
                 audit.get("locations"),
             ]
         )
-        final, gate = execute(
+        final, gate = evaluate_release(
             text,
             version,
             rows,
@@ -148,7 +148,7 @@ def run(
                 and x.fact.kind != x.kind
             ):
                 issues.append("INPUT_KIND_CONFLICT:" + cid)
-            plan[cid] = route(x, policy, items)
+            plan[cid] = select_required_checks(x, policy, items)
             if real and x.observed and x.observed not in x.text:
                 audit.setdefault("normalized_formulas", {})[cid] = x.observed
             if x.missing:
@@ -286,7 +286,9 @@ def run(
                     or versions[cid] >= policy.rounds
                 ):
                     continue
-                patch = propose(items[cid], h, tasks[cid], backend, calls, real=real)
+                patch = propose_claim_revision(
+                    items[cid], h, tasks[cid], backend, calls, real=real
+                )
                 if not patch:
                     continue
                 new, record, trigger = patch
@@ -353,11 +355,11 @@ def main():
     policy = Policy.model_validate(read("policy.json"))
     if args.mode:
         policy.mode = args.mode
-    final, audit, gate = run(
+    final, audit, gate = run_report_review(
         report,
         policy,
         read("sources.json"),
-        Offline(read("mock.json")),
+        ScriptedBackend(read("mock.json")),
         root=root,
         fetch=fetch_https if args.https else None,
         filings=read_filings(args.xbrl, Path("examples/xbrl/registry.json"))
@@ -372,7 +374,7 @@ def main():
         ("original.md", report),
         ("revised.md", final),
         ("verification.json", audit),
-        ("execution.json", gate),
+        ("release_decision.json", gate),
     ]:
         (args.out / name).write_bytes(
             (

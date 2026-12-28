@@ -14,7 +14,7 @@ Run the complete suite with the two data environment variables described in [the
 
 The [synthetic premium example](../examples/pipeline/) starts with USD 100, USD 80 and a reported 25% premium. The source supplies USD 90 for the unaffected price. The first pass rejects that input under F2 and blocks C2 and C7. After the price repair, C7 detects the stale premium. The second edit updates it to 11.11%.
 
-The CLI saves original.md, revised.md, verification.json and execution.json. The [archived run](../examples/outputs/pipeline/) omits the duplicate original. Compare the three rounds, input versions, edits and final snapshot. Timestamps, run IDs and file line endings can vary. AUTHORIZED here describes a simulated decision only. Independent repair evaluation remains pending.
+The CLI saves original.md, revised.md, verification.json and release_decision.json. The [archived run](../examples/outputs/pipeline/) omits the duplicate original. Compare the three rounds, input versions, edits and final snapshot. Timestamps, run IDs and file line endings can vary. AUTHORIZED here describes a simulated decision only. Independent repair evaluation remains pending.
 
 ## Real-report mode
 
@@ -45,11 +45,11 @@ The CLI requires scripted responses. The operator maps reference IDs to source f
 
 - extraction.py checks for digits outside located values, linked dates, entity identifiers and citation markers, including gaps inside processed lines. Explicit currency, scale and unit mismatches block release. These conservative checks can flag unrelated numbers. They cannot detect every wording change or missing nonnumeric assertion.
 - evidence.py records source retrieval status. routing.py treats every supplied citation as required. A missing source leaves T1.1 unresolved even when another citation is available.
-- pipeline.py coordinates full reruns. revision.py proposes edits and checks text anchors. execution.py binds simulated decisions to the reviewed snapshot.
+- pipeline.py coordinates full reruns. revision.py proposes edits and checks text anchors. release_policy.py binds simulated decisions to the reviewed snapshot.
 
 ## Authorization
 
-All outputs are simulations. delivery_permitted is always false. There is no transport. Inspect execution.json for blockers and disclosures before interpreting revised.md. A withheld candidate is not ready for delivery.
+All outputs are simulations. delivery_permitted is always false. There is no transport. Inspect release_decision.json for blockers and disclosures before interpreting revised.md. A withheld candidate is not ready for delivery.
 
 To replay a simulated review, pass --authority FILE using Authority.model_json_schema(). Bind each decision to the execution snapshot in claim, the report version in version, the exact disclosure key in item and scope accept_uncertainty. Include a nonempty reason, actor, timestamp and decision. Include the designated advisor list, creation time and review cutoff. If approval_required is true, also supply a complete publish gate bound to the same snapshot and time window. Identity, record integrity and clock trust are simulated. No approval is generated. Changing report text, evidence, policy, extraction, versions or rule outcomes invalidates the old binding. A disclosure acceptance cannot remove a failure or blocked dependency. Records and excerpts may contain confidential material. Keep run directories private.
 

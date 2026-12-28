@@ -29,7 +29,7 @@ def digest(data):
     ).hexdigest()
 
 
-def execute(
+def evaluate_release(
     report,
     version,
     rows,

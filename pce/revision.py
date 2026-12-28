@@ -55,7 +55,7 @@ def rewrite(ctx, task, backend, calls, row):
     )
 
 
-def propose(x, h, task, backend, calls, *, real=False):
+def propose_claim_revision(x, h, task, backend, calls, *, real=False):
     rows = h.attempts[-1].results
     bad = [r for r in rows if r.verdict == "FAIL"]
     if not bad or any(
