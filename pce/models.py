@@ -93,6 +93,7 @@ class Calculation(CalculationPolicy):
 
 class Claim(Model):
     id: str
+    conditions: list[str] = Field(default_factory=list)
     version: int = Field(0, ge=0)
     text: str
     extraction: str

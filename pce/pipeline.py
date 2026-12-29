@@ -4,8 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
+from .coverage import review_extraction
 from .evidence import fetch_https, read_filings, resolve
-from .extraction import PROMPT, Extraction, ScriptedBackend, inspect
+from .extraction import ScriptedBackend
 from .release_policy import Authority, digest, evaluate_release
 from .revision import propose_claim_revision, synchronize
 from .routing import (
@@ -39,7 +40,6 @@ def run_report_review(
     rows = []
     version = policy.version
     real = policy.mode == "real-report"
-    gaps = []
     checkpoint = None
     audit = {
         "original": report,
@@ -50,12 +50,7 @@ def run_report_review(
         "calls": backend.calls,
     }
 
-    if real:
-        audit["coverage_gaps"] = gaps
-
     def finish(text):
-        if real and gaps:
-            issues.append("COVERAGE_GAP")
         audit["final_version"] = version
         binding = digest(
             [
@@ -63,6 +58,7 @@ def run_report_review(
                 audit["policy"],
                 audit.get("evidence"),
                 audit.get("extraction"),
+                audit.get("coverage_status"),
                 audit.get("locations"),
             ]
         )
@@ -96,27 +92,12 @@ def run_report_review(
         return finish(text)
 
     try:
-        batch = backend.instruct(
-            PROMPT
-            + (
-                " Ignore section and list numbering, citation markers and document IDs. "
-                "For stated calculations, observed may normalize the expression to input role names."
-                if real
-                else ""
-            ),
-            {"blocks": dict(enumerate(lines)), "references": sorted(catalog)},
-            Extraction,
-        )
-        audit["extraction"] = batch.model_dump(mode="json")
-        expected = set(policy.tasks)
-        if real:
-            policy = dynamic_policy(policy, batch.items)
-        issues, order = inspect(lines, batch, policy.tasks, gaps=gaps if real else None)
-        items = {x.id: x.model_copy(deep=True) for x in batch.items}
-        if expected - set(items):
-            issues.append("EXPECTED_CLAIM_MISSING")
+        batch, order, issues = review_extraction(lines, policy, catalog, backend, audit)
         if issues:
             return finish(report)
+        if real:
+            policy = dynamic_policy(policy, batch.items)
+        items = {x.id: x.model_copy(deep=True) for x in batch.items}
         ids = set()
         tasks = {}
         for cid in order:
@@ -151,12 +132,6 @@ def run_report_review(
             plan[cid] = select_required_checks(x, policy, items)
             if real and x.observed and x.observed not in x.text:
                 audit.setdefault("normalized_formulas", {})[cid] = x.observed
-            if x.missing:
-                if real:
-                    gaps.append(
-                        {"claim": cid, "reason": "missing_fields", "fields": x.missing}
-                    )
-                audit.setdefault("missing", {})[cid] = x.missing
         docs, manifest = resolve(ids, catalog, root, fetch, filings)
         if real:
             for cid in order:

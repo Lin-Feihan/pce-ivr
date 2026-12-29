@@ -47,6 +47,7 @@ class Policy(Model):
     versions: dict[str, str] = Field(default_factory=dict)
     check_http: bool = False
     approval_required: bool = False
+    extraction_rounds: int = Field(default=2, ge=0, le=2)
     rounds: int = Field(default=2, ge=0, le=2)
     version: int = Field(default=0, ge=0)
 
@@ -230,6 +231,7 @@ def materialize(x, items, version, p, docs, plan, upstream=None):
         id=x.id,
         version=version,
         text=x.text,
+        conditions=x.conditions,
         extraction="scripted Mellea instruct",
         citations=x.references,
         downstream=[

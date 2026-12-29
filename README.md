@@ -27,6 +27,8 @@ Extraction must preserve mistakes. If a report says sales fell by 0.5%, the extr
 
 ## Validate
 
+Before financial checks, [coverage review](pce/coverage.py) compares the original report with the extracted claims. Python checks spans, numbers and explicit qualifications. A separate Mellea call reviews the whole report, including skipped blocks. The offline example scripts that response. Unresolved gaps or a missing or invalid review stop processing for human review. [See the response order and audit fields](docs/pipeline.md#extraction-coverage).
+
 The [rule router](pce/routing.py) selects checks from the claim type, fields, dependencies, and task policy. It fixes the required checks before validation. The [evidence resolver](pce/evidence.py) uses the supplied source catalog to locate documents and financial data. Mellea’s `validate()` runs custom `Requirement` functions against that evidence.
 
 The **20 checks** below fall into three groups. Each claim receives the applicable subset. The method codes describe how the system reaches a judgment.
@@ -144,7 +146,7 @@ Expected output is `SIMULATION AUTHORIZED []`. Choose a fresh output directory f
 | Input | Role |
 | --- | --- |
 | [report.md](examples/pipeline/report.md) | The original report in UTF-8 Markdown or plain text |
-| [mock.json](examples/pipeline/mock.json) | Scripted model responses. In this example it supplies the extracted claims only. |
+| [mock.json](examples/pipeline/mock.json) | Scripted extraction and independent coverage review responses |
 | [sources.json](examples/pipeline/sources.json) | A catalog mapping reference IDs to evidence, files, or URLs |
 | [policy.json](examples/pipeline/policy.json) | Task requirements, claim bindings, formula definitions, and rounding rules |
 

@@ -16,6 +16,20 @@ The [synthetic premium example](../examples/pipeline/) starts with USD 100, USD 
 
 The CLI saves original.md, revised.md, verification.json and release_decision.json. The [archived run](../examples/outputs/pipeline/) omits the duplicate original. Compare the three rounds, input versions, edits and final snapshot. Timestamps, run IDs and file line endings can vary. AUTHORIZED here describes a simulated decision only. Independent repair evaluation remains pending.
 
+## Extraction coverage
+
+In both modes the response order in mock.json is Extraction, CoverageReview, then any financial responses. Insert an Extraction patch and a fresh CoverageReview for each repair. An old script with no review now stops before financial verification. A clean scripted review is `{"gaps":[]}`. A finding for a skipped second line can look like this.
+
+```json
+{"gaps":[{"block":1,"offset":0,"text":"The board dissented.","claim":null,"missing":"Board dissent","reason":"Skipped as a transition","suggestion":"Add the board's dissent as a separate item."}]}
+```
+
+Use exact non-overlapping spans. Put verbatim qualifiers such as `["may", "up to", "subject to regulatory approval"]` in the affected item's `conditions`. Python checks each occurrence against its own span, checks unexplained text between spans and validates review excerpts and offsets. Ambiguous scope, paraphrases and meaning hidden by full-length quotations need semantic review. Scripted responses exercise the protocol only and provide no accuracy estimate.
+
+Patches supply new items or replacements with stable IDs and updated input links. They leave the report and its version unchanged. Set `extraction_rounds` in policy.json to 0, 1 or 2 (default 2). Financial repair has a separate budget. Inspect `extraction_rounds` in verification.json for snapshots, findings, review status and patches, `calls` for raw responses and feedback, and `coverage_gaps` for current findings. Check `coverage_status` even if the list is empty. Missing or invalid review and unresolved gaps require human review. Only a passing extraction feeds routing and F1, which compares claims with external evidence.
+
+For semantic rechecks the reviewer receives the prior gaps indexed by their previous round positions, the earlier extraction, the patch and the current extraction. For each prior semantic gap, include a decision such as `{"gap_index":0,"resolved":true,"field":"analysis","reason":"The revised analysis retains the forecast."}` in `resolutions`. Python verifies that the named field changed at the relevant span. Empty findings alone cannot clear an unconfirmed semantic gap. Newly covered source passages and explicitly restored approval terms can be verified by position.
+
 ## Real-report mode
 
 Strict mode remains the default. Use `python -m pce.pipeline examples/pipeline --mode real-report --out history/real` or set `"mode": "real-report"` in policy.json. The CLI option takes precedence. Both modes use the same offline Mellea workflow, financial registry and release checks.
@@ -24,7 +38,7 @@ Real-report mode routes each extracted item using its kind, financial fields, re
 
 The router can bind a unique cited field by entity (including policy aliases), concept, role, period and scope. It never infers attribution confirmation or the version used from a matching value. Provide reviewed bindings for automatic fact repairs and input lineage. Registered formulas supply their definitions. Method objectives, baseline dates, assumption limits and approval authority still require appropriate policy evidence. Curated fields work without XBRL.
 
-The audit records the plan, executed rules, unverified targets and reasons, and normalized formulas. C4 checks normalized expressions against the registry. The transcription itself still needs review when the report uses prose. Recognized headings, list markers, citations and filing identifiers do not count as amounts. Unmapped numbers, missing fields and suspected skipped assertions appear in `coverage_gaps` and block release while other checks continue. These patterns cannot guarantee complete extraction. Invalid anchors and broken dependency graphs still stop processing.
+The audit records the plan, executed rules, unverified targets and reasons, and normalized formulas. C4 checks normalized expressions against the registry. The transcription itself still needs review when the report uses prose. Recognized headings, list markers, citations and filing identifiers do not count as amounts. Unmapped numbers, missing fields, suspected skipped assertions, invalid anchors and broken dependency graphs must be resolved before financial checks.
 
 ## Repair checkpoints
 

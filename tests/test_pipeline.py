@@ -31,7 +31,7 @@ def process(items, policy, sources, *answers, text=None, authority=None, **kwarg
         text,
         Policy.model_validate(policy),
         sources,
-        ScriptedBackend([{"items": items}, *answers]),
+        ScriptedBackend([{"items": items}, {"gaps": []}, *answers]),
         authority=authority,
         **kwargs,
     )
@@ -118,7 +118,7 @@ class EndToEnd(unittest.TestCase):
     def test_e1_valid_fact_needs_no_repair(self):
         _, a, g = process(*simple())
         self.assertEqual(g["decision"], "AUTHORIZED")
-        self.assertEqual(len(a["calls"]), 1)
+        self.assertEqual(len(a["calls"]), 2)
         self.assertFalse(a["edits"])
 
     def test_e2_sign_error_is_corrected_before_release(self):
@@ -134,10 +134,10 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(text, s["E1"]["fixture"]["text"])
         self.assertEqual(
             [c["format"] for c in a["calls"]],
-            ["Extraction", "Judgment", "Revision", "Judgment"],
+            ["Extraction", "CoverageReview", "Judgment", "Revision", "Judgment"],
         )
         self.assertEqual(a["calls"][-1]["payload"]["claim"]["version"], 1)
-        self.assertEqual(a["calls"][1]["payload"]["documents"]["E1"], text)
+        self.assertEqual(a["calls"][2]["payload"]["documents"]["E1"], text)
 
     def test_e4_premium_is_recomputed_after_input_repair(self):
         text, a, g = process(*sample())
@@ -388,7 +388,7 @@ class Boundaries(unittest.TestCase):
             x[0]["text"],
             Policy.model_validate(p),
             s,
-            ScriptedBackend([{"items": x + [dict(x[0], id="other")]}]),
+            ScriptedBackend([{"items": x + [dict(x[0], id="other")]}, {"gaps": []}]),
         )
         self.assertEqual(g["decision"], "WITHHELD")
         self.assertIn("Overlapping", str(a["issues"]))
@@ -442,7 +442,7 @@ class Boundaries(unittest.TestCase):
         x, p, s, _ = transaction()
         _, a, g = process(x, p, s)
         self.assertEqual(g["decision"], "PENDING_REVIEW")
-        self.assertEqual(len(a["calls"]), 1)
+        self.assertEqual(len(a["calls"]), 2)
 
     def test_extracted_assumption(self):
         x, p, s, answers = transaction()

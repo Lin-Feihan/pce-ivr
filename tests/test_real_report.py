@@ -137,14 +137,20 @@ class RealReport(unittest.TestCase):
             "A acquired B.",
         ):
             backend = ScriptedBackend(
-                [{"items": x, "skipped": {"3": "footer"} if extra else {}}]
+                [
+                    {"items": x, "skipped": {"3": "footer"} if extra else {}},
+                    {"gaps": []},
+                ]
             )
             _, a, g = run_report_review(
                 report + extra, Policy(mode="real-report"), s, backend
             )
             self.assertEqual(g["decision"], "WITHHELD" if extra else "AUTHORIZED")
             self.assertEqual(bool(a["coverage_gaps"]), bool(extra))
-            self.assertIn("F2", a["rounds"][0]["checks"]["a"]["executed"])
+            if extra:
+                self.assertEqual(a["rounds"], [])
+            else:
+                self.assertIn("F2", a["rounds"][0]["checks"]["a"]["executed"])
         self.assertEqual(process(x, {}, s, text=report)[2]["decision"], "WITHHELD")
 
     def test_metadata_cannot_supply_a_fact_or_hide_an_amount(self):
