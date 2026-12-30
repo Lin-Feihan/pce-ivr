@@ -81,16 +81,30 @@ class Script(DummyBackend):
         return mot, next_ctx
 
 
-class ScriptedBackend:
-    name = "scripted-mock"
+class MelleaBackend:
+    """Shared structured calls through Mellea for intake, evidence and review."""
 
-    def __init__(self, responses):
-        self.stream = Script([json.dumps(r) for r in responses])
+    name = "mellea-openai-compatible"
+    json_mode = True
+
+    def __init__(self, stream):
+        self.stream = stream
         self.calls = []
+
+    @classmethod
+    def from_environment(cls):
+        from os import getenv
+
+        from mellea.backends.openai import OpenAIBackend
+
+        model = getenv("PCE_MODEL")
+        if not model or not getenv("OPENAI_API_KEY"):
+            raise ValueError("Set PCE_MODEL and OPENAI_API_KEY for the live backend")
+        return cls(OpenAIBackend(model_id=model, base_url=getenv("OPENAI_BASE_URL")))
 
     @property
     def available(self):
-        return self.stream.idx < len(self.stream.responses)
+        return True
 
     def instruct(self, prompt, payload, cls):
         session = MelleaSession(self.stream, ctx=ChatContext())
@@ -105,11 +119,19 @@ class ScriptedBackend:
                 return ValidationResult(False, reason="Invalid schema")
 
         try:
+            # OpenAI strict schemas do not accept the open-key maps used by
+            # Claim Extraction. Use its JSON mode and Mellea's schema validator.
+            options = {}
+            if self.json_mode:
+                prompt += "\nReturn a JSON object conforming to this schema:\n"
+                prompt += json.dumps(cls.model_json_schema(), ensure_ascii=False)
+                options["model_options"] = {"response_format": {"type": "json_object"}}
             output = session.instruct(
                 prompt,
                 grounding_context={"input": json.dumps(payload, ensure_ascii=False)},
-                format=cls,
+                format=None if self.json_mode else cls,
                 strategy=None,
+                **options,
             )
             entry["raw"] = output.value
             (check,) = session.validate(
@@ -126,6 +148,18 @@ class ScriptedBackend:
     def generate(self, *, prompt, payload, schema):
         cls = {"Judgment": Judgment, "Revision": Revision}[schema["title"]]
         return self.instruct(prompt, payload, cls).model_dump()
+
+
+class ScriptedBackend(MelleaBackend):
+    name = "scripted-mock"
+    json_mode = False
+
+    def __init__(self, responses):
+        super().__init__(Script([json.dumps(r) for r in responses]))
+
+    @property
+    def available(self):
+        return self.stream.idx < len(self.stream.responses)
 
 
 def locate(text, value, observed=None):

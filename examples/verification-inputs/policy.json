@@ -1,0 +1,13 @@
+{
+  "mode": "real-report",
+  "aliases": {
+    "Apple": "0000320193"
+  },
+  "tasks": {
+    "decision": {
+      "required": [
+        "T6"
+      ]
+    }
+  }
+}

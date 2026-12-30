@@ -203,13 +203,20 @@ def extract(root, config, name, taxonomy):
         }
 
 
-def load(root, config):
+def load(root, config, *, names=None, errors=None):
     cache = {}
     for name, p in config["filings"].items():
+        if names is not None and name not in names:
+            continue
         y = p["taxonomy"]
-        if y not in cache:
-            cache[y] = definitions(root, config, y)
-        yield extract(root, config, name, cache[y])
+        try:
+            if y not in cache:
+                cache[y] = definitions(root, config, y)
+            yield extract(root, config, name, cache[y])
+        except (OSError, ValueError) as exc:
+            if errors is None:
+                raise
+            errors[name] = type(exc).__name__
 
 
 def filing_evidence(filing):

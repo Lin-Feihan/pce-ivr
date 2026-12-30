@@ -1,0 +1,263 @@
+[
+  {
+    "items": [
+      {
+        "id": "offer",
+        "kind": "transaction",
+        "block": 0,
+        "offset": 0,
+        "text": "Amazon offers $42 per share for Whole Foods.",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "period": "instant",
+          "unit": "per_share",
+          "currency": "USD",
+          "value": "42",
+          "concept": "offer_price"
+        },
+        "event_time_basis": "Offer announcement"
+      },
+      {
+        "id": "baseline",
+        "kind": "fact",
+        "block": 1,
+        "offset": 0,
+        "text": "The unaffected closing price was $41.76.",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "period": "instant",
+          "unit": "per_share",
+          "currency": "USD",
+          "value": "41.76",
+          "concept": "unaffected_price"
+        },
+        "event_time_basis": "Unaffected market close before the offer"
+      },
+      {
+        "id": "premium",
+        "kind": "calculation",
+        "block": 2,
+        "offset": 0,
+        "text": "The acquisition premium was therefore 0.57%.",
+        "fact": {
+          "value": "0.57",
+          "unit": "percent",
+          "concept": "premium"
+        },
+        "formula": "premium",
+        "inputs": {
+          "offer_price": "offer",
+          "unaffected_price": "baseline"
+        },
+        "dependency_basis": {
+          "offer": "explicit",
+          "baseline": "explicit"
+        },
+        "support": "derived"
+      },
+      {
+        "id": "synergies",
+        "kind": "assumption",
+        "block": 3,
+        "offset": 0,
+        "text": "Assume $200 million in annual synergies.",
+        "fact": {
+          "value": "200",
+          "currency": "USD",
+          "scale": "million",
+          "unit": "money",
+          "concept": "annual_synergies",
+          "kind": "assumption"
+        },
+        "support": "report_assumption"
+      },
+      {
+        "id": "pricing",
+        "kind": "judgment",
+        "block": 4,
+        "offset": 0,
+        "text": "The transaction is reasonably priced.",
+        "analysis": "price_reasonableness",
+        "depends": [
+          "premium",
+          "synergies"
+        ],
+        "dependency_basis": {
+          "premium": "inferred",
+          "synergies": "inferred"
+        },
+        "support": "derived"
+      },
+      {
+        "id": "decision",
+        "kind": "recommendation",
+        "block": 5,
+        "offset": 0,
+        "text": "We recommend approving the acquisition.",
+        "depends": [
+          "pricing"
+        ],
+        "dependency_basis": {
+          "pricing": "inferred"
+        },
+        "support": "derived"
+      },
+      {
+        "id": "forecast",
+        "kind": "forecast",
+        "text": "Whole Foods management forecasts USD 15,887 million in standalone revenue.",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "concept": "revenue",
+          "kind": "forecast",
+          "value": "15,887",
+          "currency": "USD",
+          "unit": "money",
+          "scale": "million",
+          "scope": "standalone"
+        },
+        "event_time_basis": "Standalone management projections",
+        "support": "external",
+        "block": 6,
+        "offset": 0
+      },
+      {
+        "id": "research",
+        "kind": "action",
+        "text": "We reviewed the merger proxy.",
+        "reported_action": "reviewed the merger proxy",
+        "block": 7,
+        "offset": 0
+      },
+      {
+        "id": "apple",
+        "kind": "fact",
+        "text": "Apple consolidated net income was USD 93736 million for 2023-10-01 through 2024-09-28.",
+        "fact": {
+          "entity": "Apple",
+          "concept": "Net income",
+          "scope": "consolidated",
+          "period": "FY",
+          "start": "2023-10-01",
+          "end": "2024-09-28",
+          "value": "93736",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million"
+        },
+        "block": 8,
+        "offset": 0
+      }
+    ]
+  },
+  {
+    "gaps": []
+  },
+  {
+    "observations": [
+      {
+        "window": 1,
+        "offset": 1562,
+        "quote": "$42.00 per share merger consideration was the maximum amount that Amazon.com would offer to pay to acquire Whole Foods Market",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "period": "instant",
+          "currency": "USD",
+          "unit": "per_share",
+          "scale": "one",
+          "share_class": "common_stock",
+          "scope": "common_stock",
+          "concept": "offer_price",
+          "value": "42.00"
+        },
+        "event_time_basis": "Negotiated merger consideration"
+      }
+    ]
+  },
+  {
+    "observations": [
+      {
+        "window": 1,
+        "offset": 454,
+        "quote": "The closing sale price of our common stock on June 15, 2017, which was the last trading day prior to the announcement of the proposed acquisition by Amazon.com of Whole Foods Market, was $33.06 per share.",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "period": "instant",
+          "currency": "USD",
+          "unit": "per_share",
+          "scale": "one",
+          "share_class": "common_stock",
+          "scope": "common_stock",
+          "concept": "unaffected_price",
+          "end": "2017-06-15",
+          "value": "33.06"
+        },
+        "event_time_basis": "Last trading day before the acquisition announcement"
+      },
+      {
+        "window": 1,
+        "offset": 659,
+        "quote": "On July 20, 2017, the most recent practicable date before the filing of this proxy statement, the closing price for our common stock was $41.76 per share.",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "period": "instant",
+          "currency": "USD",
+          "unit": "per_share",
+          "scale": "one",
+          "share_class": "common_stock",
+          "scope": "common_stock",
+          "concept": "closing_price",
+          "end": "2017-07-20",
+          "value": "41.76"
+        },
+        "event_time_basis": "Most recent practicable date before the proxy filing"
+      }
+    ]
+  },
+  {
+    "observations": [
+      {
+        "window": 2,
+        "offset": 165,
+        "quote": "2017\n​\n​\n2018\n(4)\n​\n​\n2019\n​\n​\n2020\n​\n​\n2021\n​\nRevenue\n​\n​\n​\n$\n15,887",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "concept": "revenue",
+          "scope": "standalone",
+          "kind": "forecast",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "value": "15,887",
+          "period": "FY"
+        },
+        "event_time_basis": "Management projections table for fiscal 2017"
+      },
+      {
+        "window": 2,
+        "offset": 576,
+        "quote": "Whole Foods Market Projections that reflected (a) the same Revenue estimates, except that 2017 estimated Revenue was $15,888 million",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "concept": "revenue",
+          "scope": "standalone",
+          "kind": "forecast",
+          "unit": "money",
+          "currency": "USD",
+          "scale": "million",
+          "value": "15,888",
+          "period": "FY"
+        },
+        "event_time_basis": "Earlier version of management projections"
+      }
+    ]
+  }
+]

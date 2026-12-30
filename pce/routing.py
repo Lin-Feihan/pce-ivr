@@ -251,14 +251,14 @@ class Dependency:
         return row
 
 
-def materialize(x, items, version, p, docs, plan, upstream=None):
+def materialize(x, items, version, p, docs, plan, upstream=None, *, extraction="scripted Mellea instruct"):
     task = p.tasks.get(x.id, Task())
     c = Claim(
         id=x.id,
         version=version,
         text=x.text,
         conditions=x.conditions,
-        extraction="scripted Mellea instruct",
+        extraction=extraction,
         citations=x.references,
         downstream=[
             i.id for i in items.values() if x.id in [*i.depends, *i.inputs.values()]

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .evidence import fetch_https, read_filings, resolve
-from .extraction import ScriptedBackend
+from .extraction import MelleaBackend, ScriptedBackend
 from .planning import prepare_planning
 from .release_policy import Authority, digest, evaluate_release
 from .revision import propose_claim_revision, synchronize
@@ -17,6 +17,7 @@ from .routing import (
     bind_fact,
     materialize,
 )
+from .verification_inputs import prepare_inputs
 
 
 def run_report_planning(report, policy, backend, catalog=None):
@@ -35,6 +36,8 @@ def run_report_review(
     fetch=None,
     filings=None,
     authority=None,
+    inputs_only=False,
+    xbrl_root=None,
 ):
     lines = report.splitlines(keepends=True)
     issues = []
@@ -99,6 +102,13 @@ def run_report_review(
         batch, order, policy, checks, issues = prepare_planning(
             report, policy, catalog, backend, audit
         )
+        if inputs_only:
+            audit["verification_inputs"] = prepare_inputs(
+                audit["planning"], batch, policy, catalog, backend,
+                root=root, fetch=fetch, filings=filings, xbrl_root=xbrl_root,
+                authority=authority,
+            )
+            return report, audit, None
         if issues:
             return finish(report)
         plan.update(checks)
@@ -179,7 +189,10 @@ def run_report_review(
                 x = items[cid]
                 upstream = {i: proofs[i] for i in x.inputs.values()}
                 ctx = materialize(
-                    x, items, versions[cid], policy, docs, plan[cid], upstream
+                    x, items, versions[cid], policy, docs, plan[cid], upstream,
+                    extraction=(
+                        "scripted Mellea instruct" if backend.name == "scripted-mock" else backend.name
+                    ),
                 )
                 h, parts, cl, calls = assess(
                     ctx, tasks[cid], backend, policies, upstream
@@ -314,6 +327,8 @@ def run_report_review(
         revised, audit["locations"] = synchronize(lines, batch.items, items, real=real)
         return finish(revised)
     except Exception as exc:  # noqa: BLE001 - deny delivery on any failed stage
+        if inputs_only:
+            raise
         issues.append("PIPELINE_ERROR:" + type(exc).__name__ + ":" + str(exc))
         return rollback()
 
@@ -326,7 +341,10 @@ def main():
     ap.add_argument("--https", action="store_true")
     ap.add_argument("--xbrl", type=Path)
     ap.add_argument("--mode", choices=["strict", "real-report"])
-    ap.add_argument("--planning-only", action="store_true")
+    stage = ap.add_mutually_exclusive_group()
+    stage.add_argument("--planning-only", action="store_true")
+    stage.add_argument("--inputs-only", action="store_true")
+    ap.add_argument("--live", action="store_true", help="Use the configured Mellea model")
     args = ap.parse_args()
     root = args.folder
 
@@ -339,17 +357,19 @@ def main():
     report = report_file.read_bytes().decode("utf-8-sig")
     policy = (
         Policy.model_validate(read("policy.json"))
-        if (root / "policy.json").exists() or not args.planning_only
+        if (root / "policy.json").exists() or not (args.planning_only or args.inputs_only)
         else Policy(mode="real-report")
     )
     if args.mode:
         policy.mode = args.mode
     catalog = (
         read("sources.json")
-        if (root / "sources.json").exists() or (policy.mode == "strict" and not args.planning_only)
+        if (root / "sources.json").exists() or (
+            policy.mode == "strict" and not (args.planning_only or args.inputs_only)
+        )
         else {}
     )
-    backend = ScriptedBackend(read("mock.json"))
+    backend = MelleaBackend.from_environment() if args.live else ScriptedBackend(read("mock.json"))
     if args.planning_only:
         audit = run_report_planning(report, policy, backend, catalog)
         args.out.mkdir(parents=True, exist_ok=False)
@@ -366,13 +386,21 @@ def main():
         root=root,
         fetch=fetch_https if args.https else None,
         filings=read_filings(args.xbrl, Path("examples/xbrl/registry.json"))
-        if args.xbrl
+        if args.xbrl and not args.inputs_only
         else None,
         authority=Authority.model_validate_json(args.authority.read_bytes())
         if args.authority
         else None,
+        inputs_only=args.inputs_only,
+        xbrl_root=args.xbrl,
     )
     args.out.mkdir(parents=True, exist_ok=False)
+    if args.inputs_only:
+        (args.out / "verification_inputs.json").write_text(
+            json.dumps(audit, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print("VERIFICATION INPUTS", audit["verification_inputs"]["status"])
+        return
     for name, data in [
         ("original.md", report),
         ("revised.md", final),

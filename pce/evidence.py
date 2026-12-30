@@ -32,6 +32,9 @@ class Body(HTMLParser):
 def resolve(ids, catalog, root, fetch=None, filings=None):
     evidence = {}
     manifest = {}
+    raw_sources = {}
+    text_sources = {}
+    filing_sources = {}
     for ref in sorted(ids):
         src = catalog.get(ref, {})
         info = {"status": "NOT_FOUND", "time": datetime.now(UTC).isoformat()}
@@ -43,7 +46,10 @@ def resolve(ids, catalog, root, fetch=None, filings=None):
                     continue
                 from .xbrl import filing_evidence
 
-                e = filing_evidence(f)
+                name = src["filing"]
+                if name not in filing_sources:
+                    filing_sources[name] = filing_evidence(f)
+                e = filing_sources[name]
                 info.update(sha256=f["sha256"], source=e.source)
             elif "fixture" in src:
                 e = Evidence.model_validate(src["fixture"])
@@ -60,12 +66,16 @@ def resolve(ids, catalog, root, fetch=None, filings=None):
                     p = (root / path).resolve()
                     if not p.is_relative_to(root.resolve()):
                         raise ValueError("Path outside source directory")
-                    raw = p.read_bytes()
+                    if p not in raw_sources:
+                        raw_sources[p] = (None, p.read_bytes())
+                    _, raw = raw_sources[p]
                 elif url:
                     if not fetch or urlparse(url).scheme != "https":
                         info.update(status="INACCESSIBLE")
                         continue
-                    status, raw = fetch(url)
+                    if url not in raw_sources:
+                        raw_sources[url] = fetch(url)
+                    status, raw = raw_sources[url]
                     info["http_status"] = status
                     if status != 200:
                         info["status"] = {403: "ACCESS_DENIED", 404: "NOT_FOUND"}.get(
@@ -82,16 +92,19 @@ def resolve(ids, catalog, root, fetch=None, filings=None):
                 if ext not in (".md", ".txt", ".html", ".htm"):
                     info.update(status="UNSUPPORTED_FORMAT")
                     continue
-                text = raw.decode("utf-8-sig")
-                if ext in (".html", ".htm"):
-                    body = Body()
-                    body.feed(text)
-                    text = "\n".join(body.parts)
+                cache_key = (info["sha256"], ext)
+                if cache_key not in text_sources:
+                    text = raw.decode("utf-8-sig")
+                    if ext in (".html", ".htm"):
+                        body = Body()
+                        body.feed(text)
+                        text = "\n".join(body.parts)
+                    text_sources[cache_key] = text
                 e = Evidence(
                     source=url or path,
                     url=url,
                     http_status=status,
-                    text=text,
+                    text=text_sources[cache_key],
                     extraction="original file",
                     **src.get("metadata", {}),
                 )
@@ -115,5 +128,8 @@ def fetch_https(url):
         return r.status_code, r.content if r.status_code == 200 else b""
 
 
-def read_filings(folder, registry):
-    return {f["document"]: f for f in load(folder, configuration(registry))}
+def read_filings(folder, registry, *, names=None, errors=None):
+    return {
+        f["document"]: f
+        for f in load(folder, configuration(registry), names=names, errors=errors)
+    }

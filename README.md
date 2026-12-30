@@ -37,6 +37,20 @@ This runs Claim IVR and writes `planning.json` with the claim table, source cata
 
 The example scripts claim extraction and coverage judgments. Python checks their output, builds the catalog, validates the dependency graph, and routes the checks. Planning makes no financial judgment and does not fetch the sample URLs. Evidence requests keep reported amounts and dates separate from the fields to verify independently.
 
+### Verification inputs
+
+`--inputs-only` runs the same report pipeline through planning, source retrieval and input mapping. It writes `verification_inputs.json` before financial checks. The output includes candidate observations, their source version or digest, upstream claim and version references, registry rules, and available or missing research records.
+
+The [acceptance case](examples/verification-inputs/) uses the Whole Foods merger proxy and the existing Apple FY2024 Inline XBRL fixture. Copy the case folder to a working directory and save the [SEC proxy snapshot](https://www.sec.gov/Archives/edgar/data/865436/000157104917006849/t1702075-defm14a.htm?download=1) there as `whole-foods-sec.htm`. The catalog pins its SHA-256. Set `XBRL_DIR` to the directory described in the [XBRL setup](examples/xbrl/README.md).
+
+```powershell
+python -m pce.pipeline path/to/case --inputs-only --xbrl $env:XBRL_DIR --out history/inputs
+```
+
+Add `--https` to retrieve URL-only catalog entries. Text locations use zero-based character offsets in the decoded text or normalized HTML body. Inline XBRL locations use the pinned document, tagged fact and context IDs. The example scripts Claim and text-evidence responses. Python checks quoted text and locators, normalizes numeric literals, queries Arelle data and maps candidates. Candidate associations and Python checks leave semantic and human confirmation open.
+
+Use `--live` with `PCE_MODEL`, `OPENAI_API_KEY` and optional `OPENAI_BASE_URL` for a compatible OpenAI Chat Completions model with JSON mode. Mellea handles calls and local schema validation. Set credentials in the environment outside the repository.
+
 ## Validate
 
 Before financial checks, [coverage review](pce/coverage.py) compares the original report with the extracted claims. Python checks spans, numbers and explicit qualifications. A separate Mellea call reviews the whole report, including skipped blocks. The offline example scripts that response. Unresolved gaps or a missing or invalid review stop processing for human review. [See the response order and audit fields](docs/pipeline.md#extraction-coverage).
