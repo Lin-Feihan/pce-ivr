@@ -25,6 +25,18 @@ The nine claim types are financial facts, transactions, calculations, forecasts,
 
 Extraction must preserve mistakes. If a report says sales fell by 0.5%, the extracted claim must retain the decline. Whether the source actually reports growth belongs to Validate.
 
+### Claim-driven planning
+
+Run the synthetic acquisition example from the repository root:
+
+```sh
+python -m pce.pipeline examples/planning --planning-only --out history/planning
+```
+
+This runs Claim IVR and writes `planning.json` with the claim table, source catalog, citation attribution, dependencies, checks, and evidence requests. The planning entry point defaults to `real-report` when no policy is supplied. It accepts `report.md` or `report.txt`, a `mock.json` with responses for Claim IVR, and optional `sources.json` and `policy.json`. Python parses report citations and preserves zero-based line and character offsets. Ambiguous references remain unconfirmed. The existing full review uses the same planning stage and resolves only operator-supplied sources.
+
+The example scripts claim extraction and coverage judgments. Python checks their output, builds the catalog, validates the dependency graph, and routes the checks. Planning makes no financial judgment and does not fetch the sample URLs. Evidence requests keep reported amounts and dates separate from the fields to verify independently.
+
 ## Validate
 
 Before financial checks, [coverage review](pce/coverage.py) compares the original report with the extracted claims. Python checks spans, numbers and explicit qualifications. A separate Mellea call reviews the whole report, including skipped blocks. The offline example scripts that response. Unresolved gaps or a missing or invalid review stop processing for human review. [See the response order and audit fields](docs/pipeline.md#extraction-coverage).

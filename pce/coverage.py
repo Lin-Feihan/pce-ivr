@@ -15,6 +15,8 @@ Then compare against extraction.items, their exact spans, structured fields, ref
 dependencies and skipped reasons. Allow a union of split claims. Report absent claims even
 when no ID exists. Check entities, roles, signs, values, units, dates, limits, exclusions,
 negation, approvals and their scope, forecasts turned into facts and other changes in meaning.
+Check that explicit dependency labels reflect the report and inferred links have a
+plausible basis. Flag derived claims that introduce an unsupported external assertion.
 A verbatim quote alone does not preserve a missing structured qualification. For each gap
 give the original block, zero-based Unicode offset and exact excerpt, related claim if any,
 lost or distorted meaning, affected field when known, reason and specific extraction fix. Return gaps=[] only after
@@ -93,7 +95,7 @@ def missing_scope(text, offset, spans):
     return None
 
 
-def fragments(lines, batch):
+def fragments(lines, batch, metadata=None):
     """Compare source positions, never a bag of words across claims."""
     groups = defaultdict(list)
     for x in batch.items:
@@ -108,7 +110,7 @@ def fragments(lines, batch):
         group = sorted(groups[n], key=lambda x: x.offset)
         if not group and str(n) in batch.skipped and line.strip() in extracted:
             continue
-        masked = mask_metadata(line)
+        masked = mask_metadata(line if metadata is None else metadata[n])
         spans = list(condition_spans(group))
         for m in _TERMS.finditer(masked):
             term = m[0].lower()
@@ -195,12 +197,12 @@ def fragments(lines, batch):
                 cursor = max(cursor, x.offset + len(x.text))
 
 
-def diagnose(lines, batch, policy):
+def diagnose(lines, batch, policy, metadata=None):
     real = policy.mode == "real-report"
     tasks = dynamic_policy(policy, batch.items).tasks if real else policy.tasks
     gaps = []
     issues, order = inspect(
-        lines, batch, tasks, gaps=gaps if real else None, spans=gaps
+        lines, batch, tasks, gaps=gaps if real else None, spans=gaps, masked=metadata
     )
     items = {x.id: x for x in batch.items}
     if policy.tasks.keys() - items.keys():
@@ -222,7 +224,7 @@ def diagnose(lines, batch, policy):
         elif value in items:
             g["claim"] = value
         gaps.append(g)
-    gaps.extend(fragments(lines, batch))
+    gaps.extend(fragments(lines, batch, metadata))
     if any(g["reason"] == "Overlapping anchors" for g in gaps):
         issues.append("Overlapping anchors")
     for x in batch.items:
@@ -343,8 +345,8 @@ def merge(batch, patch, gaps):
                 + list(x.inputs.values())
             )
             if not links & affected or old.model_dump(
-                exclude={"inputs", "depends"}
-            ) != x.model_dump(exclude={"inputs", "depends"}):
+                    exclude={"inputs", "depends", "dependency_basis"}
+                ) != x.model_dump(exclude={"inputs", "depends", "dependency_basis"}):
                 raise ValueError("Unrelated claim changed")
         items[x.id] = x
         skipped.pop(str(x.block), None)
@@ -431,7 +433,7 @@ def reconcile(previous, record):
         prior["status"] = "persisting" if persists else "resolved"
 
 
-def review_extraction(lines, policy, catalog, backend, audit):
+def review_extraction(lines, policy, catalog, backend, audit, *, parsed=None, manual_ids=()):
     history = audit["extraction_rounds"] = []
     audit.update(
         coverage_status="REVIEW_REQUIRED",
@@ -442,10 +444,27 @@ def review_extraction(lines, policy, catalog, backend, audit):
     if policy.mode == "real-report":
         prompt += " Ignore list numbering, citation markers and document IDs as amounts. Normalize observed calculations to input roles."
     source = {"blocks": dict(enumerate(lines)), "references": sorted(catalog)}
+    if parsed is not None:
+        prompt += (
+            " Preserve verbatim spans and omit bibliography entries. Separate facts from "
+            "calculations, analysis and recommendations. Link independently checkable "
+            "inputs and premises via inputs and depends. Annotate each upstream ID in "
+            "dependency_basis: explicit if the report states the link, inferred if "
+            "there is a clear contextual basis, unconfirmed if ambiguous. Never invent "
+            "a dependency to fill a role. Mark support as derived only when the full "
+            "claim follows from the report's identified premises; report_assumption "
+            "only for a disclosed scenario input without an external assertion; "
+            "external if independent source support is needed. Python attaches report "
+            "citations. Do not guess their attribution or supply evidence quotes. "
+            "Use event_time_basis for report-described timing and leave missing dates unset."
+        )
+        source["citation_locations"] = [c.location() for c in parsed.citations]
+        source["references"] = sorted(manual_ids)
     batch = backend.instruct(prompt, source, Extraction)
     for index in range(policy.extraction_rounds + 1):
-        snapshot = audit["extraction"] = batch.model_dump(mode="json")
-        issues, order, gaps = diagnose(lines, batch, policy)
+        checked = parsed.attach(batch, manual_ids) if parsed is not None else batch
+        snapshot = audit["extraction"] = checked.model_dump(mode="json")
+        issues, order, gaps = diagnose(lines, checked, policy, parsed.masked if parsed else None)
         audit["coverage_gaps"] = gaps
         record = {
             "round": index,
@@ -455,7 +474,7 @@ def review_extraction(lines, policy, catalog, backend, audit):
         }
         history.append(record)
         previous = history[-2] if index else None
-        status, findings = semantic(lines, batch, backend, previous, record)
+        status, findings = semantic(lines, checked, backend, previous, record)
         record["semantic"] = status
         gaps.extend(findings)
         if index and status in ("GAPS", "PASS"):
@@ -473,7 +492,7 @@ def review_extraction(lines, policy, catalog, backend, audit):
             break
         if not gaps:
             audit["coverage_status"] = "PASS"
-            return batch, order, []
+            return checked, order, []
         if index == policy.extraction_rounds or not backend.available:
             break
         try:
@@ -492,4 +511,4 @@ def review_extraction(lines, policy, catalog, backend, audit):
             g["status"] = "recheck_requested"
     if gaps:
         issues.append("COVERAGE_GAP")
-    return batch, [], issues
+    return checked, [], issues

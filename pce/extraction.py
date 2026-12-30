@@ -52,6 +52,11 @@ class Item(Model):
     observed: str | None = None
     inputs: dict[str, str] = Field(default_factory=dict)
     depends: list[str] = Field(default_factory=list)
+    dependency_basis: dict[str, Literal["explicit", "inferred", "unconfirmed"]] = (
+        Field(default_factory=dict)
+    )
+    support: Literal["derived", "report_assumption", "external"] | None = None
+    event_time_basis: str | None = None
     references: list[Reference] = Field(default_factory=list)
     assumptions: dict[str, Assumption] = Field(default_factory=dict)
     analysis: str | None = None
@@ -168,9 +173,11 @@ def direction_word(x):
     return word
 
 
-def value_span(x, *, mask_formula=True, real=False):
+def value_span(x, *, mask_formula=True, real=False, text=None):
     value = x.fact.value
-    text = mask_metadata(x.text) if real else x.text
+    text = x.text if text is None else text
+    if real:
+        text = mask_metadata(text)
     span = locate(text, value, x.observed if mask_formula else None)
     if (
         not span
@@ -237,9 +244,12 @@ def heading(line):
     )
 
 
-def numeric_issues(lines, items, tasks=None, *, gaps=None, spans=None, duplicates=()):
+def numeric_issues(
+    lines, items, tasks=None, *, gaps=None, spans=None, duplicates=(), masked=None
+):
     """Account for individual numeric spans, including gaps in otherwise covered lines."""
-    rest = [list(mask_metadata(line) if gaps is not None else line) for line in lines]
+    numeric_lines = lines if masked is None else masked
+    rest = [list(mask_metadata(line) if gaps is not None else line) for line in numeric_lines]
     issues = []
     for x in items:
         if x.block >= len(lines) or not lines[x.block].startswith(x.text, x.offset):
@@ -253,14 +263,15 @@ def numeric_issues(lines, items, tasks=None, *, gaps=None, spans=None, duplicate
         if f and f.value:
             values.append(f.value)
             # Include adjacent markers even when extraction clipped the unit.
-            line = lines[x.block]
+            line = numeric_lines[x.block]
             left = re.search(r"(?:\b[A-Za-z]{3}|[$\u20ac\u00a3])\s*$", line[: x.offset])
             right = re.match(
                 r"\s*(?:%|per[ -]share|percentage points?|basis points?|[a-z]+)",
                 line[x.offset + len(x.text) :],
                 re.IGNORECASE,
             )
-            context = (left[0] if left else "") + x.text + (right[0] if right else "")
+            claim_text = line[x.offset:x.offset + len(x.text)]
+            context = (left[0] if left else "") + claim_text + (right[0] if right else "")
             currencies = set(
                 re.findall(
                     r"\b(?:USD|EUR|GBP|JPY|CNY|CAD|AUD|CHF|HKD|INR|KRW|RMB|NZD|SGD)\b",
@@ -293,10 +304,11 @@ def numeric_issues(lines, items, tasks=None, *, gaps=None, spans=None, duplicate
             if currencies and f.unit not in {"per_share", "money"}:
                 issues.append("unit:" + x.id)
         for value in values:
+            claim_text = numeric_lines[x.block][x.offset:x.offset + len(x.text)]
             span = (
-                value_span(x, mask_formula=bool(formula), real=gaps is not None)
+                value_span(x, mask_formula=bool(formula), real=gaps is not None, text=claim_text)
                 if f and value == f.value
-                else locate(x.text, value, x.observed if formula else None)
+                else locate(claim_text, value, x.observed if formula else None)
             )
             if span:
                 a, b = span
@@ -332,7 +344,7 @@ def numeric_issues(lines, items, tasks=None, *, gaps=None, spans=None, duplicate
     return issues
 
 
-def inspect(lines, batch, tasks=None, *, gaps=None, spans=None):
+def inspect(lines, batch, tasks=None, *, gaps=None, spans=None, masked=None):
     issues = []
     covered = set()
     graph = {}
@@ -340,6 +352,10 @@ def inspect(lines, batch, tasks=None, *, gaps=None, spans=None):
         if x.id in graph:
             issues.append("duplicate:" + x.id)
         graph[x.id] = set(x.depends + list(x.inputs.values()))
+        if not x.id.strip() or any(c.isspace() for c in x.id):
+            issues.append("invalid_claim_id:" + x.id)
+        if x.dependency_basis.keys() - graph[x.id]:
+            issues.append("invalid_dependency_basis:" + x.id)
         covered.add(x.block)
         end = x.offset + len(x.text)
         if (
@@ -348,7 +364,11 @@ def inspect(lines, batch, tasks=None, *, gaps=None, spans=None):
             or lines[x.block][x.offset : end] != x.text
         ):
             issues.append("location:" + x.id)
-        if x.fact and x.fact.value and not value_span(x, real=gaps is not None):
+        claim_text = (
+            masked[x.block][x.offset:end] if masked is not None and x.block < len(lines)
+            else x.text
+        )
+        if x.fact and x.fact.value and not value_span(x, real=gaps is not None, text=claim_text):
             issues.append("number:" + x.id)
         if gaps is not None and x.observed and x.observed not in x.text:
             # A normalized transcription may come from prose. Never let it
@@ -373,7 +393,7 @@ def inspect(lines, batch, tasks=None, *, gaps=None, spans=None):
         ):
             issues.append("sign:" + x.id)
         for a in x.assumptions.values():
-            if a.value is not None and not locate(x.text, str(a.value)):
+            if a.value is not None and not locate(claim_text, str(a.value)):
                 issues.append("assumption_value:" + x.id)
         if x.reported_action and x.reported_action not in x.text:
             issues.append("action:" + x.id)
@@ -411,16 +431,17 @@ def inspect(lines, batch, tasks=None, *, gaps=None, spans=None):
                     }
                 )
     for n, line in enumerate(lines):
-        if line.strip() and n not in covered:
+        content = line if masked is None else masked[n]
+        if content.strip() and n not in covered:
             if gaps is None:
                 issues.append(f"unprocessed:{n}")
-            elif not heading(line) and mask_metadata(line).strip(" \t\r\n#*:.-"):
+            elif not heading(line) and mask_metadata(content).strip(" \t\r\n#*:.-|"):
                 gaps.append(
                     {"reason": "unprocessed", "block": n, "text": line.rstrip()}
                 )
     if not graph:
         issues.append("empty")
-    if any(d - set(graph) for d in graph.values()):
+    if any(d - graph.keys() for d in graph.values()):
         issues.append("dangling_dependency")
     try:
         order = list(TopologicalSorter(graph).static_order())
@@ -428,5 +449,5 @@ def inspect(lines, batch, tasks=None, *, gaps=None, spans=None):
         issues.append("cycle")
         order = []
     return issues + numeric_issues(
-        lines, batch.items, tasks, gaps=gaps, spans=spans, duplicates=duplicates
+        lines, batch.items, tasks, gaps=gaps, spans=spans, duplicates=duplicates, masked=masked
     ), order

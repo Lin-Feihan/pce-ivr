@@ -4,9 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from .coverage import review_extraction
 from .evidence import fetch_https, read_filings, resolve
 from .extraction import ScriptedBackend
+from .planning import prepare_planning
 from .release_policy import Authority, digest, evaluate_release
 from .revision import propose_claim_revision, synchronize
 from .routing import (
@@ -15,10 +15,14 @@ from .routing import (
     Task,
     assess,
     bind_fact,
-    dynamic_policy,
     materialize,
-    select_required_checks,
 )
+
+
+def run_report_planning(report, policy, backend, catalog=None):
+    audit = {"original": report, "calls": backend.calls}
+    prepare_planning(report, policy, catalog, backend, audit)
+    return audit
 
 
 def run_report_review(
@@ -92,11 +96,12 @@ def run_report_review(
         return finish(text)
 
     try:
-        batch, order, issues = review_extraction(lines, policy, catalog, backend, audit)
+        batch, order, policy, checks, issues = prepare_planning(
+            report, policy, catalog, backend, audit
+        )
         if issues:
             return finish(report)
-        if real:
-            policy = dynamic_policy(policy, batch.items)
+        plan.update(checks)
         items = {x.id: x.model_copy(deep=True) for x in batch.items}
         ids = set()
         tasks = {}
@@ -129,10 +134,11 @@ def run_report_review(
                 and x.fact.kind != x.kind
             ):
                 issues.append("INPUT_KIND_CONFLICT:" + cid)
-            plan[cid] = select_required_checks(x, policy, items)
             if real and x.observed and x.observed not in x.text:
                 audit.setdefault("normalized_formulas", {})[cid] = x.observed
-        docs, manifest = resolve(ids, catalog, root, fetch, filings)
+        # Planning may discover URLs. Only operator-supplied entries are
+        # eligible for resolution by the existing financial pipeline.
+        docs, manifest = resolve(ids, catalog or {}, root, fetch, filings)
         if real:
             for cid in order:
                 reason = bind_fact(items[cid], policy, docs)
@@ -142,7 +148,7 @@ def run_report_review(
         audit["evidence"] = {k: v.model_dump(mode="json") for k, v in docs.items()}
         policies = {}
         for k in ids:
-            name = catalog.get(k, {}).get("filing")
+            name = (catalog or {}).get(k, {}).get("filing")
             if name and name in (filings or {}):
                 f = filings[name]
                 labels = {v["role"]: v["role"] for v in f["taxonomy"].values()}
@@ -320,21 +326,43 @@ def main():
     ap.add_argument("--https", action="store_true")
     ap.add_argument("--xbrl", type=Path)
     ap.add_argument("--mode", choices=["strict", "real-report"])
+    ap.add_argument("--planning-only", action="store_true")
     args = ap.parse_args()
     root = args.folder
 
     def read(name):
         return json.loads((root / name).read_bytes())
 
-    report = (root / "report.md").read_bytes().decode()
-    policy = Policy.model_validate(read("policy.json"))
+    report_file = root / "report.md"
+    if not report_file.exists():
+        report_file = root / "report.txt"
+    report = report_file.read_bytes().decode("utf-8-sig")
+    policy = (
+        Policy.model_validate(read("policy.json"))
+        if (root / "policy.json").exists() or not args.planning_only
+        else Policy(mode="real-report")
+    )
     if args.mode:
         policy.mode = args.mode
+    catalog = (
+        read("sources.json")
+        if (root / "sources.json").exists() or (policy.mode == "strict" and not args.planning_only)
+        else {}
+    )
+    backend = ScriptedBackend(read("mock.json"))
+    if args.planning_only:
+        audit = run_report_planning(report, policy, backend, catalog)
+        args.out.mkdir(parents=True, exist_ok=False)
+        (args.out / "planning.json").write_text(
+            json.dumps(audit, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        print("PLANNING", audit["planning"]["status"])
+        return
     final, audit, gate = run_report_review(
         report,
         policy,
-        read("sources.json"),
-        ScriptedBackend(read("mock.json")),
+        catalog,
+        backend,
         root=root,
         fetch=fetch_https if args.https else None,
         filings=read_filings(args.xbrl, Path("examples/xbrl/registry.json"))

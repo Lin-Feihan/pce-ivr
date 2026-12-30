@@ -106,12 +106,34 @@ def bind_fact(x, policy, docs):
     return None
 
 
-def select_required_checks(x, p, items=None):
+def select_required_checks(x, p, items=None, *, unresolved_citation=False):
     t = p.tasks.get(x.id, Task())
     r = set(p.required + t.required + t.review.semantic)
-    if x.kind == "fact" or (x.fact and not calculated(x)) or t.binding:
+    local = p.mode == "real-report" and not (
+        x.references or t.binding or x.conditions or unresolved_citation
+        or x.support == "external"
+    )
+    disclosed = (
+        local and x.kind == "assumption" and x.support == "report_assumption"
+        and (not x.fact or x.fact.kind == "assumption") and not calculated(x)
+    )
+    premise_kinds = {
+        "method": {"fact", "transaction", "calculation", "assumption", "forecast"},
+        "judgment": {"fact", "transaction", "calculation", "assumption", "forecast", "method", "judgment"},
+        "recommendation": {"method", "judgment"},
+    }
+    derived = (
+        local and x.support == "derived" and not x.fact and x.depends and items
+        and all(x.dependency_basis.get(i) in ("explicit", "inferred") for i in x.depends)
+        and any(items[i].kind in premise_kinds.get(x.kind, ()) for i in x.depends)
+    )
+    process_only = local and x.kind == "action" and not x.fact and not calculated(x)
+    if x.kind == "fact" or (x.fact and not calculated(x) and not disclosed) or t.binding:
         r.add("F2")
-    if x.kind not in ("fact", "calculation", "action") or x.conditions:
+    if (
+        x.support == "external" or x.conditions or (unresolved_citation and not x.references)
+        or (x.kind not in ("fact", "calculation", "action") and not (derived or disclosed))
+    ):
         r.add("F1")
     if (
         x.kind in ("method", "judgment", "recommendation")
@@ -147,7 +169,11 @@ def select_required_checks(x, p, items=None):
             for i in x.inputs.values()
         ):
             r.add("C3")
-    if not calculated(x) or x.references or t.binding:
+    if (
+        x.references or t.binding or unresolved_citation or x.support == "external"
+        or (not calculated(x) and not (derived or disclosed or process_only))
+        or (p.mode == "real-report" and "F1" in r)
+    ):
         r.add("T1.1")
     if any(ref.document for ref in x.references):
         r.add("T1.3")

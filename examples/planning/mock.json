@@ -1,0 +1,112 @@
+[
+  {
+    "items": [
+      {
+        "id": "offer",
+        "kind": "transaction",
+        "block": 0,
+        "offset": 0,
+        "text": "Amazon offers $42 per share for Whole Foods.",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "period": "instant",
+          "unit": "per_share",
+          "currency": "USD",
+          "value": "42",
+          "concept": "offer_price"
+        },
+        "event_time_basis": "Offer announcement"
+      },
+      {
+        "id": "baseline",
+        "kind": "fact",
+        "block": 1,
+        "offset": 0,
+        "text": "The unaffected closing price was $41.76.",
+        "fact": {
+          "entity": "Whole Foods",
+          "role": "target",
+          "period": "instant",
+          "unit": "per_share",
+          "currency": "USD",
+          "value": "41.76",
+          "concept": "unaffected_price"
+        },
+        "event_time_basis": "Unaffected market close before the offer"
+      },
+      {
+        "id": "premium",
+        "kind": "calculation",
+        "block": 2,
+        "offset": 0,
+        "text": "The acquisition premium was therefore 0.57%.",
+        "fact": {
+          "value": "0.57",
+          "unit": "percent",
+          "concept": "premium"
+        },
+        "formula": "premium",
+        "inputs": {
+          "offer_price": "offer",
+          "unaffected_price": "baseline"
+        },
+        "dependency_basis": {
+          "offer": "explicit",
+          "baseline": "explicit"
+        },
+        "support": "derived"
+      },
+      {
+        "id": "synergies",
+        "kind": "assumption",
+        "block": 3,
+        "offset": 0,
+        "text": "Assume $200 million in annual synergies.",
+        "fact": {
+          "value": "200",
+          "currency": "USD",
+          "scale": "million",
+          "unit": "money",
+          "concept": "annual_synergies",
+          "kind": "assumption"
+        },
+        "support": "report_assumption"
+      },
+      {
+        "id": "pricing",
+        "kind": "judgment",
+        "block": 4,
+        "offset": 0,
+        "text": "The transaction is reasonably priced.",
+        "analysis": "price_reasonableness",
+        "depends": [
+          "premium",
+          "synergies"
+        ],
+        "dependency_basis": {
+          "premium": "inferred",
+          "synergies": "inferred"
+        },
+        "support": "derived"
+      },
+      {
+        "id": "decision",
+        "kind": "recommendation",
+        "block": 5,
+        "offset": 0,
+        "text": "We recommend approving the acquisition.",
+        "depends": [
+          "pricing"
+        ],
+        "dependency_basis": {
+          "pricing": "inferred"
+        },
+        "support": "derived"
+      }
+    ]
+  },
+  {
+    "gaps": []
+  }
+]
