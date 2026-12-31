@@ -1,0 +1,9 @@
+{
+  "mode": "real-report",
+  "reference_price_basis": "last_trading_day_before_announcement",
+  "templates": {
+    "formula:premium": {
+      "baseline": "2017-07-20"
+    }
+  }
+}

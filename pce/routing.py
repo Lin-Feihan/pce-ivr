@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
-from .calc import recompute
+from .calc import calculation, recompute
 from .engine import certify, evaluate, expand
 from .facts import factor, numeric, period, result, source_for
 from .finance import assumptions, logic
@@ -46,6 +46,7 @@ class Policy(Model):
     allowed_sources: list[str] | None = None
     versions: dict[str, str] = Field(default_factory=dict)
     check_http: bool = False
+    reference_price_basis: Literal["last_trading_day_before_announcement"] | None = None
     approval_required: bool = False
     extraction_rounds: int = Field(default=2, ge=0, le=2)
     rounds: int = Field(default=2, ge=0, le=2)
@@ -82,7 +83,7 @@ def dynamic_policy(policy, items):
     return policy.model_copy(update={"tasks": tasks})
 
 
-def bind_fact(x, policy, docs):
+def bind_fact(x, policy, docs, filing_policies=None):
     """Never pick a source by numerical agreement or assert a version on its behalf."""
     t = policy.tasks[x.id]
     f = x.fact
@@ -93,10 +94,11 @@ def bind_fact(x, policy, docs):
     aliases = policy.aliases
     matches = []
     for eid in sorted({r.evidence for r in x.references} & docs.keys()):
+        labels = (filing_policies or {}).get(eid, {}).get("labels", {})
         for key, s in docs[eid].facts.items():
             if (
                 aliases.get(f.entity, f.entity) == aliases.get(s.entity, s.entity)
-                and (f.concept, f.scope, f.role) == (s.concept, s.scope, s.role)
+                and (labels.get(f.concept, f.concept), f.scope, f.role) == (s.concept, s.scope, s.role)
                 and period(f) == period(s)
             ):
                 matches.append(Binding(evidence=eid, field=key))
@@ -304,7 +306,7 @@ def materialize(x, items, version, p, docs, plan, upstream=None, *, extraction="
     )
 
 
-def assess(ctx, task, backend, policies, upstream=None):
+def assess(ctx, task, backend, policies, upstream=None, *, registry_method=False, premises=None):
     upstream = upstream or {}
     derived_ids = {i for i, dep in upstream.items() if dep.claim.calculation}
     t = task.review
@@ -318,14 +320,29 @@ def assess(ctx, task, backend, policies, upstream=None):
     for k in required:
         if k == "F1" or k in t.semantic:
             obj = {"C1": t.method, "C3": t.scenario}.get(k)
+            semantic_ctx = ctx
+            context = obj.model_dump(mode="json") if obj else {}
+            if k != "F1" and premises:
+                if any(not proof.certified for proof in premises.values()):
+                    semantic[k] = result(k, cid, "UPSTREAM_UNCERTIFIED", status="BLOCKED")
+                    continue
+                semantic_ctx = ctx.model_copy(deep=True)
+                for proof in premises.values():
+                    for ref in proof.claim.citations:
+                        if ref not in semantic_ctx.claim.citations:
+                            semantic_ctx.claim.citations.append(ref)
+                context["certified_premises"] = {
+                    name: {"text": proof.claim.text, "version": proof.claim.version}
+                    for name, proof in premises.items()
+                }
             try:
                 semantic[k] = judge(
-                    ctx,
+                    semantic_ctx,
                     k,
                     cid,
                     backend if getattr(backend, "available", True) else None,
                     calls,
-                    obj.model_dump(mode="json") if obj else {},
+                    context,
                 )
             except RuntimeError:
                 semantic[k] = result(k, cid, "MODEL_ERROR", status="SYSTEM_ERROR")
@@ -340,6 +357,8 @@ def assess(ctx, task, backend, policies, upstream=None):
                 row.evidence_ids = upstream[key].evidence_ids
                 return row
         if k == "C1":
+            if registry_method and c.claim.calculation and not t.method:
+                return calculation(c, k, key, rows)
             if not c.claim.calculation and not (t.method and t.method.analysis):
                 return result(k, key, "ANALYSIS_POLICY_REQUIRED")
             return logic(c, k, key, t.method)

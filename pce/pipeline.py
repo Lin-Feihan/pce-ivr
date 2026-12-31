@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .evidence import fetch_https, read_filings, resolve
 from .extraction import MelleaBackend, ScriptedBackend
+from .models import Precision
 from .planning import prepare_planning
 from .release_policy import Authority, digest, evaluate_release
 from .revision import propose_claim_revision, synchronize
@@ -16,7 +17,9 @@ from .routing import (
     assess,
     bind_fact,
     materialize,
+    select_required_checks,
 )
+from .transaction_basis import bind_transaction_inputs
 from .verification_inputs import prepare_inputs
 
 
@@ -38,6 +41,7 @@ def run_report_review(
     authority=None,
     inputs_only=False,
     xbrl_root=None,
+    claim_driven=False,
 ):
     lines = report.splitlines(keepends=True)
     issues = []
@@ -48,6 +52,8 @@ def run_report_review(
     version = policy.version
     real = policy.mode == "real-report"
     checkpoint = None
+    baselines = {}
+    date_repairs = set()
     audit = {
         "original": report,
         "policy": policy.model_dump(mode="json"),
@@ -67,6 +73,7 @@ def run_report_review(
                 audit.get("extraction"),
                 audit.get("coverage_status"),
                 audit.get("locations"),
+                *([audit.get("verification_inputs"), baselines] if claim_driven else []),
             ]
         )
         final, gate = evaluate_release(
@@ -74,7 +81,10 @@ def run_report_review(
             version,
             rows,
             plan,
-            issues,
+            issues + [
+                "C2_BASELINE_CONFIGURATION_CONFLICT:" + cid
+                for cid, basis in baselines.items() if basis["status"] == "CONFIGURATION_CONFLICT"
+            ],
             authority,
             policy.approval_required,
             binding,
@@ -102,12 +112,15 @@ def run_report_review(
         batch, order, policy, checks, issues = prepare_planning(
             report, policy, catalog, backend, audit
         )
-        if inputs_only:
+        resolved = {}
+        if inputs_only or claim_driven:
             audit["verification_inputs"] = prepare_inputs(
                 audit["planning"], batch, policy, catalog, backend,
                 root=root, fetch=fetch, filings=filings, xbrl_root=xbrl_root,
                 authority=authority,
+                resolved=resolved,
             )
+        if inputs_only:
             return report, audit, None
         if issues:
             return finish(report)
@@ -148,12 +161,26 @@ def run_report_review(
                 audit.setdefault("normalized_formulas", {})[cid] = x.observed
         # Planning may discover URLs. Only operator-supplied entries are
         # eligible for resolution by the existing financial pipeline.
-        docs, manifest = resolve(ids, catalog or {}, root, fetch, filings)
-        if real:
-            for cid in order:
-                reason = bind_fact(items[cid], policy, docs)
-                if reason:
-                    audit.setdefault("binding_issues", {})[cid] = reason
+        if claim_driven:
+            docs, manifest = resolved["docs"], resolved["manifest"]
+            filings = resolved["filings"]
+            discovered, baselines, date_repairs = bind_transaction_inputs(
+                items, tasks, docs, audit["verification_inputs"]["sources"], policy,
+            )
+            audit["verification_inputs"]["grounded_transaction_fields"] = discovered
+            audit["verification_inputs"]["baseline_comparison"] = baselines
+            for cid, x in items.items():
+                if not x.formula:
+                    continue
+                task = tasks[cid]
+                fact = x.fact
+                if (
+                    not task.precision and fact and fact.value and "." in fact.value
+                    and fact.disclosed_places == len(fact.value.rsplit(".", 1)[1])
+                ):
+                    task.precision[x.formula] = Precision(mode="half_up", places=fact.disclosed_places)
+        else:
+            docs, manifest = resolve(ids, catalog or {}, root, fetch, filings)
         audit["manifest"] = manifest
         audit["evidence"] = {k: v.model_dump(mode="json") for k, v in docs.items()}
         policies = {}
@@ -169,6 +196,11 @@ def run_report_review(
                     "parents": f["policy"]["parents"],
                     "scopes": f["policy"]["scopes"],
                 }
+        if real:
+            for cid in order:
+                reason = bind_fact(items[cid], policy, docs, policies if claim_driven else None)
+                if reason:
+                    audit.setdefault("binding_issues", {})[cid] = reason
         if any(
             m["status"] in ("DIGEST_MISMATCH", "EXTRACTION_ERROR")
             for m in manifest.values()
@@ -195,7 +227,8 @@ def run_report_review(
                     ),
                 )
                 h, parts, cl, calls = assess(
-                    ctx, tasks[cid], backend, policies, upstream
+                    ctx, tasks[cid], backend, policies, upstream, registry_method=claim_driven,
+                    premises={i: proofs[i] for i in x.depends} if claim_driven else None,
                 )
                 histories[cid] = (h, calls)
                 proofs[cid] = Dependency.from_history(
@@ -213,6 +246,13 @@ def run_report_review(
                         i: versions[i] for i in [*x.inputs.values(), *x.depends]
                     },
                 }
+                if cid in baselines:
+                    upstream_id = x.inputs.get("unaffected_price")
+                    observed = items[upstream_id].fact if upstream_id in items else None
+                    checks[cid]["C2_baseline"] = dict(
+                        baselines[cid], current_report_date=str(observed.end)
+                        if observed and observed.end else None,
+                    )
                 for r in h.attempts[0].results:
                     rows.append(
                         dict(claim=cid, version=versions[cid], **r.model_dump())
@@ -239,6 +279,8 @@ def run_report_review(
                         if r["status"] != "COMPLETED" or r["verdict"] == "UNRESOLVED"
                     ]
             rounds.append({"version": version, "checks": checks})
+            if claim_driven:
+                rounds[-1]["verification_plan"] = plan.copy()
             now = {
                 (r["claim"], r["rule"], r["target"])
                 for r in rows
@@ -281,7 +323,8 @@ def run_report_review(
                 ):
                     continue
                 patch = propose_claim_revision(
-                    items[cid], h, tasks[cid], backend, calls, real=real
+                    items[cid], h, tasks[cid], backend, calls,
+                    real=real, grounded_date=cid in date_repairs,
                 )
                 if not patch:
                     continue
@@ -299,6 +342,16 @@ def run_report_review(
                     }
                 )
                 items[cid] = new
+                if claim_driven:
+                    pending = any(
+                        link["status"] == "unconfirmed" and cid in link["candidate_claim_ids"]
+                        for link in audit["planning"]["citation_attribution"]
+                    )
+                    new_checks = select_required_checks(new, policy, items, unresolved_citation=pending)
+                    if new_checks != plan[cid]:
+                        issues.append("VERIFICATION_PLAN_CHANGED:" + cid)
+                        rounds[-1]["proposed_checks"] = {cid: new_checks}
+                        break
                 versions[cid] += 1
                 version += 1
                 passed = now
@@ -344,6 +397,7 @@ def main():
     stage = ap.add_mutually_exclusive_group()
     stage.add_argument("--planning-only", action="store_true")
     stage.add_argument("--inputs-only", action="store_true")
+    stage.add_argument("--claim-driven", action="store_true")
     ap.add_argument("--live", action="store_true", help="Use the configured Mellea model")
     args = ap.parse_args()
     root = args.folder
@@ -357,7 +411,7 @@ def main():
     report = report_file.read_bytes().decode("utf-8-sig")
     policy = (
         Policy.model_validate(read("policy.json"))
-        if (root / "policy.json").exists() or not (args.planning_only or args.inputs_only)
+        if (root / "policy.json").exists() or not (args.planning_only or args.inputs_only or args.claim_driven)
         else Policy(mode="real-report")
     )
     if args.mode:
@@ -365,7 +419,7 @@ def main():
     catalog = (
         read("sources.json")
         if (root / "sources.json").exists() or (
-            policy.mode == "strict" and not (args.planning_only or args.inputs_only)
+            policy.mode == "strict" and not (args.planning_only or args.inputs_only or args.claim_driven)
         )
         else {}
     )
@@ -386,13 +440,14 @@ def main():
         root=root,
         fetch=fetch_https if args.https else None,
         filings=read_filings(args.xbrl, Path("examples/xbrl/registry.json"))
-        if args.xbrl and not args.inputs_only
+        if args.xbrl and not (args.inputs_only or args.claim_driven)
         else None,
         authority=Authority.model_validate_json(args.authority.read_bytes())
         if args.authority
         else None,
         inputs_only=args.inputs_only,
         xbrl_root=args.xbrl,
+        claim_driven=args.claim_driven,
     )
     args.out.mkdir(parents=True, exist_ok=False)
     if args.inputs_only:

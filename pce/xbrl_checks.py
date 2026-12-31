@@ -30,7 +30,10 @@ def verify(ctx, rule, key, rows, *, labels, parents, scopes):
         _, src = source_for(ctx, key)
         if not f or not src:
             return result(rule, key, "NO_BOUND_FACT")
-        if f.entity != src.entity or not period(f) or period(f) != period(src):
+        if (
+            ctx.aliases.get(f.entity, f.entity) != ctx.aliases.get(src.entity, src.entity)
+            or not period(f) or period(f) != period(src)
+        ):
             return result(rule, key, "OUTSIDE_FILING_CONTEXT")
         direct = ctx.claim.bindings[key].attribution_confirmed
         if rule == "F4":

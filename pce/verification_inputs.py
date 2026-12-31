@@ -226,10 +226,10 @@ def _records(plan, policy, task, authority):
 
 def prepare_inputs(
     planning, batch, policy, catalog, backend, *, root=Path("."), fetch=None,
-    filings=None, xbrl_root=None, authority=None,
+    filings=None, xbrl_root=None, authority=None, resolved=None,
 ):
     sources, evidence, retrieval = collect_external(
-        planning, catalog, backend, root, fetch, filings, xbrl_root,
+        planning, catalog, backend, root, fetch, filings, xbrl_root, resolved,
     )
     plans = {p["claim_id"]: p for p in planning["verification_plan"]}
     requests = {r["claim_id"]: r for r in planning["evidence_requests"]}

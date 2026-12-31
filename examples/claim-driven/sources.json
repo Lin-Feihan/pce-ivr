@@ -1,0 +1,13 @@
+{
+  "sec-proxy": {
+    "url": "https://www.sec.gov/Archives/edgar/data/865436/000157104917006849/t1702075-defm14a.htm",
+    "path": "whole-foods-sec.htm",
+    "sha256": "9e4a5509985a4326404eb0fc34ed19d4209c8427760028deaabcae5471effe07",
+    "metadata": {
+      "document": "t1702075-defm14a.htm",
+      "version": "0001571049-17-006849",
+      "published": "2017-07-21T06:03:11-04:00",
+      "kind": "DEFM14A"
+    }
+  }
+}

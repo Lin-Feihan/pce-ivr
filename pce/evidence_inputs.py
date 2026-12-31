@@ -276,7 +276,7 @@ def _missing_fields(observation, doc, request):
     return [f for f in request["required_fields"] if not known.get(f, fact.get(f))]
 
 
-def collect_external(planning, manual, backend, root, fetch, filings=None, xbrl_root=None):
+def collect_external(planning, manual, backend, root, fetch, filings=None, xbrl_root=None, resolved=None):
     catalog = {
         row["source_id"]: dict(url=row["url"], path=row["path"], filing=row["filing"])
         for row in planning["source_catalog"]
@@ -302,6 +302,8 @@ def collect_external(planning, manual, backend, root, fetch, filings=None, xbrl_
             names=names - filings.keys(), errors=filing_errors,
         ))
     docs, manifest = resolve(ids, catalog, root, fetch, filings)
+    if resolved is not None:
+        resolved.update(docs=docs, manifest=manifest, filings=filings)
     sources = {}
     for sid, row in manifest.items():
         doc = docs.get(sid)

@@ -4,6 +4,7 @@ import re
 
 from .engine import repair
 from .extraction import direction_word, value_span
+from .facts import source_for
 from .models import Model, RepairRecord
 from .semantic import Span, revise
 
@@ -55,7 +56,7 @@ def rewrite(ctx, task, backend, calls, row):
     )
 
 
-def propose_claim_revision(x, h, task, backend, calls, *, real=False):
+def propose_claim_revision(x, h, task, backend, calls, *, real=False, grounded_date=False):
     rows = h.attempts[-1].results
     bad = [r for r in rows if r.verdict == "FAIL"]
     if not bad or any(
@@ -68,7 +69,37 @@ def propose_claim_revision(x, h, task, backend, calls, *, real=False):
     r = bad[0]
     ctx = h.request
     y = x.model_copy(deep=True)
-    if r.rule == "F1":
+    if r.rule == "F5" and grounded_date and r.target == x.id:
+        doc, source = source_for(ctx, x.id)
+        old = x.fact
+        if (
+            not source or not old or not old.end or not source.end or not source.value
+            or old.period != "instant" or old.start or old.direction or old.approximate
+            or any(getattr(old, k) != getattr(source, k) for k in (
+                "currency", "unit", "scale", "scope", "entity", "role", "concept", "share_class", "kind",
+            ))
+        ):
+            return None
+        date_span = [m.span() for m in re.finditer(r"\b" + re.escape(str(old.end)) + r"\b", x.text)]
+        price_span = value_span(x, real=real)
+        if len(date_span) != 1 or not price_span:
+            return None
+        for (left, right), value in sorted(
+            [(date_span[0], str(source.end)), (price_span, source.value)], reverse=True,
+        ):
+            y.text = y.text[:left] + value + y.text[right:]
+        if any(anchor not in y.text for anchor in [*x.conditions, *task.review.anchors]):
+            return None
+        y.fact.end = source.end
+        y.fact.value = source.value
+        candidate = ctx.claim.model_copy(deep=True)
+        candidate.version += 1
+        candidate.facts[x.id] = y.fact
+        rec = RepairRecord(
+            candidate=candidate, actions=["Apply uniquely grounded source date and price"],
+            affected_claims=candidate.downstream, text_status="GROUNDED_EDIT",
+        )
+    elif r.rule == "F1":
         rec = (
             rewrite(ctx, task, backend, calls, r)
             if task.rewrite

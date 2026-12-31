@@ -4,7 +4,7 @@ PCE-IVR uses [IBM Mellea](https://github.com/generative-computing/mellea)’s **
 
 A research agent can cite the right filing, use the wrong revenue figure, and still calculate a margin correctly. PCE-IVR checks the source, the input, and the calculation separately. When an input changes, the system checks the report again before deciding whether the revised version can be released.
 
-> **Current status** — The offline prototype runs Mellea and the Python verifiers. **A live LLM has yet to be integrated.** Scripted responses stand in for claim extraction, semantic judgments, and text revisions. All release decisions are simulated.
+> **Current status** — The claim-driven pipeline parses reports, plans checks, retrieves and maps evidence, runs financial and trace checks, and certifies supported repairs in a fresh report pass. The offline examples run Mellea, Python and Arelle against scripted model responses and pinned sources. The configurable live backend is implemented. End-to-end performance with a live model remains untested. All release decisions are simulated.
 
 [Instruct](#instruct) · [Validate](#validate) · [Repair](#repair) · [Execution](#execution) · [Quick start](#quick-start) · [Future work](#future-work)
 
@@ -13,6 +13,7 @@ A research agent can cite the right filing, use the wrong revenue figure, and st
 | PCE stage | IVR operation | Output |
 | --- | --- | --- |
 | Proposal | **Instruct** extracts claims from an existing report. | Claims linked to report passages, citations, and calculation inputs |
+| Proposal | Python plans checks, resolves cited sources, and maps verification inputs. Mellea extracts text candidates when needed. | Source catalog, dependency graph, verification plan, evidence requests, and candidate mappings |
 | Certification | **Validate** runs the required checks for each claim. | Evidence, findings, and feedback for each check |
 | Certification | **Repair** revises one claim, then **Validate** runs again across the report. | A revised report and a record of the edits and checks |
 | Execution | A separate Python policy evaluates the final results and any required approvals. | A version-specific release decision |
@@ -50,6 +51,18 @@ python -m pce.pipeline path/to/case --inputs-only --xbrl $env:XBRL_DIR --out his
 Add `--https` to retrieve URL-only catalog entries. Text locations use zero-based character offsets in the decoded text or normalized HTML body. Inline XBRL locations use the pinned document, tagged fact and context IDs. The example scripts Claim and text-evidence responses. Python checks quoted text and locators, normalizes numeric literals, queries Arelle data and maps candidates. Candidate associations and Python checks leave semantic and human confirmation open.
 
 Use `--live` with `PCE_MODEL`, `OPENAI_API_KEY` and optional `OPENAI_BASE_URL` for a compatible OpenAI Chat Completions model with JSON mode. Mellea handles calls and local schema validation. Set credentials in the environment outside the repository.
+
+### End-to-end claim-driven review
+
+Copy [the merger example](examples/claim-driven/) to a working directory and place the pinned SEC snapshot described above in it. Run:
+
+```powershell
+python -m pce.pipeline path/to/case --claim-driven --out history/claim-driven
+```
+
+The output uses the existing `verification.json`, `revised.md` and `release_decision.json`. Add `--live` for a configured backend and `--https` to retrieve URL-only entries. The command without `--claim-driven` continues to use the existing manually configured review path.
+
+The `reference_price_basis` policy can require the last trading day before announcement. The deterministic proxy reader supports explicit issuer disclosures for this basis and certain signed cash merger terms. It compares the disclosed date with the reported and configured dates independently. A conflicting configured date blocks simulated release even after an evidence-grounded repair. Missing or ambiguous disclosures need review. Other text candidates remain subject to endorsement or an existing verification path. The example scripts the model responses and exercises the actual repair, recalculation, and release policy.
 
 ## Validate
 
